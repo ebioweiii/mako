@@ -123,18 +123,18 @@ const b = await chromium.launch({ channel: 'chrome' });
   ok('carousel lands on card 2 snap point', Math.abs(after[0] - after[1]) < 2, `${after[0]} vs ${after[1]}`);
   // marquee
   await p.locator('#community').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
-  const tx = async () => p.$eval('[data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
+  const tx = async () => p.$eval('#community [data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
   const m1 = await tx(); await p.waitForTimeout(1000); const m2 = await tx();
   ok('marquee moves ~45px/s', Math.abs((m1 - m2) - 45) < 12, `${(m1 - m2).toFixed(1)}px in 1s`);
-  ok('marquee clones aria-hidden + inert', await p.$$eval('[data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
-  await (async()=>{const bb=await p.locator('[data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); const h1 = await tx(); await p.waitForTimeout(600); const h2 = await tx();
+  ok('marquee clones aria-hidden + inert', await p.$$eval('#community [data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
+  await (async()=>{const bb=await p.locator('#community [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); const h1 = await tx(); await p.waitForTimeout(600); const h2 = await tx();
   ok('marquee pauses on hover', Math.abs(h1 - h2) < 0.5);
   await p.mouse.move(5, 5); await p.waitForTimeout(400);
-  await p.click('[data-marquee-toggle]'); const q1 = await tx(); await p.waitForTimeout(600); const q2 = await tx();
-  ok('manual pause holds', Math.abs(q1 - q2) < 0.5 && (await p.textContent('[data-marquee-label]')) === 'Play');
-  await (async()=>{const bb=await p.locator('[data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); await p.mouse.move(5, 5); await p.waitForTimeout(500); const q3 = await tx();
+  await p.click('#community [data-marquee-toggle]'); const q1 = await tx(); await p.waitForTimeout(600); const q2 = await tx();
+  ok('manual pause holds', Math.abs(q1 - q2) < 0.5 && (await p.textContent('#community [data-marquee-label]')) === 'Play');
+  await (async()=>{const bb=await p.locator('#community [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); await p.mouse.move(5, 5); await p.waitForTimeout(500); const q3 = await tx();
   ok('manual pause survives hover in/out', Math.abs(q2 - q3) < 0.5);
-  await p.click('[data-marquee-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(600);
+  await p.click('#community [data-marquee-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(600);
   ok('play resumes', Math.abs((await tx()) - q3) > 5);
   // card hover zoom only image
   const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
@@ -221,17 +221,50 @@ const b = await chromium.launch({ channel: 'chrome' });
   await ctx2.close();
 }
 
+// ---------- Hero film + press marquee ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.waitForFunction(() => { const v = document.querySelector('[data-hero-video]'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 }).catch(() => {});
+  const film = await p.$eval('[data-hero]', (h) => { const v = h.querySelector('video'); return { playing: !v.paused, muted: v.muted, loop: v.loop, inline: v.playsInline, shown: h.querySelector('[data-hero-film]').classList.contains('is-playing'), toggle: !h.querySelector('[data-hero-toggle]').hidden }; });
+  ok('hero film plays muted, looped, inline, with a pause button', film.playing && film.muted && film.loop && film.inline && film.shown && film.toggle, JSON.stringify(film));
+  await p.click('[data-hero-toggle]');
+  const t1 = await p.$eval('[data-hero-video]', (v) => v.currentTime); await p.waitForTimeout(500);
+  const t2 = await p.$eval('[data-hero-video]', (v) => v.currentTime);
+  ok('hero film pause button pauses', t1 === t2 && (await p.getAttribute('[data-hero-toggle]', 'aria-pressed')) === 'true');
+  await p.click('[data-hero-toggle]'); await p.waitForTimeout(400);
+  ok('hero film play button resumes', await p.$eval('[data-hero-video]', (v) => !v.paused));
+
+  await p.locator('.press').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
+  const px = () => p.$eval('.press [data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
+  const a = await px(); await p.waitForTimeout(1000); const c = await px();
+  ok('press marquee drifts left ~55px/s', a - c > 35 && a - c < 75, `${(a - c).toFixed(1)}px in 1s`);
+  ok('press marquee clones aria-hidden + inert', await p.$$eval('.press [data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
+  const bb = await p.locator('.press [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  const h1 = await px(); await p.waitForTimeout(500); const h2 = await px();
+  ok('press marquee pauses on hover', Math.abs(h1 - h2) < 0.5);
+  await p.mouse.move(5, 5); await p.click('.press [data-marquee-toggle]');
+  const m1 = await px(); await p.waitForTimeout(500); const m2 = await px();
+  ok('press marquee pause button holds', Math.abs(m1 - m2) < 0.5 && (await p.getAttribute('.press [data-marquee-toggle]', 'aria-pressed')) === 'true');
+  ok('film + press: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
 // ---------- Reduced motion ----------
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
-  await p.waitForLoadState('networkidle');
+  await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
+  ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && h.querySelector('[data-hero-toggle]').hidden && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
+  const pr1 = await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(600);
+  ok('RM: press marquee does not autoplay', pr1 === (await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform)));
   await p.locator('#community').scrollIntoViewIfNeeded();
-  const t1 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(800);
-  const t2 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform);
-  ok('RM: marquee does not autoplay', t1 === t2 && (await p.textContent('[data-marquee-label]')) === 'Play');
+  const t1 = await p.$eval('#community [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(800);
+  const t2 = await p.$eval('#community [data-marquee-track]', (t) => getComputedStyle(t).transform);
+  ok('RM: marquee does not autoplay', t1 === t2 && (await p.textContent('#community [data-marquee-label]')) === 'Play');
   ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
   await p.hover('.hero .btn'); await p.waitForTimeout(100);
   ok('RM: no button scaling', (await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) === 1);

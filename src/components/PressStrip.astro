@@ -3,32 +3,80 @@ import { Image } from 'astro:assets';
 import { press } from '../data/content';
 import { img } from '../data/images';
 ---
-<section class="press" aria-label="Press">
+<section class="press" aria-label="Press" data-marquee>
   <!-- PLACEHOLDER quotes: see src/data/content.ts before launch. -->
-  <ul class="press__list container" role="list">
-    {press.map((p) => (
-      <li class="press__item">
-        <figure>
-          <Image src={img.press[p.outlet]!} alt={p.outlet} class="press__logo" height={30} densities={[1, 2]} />
-          <blockquote><p>“{p.quote}”</p></blockquote>
-        </figure>
-      </li>
-    ))}
-  </ul>
+  <div class="press__viewport" data-marquee-viewport>
+    <div class="press__track" data-marquee-track>
+      <ul class="press__group" role="list" data-marquee-group>
+        {press.map((p) => (
+          <li class="press__item">
+            <figure>
+              <Image src={img.press[p.outlet]!} alt={p.outlet} class="press__logo" height={30} densities={[1, 2]} />
+              <blockquote><p>“{p.quote}”</p></blockquote>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <button class="press__toggle" type="button" data-marquee-toggle aria-pressed="false" hidden>
+    <svg class="press__icon press__icon--pause" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+    <svg class="press__icon press__icon--play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor" /></svg>
+    <span class="visually-hidden"><span data-marquee-label>Pause</span> press quotes</span>
+  </button>
 </section>
+
+<script>
+  import { initMarquee } from '../scripts/marquee';
+  // Slow continuous drift (modelled on moremud.co): ~55px/s.
+  document.querySelectorAll<HTMLElement>('.press[data-marquee]').forEach((root) => initMarquee(root, { speed: 55 }));
+</script>
 
 <style>
   .press {
+    position: relative;
     background: var(--cream);
     padding-block: clamp(40px, 4.5vw, 72px);
   }
 
-  .press__list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(24px, 4vw, 72px);
+  /* Without JS the row scrolls sideways. */
+  .press__viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--gutter);
+  }
+
+  .press__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .press:global(.is-enhanced) .press__viewport {
+    overflow: hidden;
+    padding-inline: 0;
+    /* soft fade at both edges, as items drift in and out */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .press__track,
+  .press__group {
+    display: flex;
+    gap: clamp(48px, 5.5vw, 80px);
+  }
+
+  .press__track {
+    width: max-content;
+    will-change: transform;
+  }
+
+  .press__group {
     list-style: none;
-    max-width: var(--max-wide);
+    margin: 0;
+    padding: 0;
+  }
+
+  .press__item {
+    flex: none;
+    width: clamp(240px, 24vw, 340px);
   }
 
   figure {
@@ -46,16 +94,46 @@ import { img } from '../data/images';
 
   blockquote {
     margin: 0;
-    max-width: 22em;
-    font-size: clamp(16px, 0.4vw + 12px, 18px);
-    line-height: 1.3;
+    font-size: clamp(15px, 0.35vw + 12px, 18px);
+    line-height: 1.35;
   }
 
-  @media (max-width: 860px) {
-    .press__list {
-      grid-template-columns: 1fr;
-      max-width: 560px;
-      gap: 36px;
+  .press__toggle {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 14px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgb(0 0 0 / 0.18);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    opacity: 0.55;
+    transition:
+      opacity 200ms ease,
+      transform var(--btn-dur) var(--ease-out);
+  }
+
+  .press__toggle:hover,
+  .press__toggle:focus-visible {
+    opacity: 1;
+    transform: scale(var(--btn-scale));
+  }
+
+  .press__icon--play,
+  .press[data-paused='true'] .press__icon--pause {
+    display: none;
+  }
+
+  .press[data-paused='true'] .press__icon--play {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press__toggle {
+      transition: none;
     }
   }
 </style>

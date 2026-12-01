@@ -19,7 +19,18 @@ import { img } from '../data/images';
       fetchpriority="high"
       class="hero__img"
     />
+    <!-- Looping background film over the still (decorative; the still stays as poster and fallback). -->
+    <div class="hero__film" data-hero-film>
+      <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture data-hero-video>
+        <source src={url('/video/hero-athlete.mp4')} type="video/mp4" />
+      </video>
+    </div>
   </div>
+  <button class="hero__toggle" type="button" data-hero-toggle aria-pressed="false" hidden>
+    <svg class="hero__icon hero__icon--pause" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+    <svg class="hero__icon hero__icon--play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor" /></svg>
+    <span class="visually-hidden" data-hero-toggle-label>Pause background video</span>
+  </button>
   <div class="hero__inner container">
     <div class="hero__copy">
       <h1 id="hero-title" class="hero__title hero__reveal">{hero.title[0]}<br />{hero.title[1]}</h1>
@@ -34,14 +45,56 @@ import { img } from '../data/images';
 
 <script>
   /**
-   * Entrance reveal: once the hero photo has decoded, the photo fades in while
-   * settling from a slight zoom, then the copy rises in with a short stagger.
-   * Only runs when <html> has .do-anim (set before paint; not set for reduced
-   * motion or without JS). A fallback timer guarantees the hero is never left hidden.
+   * Hero film + entrance reveal.
+   *
+   * The background video only plays when motion is allowed and the visitor
+   * has not asked to save data; otherwise the still photo is the hero.
+   * Entrance (only under html.do-anim, set before paint): once the still has
+   * decoded and the film is playing (or after a short wait), the media fades
+   * in while settling from a slight zoom and the copy rises in with a stagger.
+   * If the film starts later, it crossfades over the still. A fallback timer
+   * guarantees the hero is never left hidden.
    */
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero) {
-    const img = hero.querySelector<HTMLImageElement>('.hero__img img, img.hero__img, img');
+    const img = hero.querySelector<HTMLImageElement>('.hero__media img');
+    const film = hero.querySelector<HTMLElement>('[data-hero-film]')!;
+    const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]')!;
+    const toggle = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]')!;
+    const toggleLabel = hero.querySelector<HTMLElement>('[data-hero-toggle-label]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const animate = document.documentElement.classList.contains('do-anim');
+    let userPaused = false;
+
+    // ---- Film ----
+    const playing = new Promise<void>((resolve) => {
+      video.addEventListener('playing', () => { film.classList.add('is-playing'); toggle.hidden = false; resolve(); });
+    });
+    const setPaused = (paused: boolean) => {
+      userPaused = paused;
+      hero.dataset.filmPaused = String(paused);
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggleLabel.textContent = paused ? 'Play background video' : 'Pause background video';
+      if (paused) video.pause();
+      else video.play().catch(() => {});
+    };
+    const startFilm = () => {
+      if (reduce.matches || saveData) return;
+      video.preload = 'auto';
+      video.play().catch(() => { /* autoplay refused: the still stays */ });
+    };
+    toggle.addEventListener('click', () => setPaused(!userPaused));
+    reduce.addEventListener('change', () => { if (reduce.matches) setPaused(true); });
+    // Don't spend battery decoding video that is off-screen.
+    new IntersectionObserver(([entry]) => {
+      if (userPaused || reduce.matches || saveData) return;
+      if (entry!.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }).observe(hero);
+    startFilm();
+
+    // ---- Entrance ----
     let done = false;
     const reveal = () => {
       if (done) return;
@@ -49,10 +102,13 @@ import { img } from '../data/images';
       // Two frames so the hidden state is painted before transitions start.
       requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-revealed')));
     };
-    if (!document.documentElement.classList.contains('do-anim') || !img) {
+    if (!animate || !img) {
       hero.classList.add('is-revealed');
     } else {
-      img.decode().catch(() => {}).then(reveal);
+      const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+      img.decode().catch(() => {})
+        .then(() => (reduce.matches || saveData ? undefined : Promise.race([playing, wait(1200)])))
+        .then(reveal);
       window.setTimeout(reveal, 2500);
     }
   }
@@ -89,6 +145,7 @@ import { img } from '../data/images';
   }
 
   .hero__media :global(img),
+  .hero__video,
   .hero__reveal {
     transition:
       opacity var(--hero-dur, 1200ms) var(--hero-ease),
@@ -107,7 +164,8 @@ import { img } from '../data/images';
   .hero__body { --hero-delay: 360ms; }
   .hero .btn-pair { --hero-delay: 470ms; }
 
-  :global(html.do-anim) .hero:not(.is-revealed) .hero__media :global(img) {
+  :global(html.do-anim) .hero:not(.is-revealed) .hero__media :global(img),
+  :global(html.do-anim) .hero:not(.is-revealed) .hero__video {
     opacity: 0;
     transform: scale(1.1);
   }
@@ -127,6 +185,78 @@ import { img } from '../data/images';
   .hero__media :global(img) {
     object-fit: cover;
     object-position: 72% 18%;
+  }
+
+
+  /* Film sits exactly over the still, framed the same way. */
+  .hero__media {
+    position: relative;
+  }
+
+  .hero__film {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  .hero__film.is-playing {
+    opacity: 1;
+  }
+
+  /*
+   * The film frames the athlete further left than the still, so on the
+   * side-by-side layout it is enlarged from its top-left corner: she moves
+   * right of the copy column and the sky above her head is kept.
+   */
+  @media (min-width: 901px) {
+    .hero__film {
+      transform: scale(1.16);
+      transform-origin: 0 0;
+    }
+  }
+
+  .hero__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% 18%;
+  }
+
+  .hero__toggle {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 20px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    background: rgb(0 40 97 / 0.25);
+    color: var(--white);
+    backdrop-filter: blur(6px);
+    opacity: 0.75;
+    transition:
+      opacity 200ms ease,
+      transform var(--btn-dur) var(--ease-out);
+  }
+
+  .hero__toggle:hover,
+  .hero__toggle:focus-visible {
+    opacity: 1;
+    transform: scale(var(--btn-scale));
+  }
+
+  .hero__icon--play,
+  .hero[data-film-paused='true'] .hero__icon--pause {
+    display: none;
+  }
+
+  .hero[data-film-paused='true'] .hero__icon--play {
+    display: block;
   }
 
   .hero__inner {
@@ -200,8 +330,15 @@ import { img } from '../data/images';
       background: linear-gradient(to bottom, transparent, #0f4f8f);
     }
 
-    .hero__media :global(img) {
+    .hero__media :global(img),
+    .hero__video {
       object-position: 76% 30%;
+    }
+
+    /* Toggle sits on the photo, above the fade into the copy panel. */
+    .hero__toggle {
+      top: calc(min(80vw, 70svh) - 56px);
+      bottom: auto;
     }
 
     .hero__inner {
@@ -226,6 +363,9 @@ import { img } from '../data/images';
 
   @media (prefers-reduced-motion: reduce) {
     .hero__media :global(img),
+    .hero__video,
+    .hero__film,
+    .hero__toggle,
     .hero__reveal {
       transition: none;
     }

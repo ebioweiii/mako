@@ -40,88 +40,9 @@ import { img } from '../data/images';
 </section>
 
 <script>
-  /**
-   * Continuous marquee (~45px/s). Copies of the card group are added until
-   * they cover the viewport plus one group, so wrapping is never visible.
-   * Auto-pause (hover/focus/offscreen) and manual pause are separate states.
-   */
-  const SPEED = 45; // px per second
-
-  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
-    const viewport = root.querySelector<HTMLElement>('[data-marquee-viewport]')!;
-    const track = root.querySelector<HTMLElement>('[data-marquee-track]')!;
-    const group = root.querySelector<HTMLElement>('[data-marquee-group]')!;
-    const toggle = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]')!;
-    const label = root.querySelector<HTMLElement>('[data-marquee-label]')!;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    let manualPaused = reduce.matches;
-    let hoverPaused = false;
-    let focusPaused = false;
-    let offscreen = false;
-    let offset = 0;
-    let groupWidth = 0;
-    let last = 0;
-    let raf = 0;
-
-    root.classList.add('is-enhanced');
-    toggle.hidden = false;
-
-    function fill() {
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      groupWidth = group.getBoundingClientRect().width + gap;
-      if (!groupWidth) return;
-      const needed = Math.ceil((viewport.clientWidth + groupWidth) / groupWidth) + 1;
-      let copies = track.querySelectorAll('[data-marquee-group]').length;
-      while (copies < needed) {
-        const clone = group.cloneNode(true) as HTMLElement;
-        clone.setAttribute('aria-hidden', 'true');
-        clone.inert = true;
-        clone.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
-        track.appendChild(clone);
-        copies++;
-      }
-      offset = offset % groupWidth;
-    }
-
-    const running = () => !manualPaused && !hoverPaused && !focusPaused && !offscreen;
-
-    function frame(now: number) {
-      const dt = last ? Math.min(64, now - last) / 1000 : 0;
-      last = now;
-      offset += SPEED * dt;
-      if (groupWidth && offset >= groupWidth) offset -= groupWidth;
-      track.style.transform = `translate3d(${-offset}px,0,0)`;
-      raf = requestAnimationFrame(frame);
-    }
-
-    function sync() {
-      if (running() && !raf) {
-        last = 0;
-        raf = requestAnimationFrame(frame);
-      } else if (!running() && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      toggle.setAttribute('aria-pressed', String(manualPaused));
-      label.textContent = manualPaused ? 'Play' : 'Pause';
-    }
-
-    viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hoverPaused = true; sync(); } });
-    viewport.addEventListener('pointerleave', () => { hoverPaused = false; sync(); });
-    viewport.addEventListener('focusin', () => { focusPaused = true; sync(); });
-    viewport.addEventListener('focusout', () => { focusPaused = false; sync(); });
-    toggle.addEventListener('click', () => { manualPaused = !manualPaused; sync(); });
-    reduce.addEventListener('change', () => { manualPaused = reduce.matches; sync(); });
-
-    new IntersectionObserver(([entry]) => { offscreen = !entry!.isIntersecting; sync(); }).observe(root);
-    new ResizeObserver(() => fill()).observe(viewport);
-    document.addEventListener('visibilitychange', () => { offscreen = document.hidden; sync(); });
-
-    fill();
-    sync();
-    window.addEventListener('pagehide', () => cancelAnimationFrame(raf));
-  });
+  import { initMarquee } from '../scripts/marquee';
+  // ~45px/s continuous row; see src/scripts/marquee.ts.
+  document.querySelectorAll<HTMLElement>('#community [data-marquee]').forEach((root) => initMarquee(root, { speed: 45 }));
 </script>
 
 <style>

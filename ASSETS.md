@@ -44,6 +44,12 @@ Origins:
 | offer-tubs.png | 946×924 | Figma node `1:1363` (Artboard 5 2) at 2× | Offer modal artwork |
 | offer-shaker.png | 879×384 | Derived: `product-shaker.png` rotated 90°. The Figma export of node `1:1364` had a baked-in backdrop and is kept in `assets-src/originals/` | Offer modal artwork |
 
+## Video (`public/video/`)
+
+| File | Size | Origin | Used for |
+| --- | --- | --- | --- |
+| hero-athlete.mp4 | 1920×1080, 16s, H.264, no audio, 6.8 MB | Supplied by the client (`OdjfuH15iaY9niVbMzZ36m1Hmfk.mp4`), unmodified | Homepage hero background film; `hero-athlete-blue-sky.png` stays as the still and fallback |
+
 ## Icons and logos (`src/assets/icons/`, all SVGs from the live site)
 
 | File | Used for |
