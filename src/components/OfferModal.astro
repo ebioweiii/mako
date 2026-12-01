@@ -1,0 +1,348 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { offer } from '../data/content';
+import { img } from '../data/images';
+
+// Scalloped discount badge outline.
+const badgePoints = Array.from({ length: 32 }, (_, i) => {
+  const a = (i / 32) * Math.PI * 2;
+  const r = i % 2 ? 43 : 48;
+  return `${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`;
+}).join(' ');
+---
+<div class="offer" data-offer hidden>
+  <div class="offer__backdrop" data-offer-close></div>
+  <div class="offer__dialog" role="dialog" aria-modal="true" aria-labelledby="offer-title" aria-describedby="offer-body" tabindex="-1">
+    <button class="offer__x" type="button" data-offer-close aria-label="Close offer">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+    </button>
+    <div class="offer__copy">
+      <span class="tag offer__tag"><Icon name="gift" class="offer__gift" />{offer.label}</span>
+      <h2 id="offer-title" class="offer__title">{offer.title[0]}<br />{offer.title[1]}</h2>
+      <p id="offer-body" class="offer__body">{offer.body}</p>
+      <div class="btn-pair">
+        <a class="btn btn--forest" href="/shop" data-offer-claim>{offer.cta}</a>
+        <a class="btn btn--lime btn--icon" href="/shop" tabindex="-1" aria-hidden="true"><Icon name="arrow-right" /></a>
+      </div>
+      <button class="offer__dismiss" type="button" data-offer-close>{offer.dismiss}</button>
+    </div>
+    <div class="offer__art" aria-hidden="true">
+      <Image src={img.offerTubs} alt="" width={946} widths={[360, 560, 946]} sizes="(max-width: 760px) 70vw, 460px" class="offer__tubs" />
+      <Image src={img.offerShaker} alt="" width={879} widths={[360, 600, 879]} sizes="(max-width: 760px) 60vw, 360px" class="offer__shaker" />
+      <div class="badge">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points={badgePoints} fill="#B8D94E" stroke="#B8D94E" stroke-width="5" stroke-linejoin="round" /><circle cx="50" cy="50" r="40" fill="none" stroke="#243A29" stroke-opacity=".25" /></svg>
+        <span class="badge__pct">25%</span>
+        <span class="badge__label">Discount</span>
+        <span class="badge__stars">★★★★★</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-offer]');
+  const dialog = root?.querySelector<HTMLElement>('[role="dialog"]');
+  let lastFocus: HTMLElement | null = null;
+
+  const focusables = () =>
+    [...(dialog?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])].filter(
+      (el) => !el.hasAttribute('hidden') && el.getAttribute('aria-hidden') !== 'true',
+    );
+
+  function open(trigger: HTMLElement | null) {
+    if (!root || !dialog) return;
+    lastFocus = trigger ?? (document.activeElement as HTMLElement | null);
+    root.hidden = false;
+    document.documentElement.classList.add('modal-open');
+    requestAnimationFrame(() => {
+      root.classList.add('is-open');
+      (focusables()[0] ?? dialog).focus();
+    });
+    document.addEventListener('keydown', onKey);
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    root.classList.remove('is-open');
+    document.documentElement.classList.remove('modal-open');
+    document.removeEventListener('keydown', onKey);
+    const finish = () => {
+      root.hidden = true;
+      lastFocus?.focus();
+    };
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) finish();
+    else window.setTimeout(finish, 260);
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = focusables();
+    if (!items.length) return;
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-offer-trigger]').forEach((t) =>
+    t.addEventListener('click', (e) => {
+      e.preventDefault();
+      open(t);
+    }),
+  );
+  root?.querySelectorAll('[data-offer-close]').forEach((b) => b.addEventListener('click', close));
+</script>
+
+<style>
+  :global(html.modal-open) {
+    overflow: hidden;
+  }
+
+  .offer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+  }
+
+  .offer[hidden] {
+    display: none;
+  }
+
+  .offer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  .offer__dialog {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    width: min(921px, 100%);
+    max-height: calc(100dvh - 2 * var(--gutter));
+    overflow: auto;
+    background: #f6f4ef;
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.18);
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 240ms ease,
+      transform 260ms var(--ease-out);
+  }
+
+  .offer.is-open .offer__backdrop,
+  .offer.is-open .offer__dialog {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer__dialog:focus {
+    outline: none;
+  }
+
+  .offer__x {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    transition: transform var(--btn-dur) var(--ease-out);
+  }
+
+  .offer__x:hover,
+  .offer__x:focus-visible {
+    transform: scale(var(--btn-scale));
+  }
+
+  .offer__copy {
+    padding: clamp(32px, 6vw, 73px) clamp(24px, 4vw, 61px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .offer__tag {
+    transform: rotate(-4deg);
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  .offer__tag :global(.offer__gift) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .offer__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(30px, 3vw, 40px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+  }
+
+  .offer__body {
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 32px;
+    max-width: 36ch;
+  }
+
+  .offer__copy .btn {
+    min-height: 48px;
+    font-size: 14px;
+    padding-inline: 26px;
+  }
+
+  .offer__copy .btn--icon {
+    padding-inline: 20px;
+    min-width: 57px;
+  }
+
+  .offer__dismiss {
+    margin-top: 40px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .offer__art {
+    position: relative;
+    min-height: 360px;
+    overflow: hidden;
+    border-radius: 0 16px 16px 0;
+  }
+
+  .offer__art :global(.offer__tubs) {
+    position: absolute;
+    right: -6%;
+    top: 12%;
+    width: 92%;
+    max-width: none;
+    mix-blend-mode: multiply; /* blends the export's pale backdrop into the card */
+  }
+
+  .offer__art :global(.offer__shaker) {
+    position: absolute;
+    left: 4%;
+    bottom: 9%;
+    width: 74%;
+    max-width: none;
+    filter: drop-shadow(0 14px 18px rgb(0 0 0 / 0.18));
+  }
+
+  .badge {
+    position: absolute;
+    top: 7%;
+    left: 30%;
+    width: clamp(120px, 18vw, 170px);
+    aspect-ratio: 1;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--forest);
+    transform: rotate(-10deg);
+  }
+
+  .badge svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .badge span {
+    position: relative;
+  }
+
+  .badge__pct {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1;
+  }
+
+  .badge__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(14px, 1.6vw, 18px);
+    text-transform: uppercase;
+  }
+
+  .badge__stars {
+    font-size: 10px;
+    letter-spacing: 1px;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 760px) {
+    .offer__dialog {
+      grid-template-columns: 1fr;
+    }
+    .offer__art {
+      order: -1;
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px 16px 0 0;
+    }
+    .offer__art :global(.offer__tubs) {
+      width: 62%;
+      right: 4%;
+      top: 6%;
+    }
+    .offer__art :global(.offer__shaker) {
+      width: 58%;
+      left: 6%;
+      bottom: 2%;
+    }
+    .badge {
+      left: 8%;
+      top: 6%;
+      width: 104px;
+    }
+    .offer__copy {
+      padding-top: 24px;
+    }
+    .offer__dismiss {
+      margin-top: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer__backdrop,
+    .offer__dialog {
+      transition: none;
+    }
+  }
+</style>

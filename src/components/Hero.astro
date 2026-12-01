@@ -1,0 +1,161 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { hero } from '../data/content';
+import { img } from '../data/images';
+---
+<section class="hero on-dark" aria-labelledby="hero-title">
+  <div class="hero__media">
+    <Picture
+      src={img.hero}
+      alt={hero.imageAlt}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      quality={78}
+      width={4095} widths={[640, 960, 1440, 2048, 2880, 4095]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="hero__img"
+    />
+  </div>
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title">{hero.title[0]}<br />{hero.title[1]}</h1>
+      <p class="hero__body">{hero.body}</p>
+      <div class="btn-pair">
+        <a class="btn" href="/shop">{hero.cta}</a>
+        <a class="btn btn--lime btn--icon" href="/shop" aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+   * Desktop: the hero follows the source photo's own proportions (4095×2267),
+   * so the athlete's head is never cropped on wide screens. Height is capped
+   * relative to the viewport on very wide/short screens, where the crop
+   * anchors to the top of the frame (sky) and keeps the head in view.
+   */
+  .hero {
+    position: relative;
+    display: grid;
+    background: #004385;
+    color: var(--white);
+    height: clamp(600px, calc(100vw / 1.806), max(100svh, 820px));
+    overflow: hidden;
+  }
+
+  .hero__media,
+  .hero__inner {
+    grid-area: 1 / 1;
+  }
+
+  .hero__media :global(picture),
+  .hero__media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__media :global(img) {
+    object-fit: cover;
+    object-position: 72% 18%;
+  }
+
+  .hero__inner {
+    position: relative;
+    max-width: none; /* copy stays anchored to the left gutter at every width */
+    display: flex;
+    align-items: center;
+    /* clears the overlaid announcement bar + navigation */
+    padding-top: 110px;
+    padding-bottom: 48px;
+  }
+
+  /* Anchored to the left gutter; width tied to the sky area left of the model. */
+  .hero__copy {
+    width: min(42vw, 720px);
+  }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(40px, 4.45vw, 84px);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+    text-wrap: balance;
+  }
+
+  .hero__body {
+    font-size: clamp(16px, 0.6vw + 10px, 20px);
+    line-height: 1.6;
+    max-width: 36em;
+    margin-bottom: 40px;
+    text-shadow: 0 1px 12px rgb(0 40 97 / 0.25);
+  }
+
+  /* Tablet: keep the side-by-side composition but give the copy a touch more room. */
+  @media (max-width: 1180px) {
+    .hero__copy {
+      width: 38vw;
+    }
+    .hero__body {
+      margin-bottom: 28px;
+    }
+  }
+
+  /*
+   * Phones & small tablets: a deliberate portrait crop instead of a shrunken
+   * desktop canvas. The photo sits below the header on matching sky colour,
+   * framed on the athlete's face and tub; copy follows on a solid sky panel.
+   */
+  @media (max-width: 900px) {
+    .hero {
+      display: block;
+      height: auto;
+      background: #004385;
+    }
+
+    /* The header is in normal flow at this size (see Header.astro). */
+    .hero__media {
+      position: relative;
+      aspect-ratio: 5 / 4;
+      max-height: 70svh;
+      width: 100%;
+    }
+
+    .hero__media::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 22%;
+      background: linear-gradient(to bottom, transparent, #0f4f8f);
+    }
+
+    .hero__media :global(img) {
+      object-position: 76% 30%;
+    }
+
+    .hero__inner {
+      display: block;
+      padding-top: 8px;
+      padding-bottom: 40px;
+      background: #0f4f8f;
+    }
+
+    .hero__copy {
+      width: auto;
+    }
+
+    .hero__title {
+      font-size: clamp(34px, 9vw, 46px);
+    }
+
+    .hero__body {
+      margin-bottom: 26px;
+    }
+  }
+</style>

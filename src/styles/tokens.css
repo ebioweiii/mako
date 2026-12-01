@@ -1,0 +1,58 @@
+@font-face {
+  font-family: 'Google Sans Flex';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/google-sans-flex-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Mona Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('/fonts/mona-sans-latin.woff2') format('woff2');
+}
+
+:root {
+  /* Brand */
+  --forest: #243a29;
+  --lime: #b8d94e;
+  --cream: #f7f1df;
+  --paper: #fffef9;
+  --white: #ffffff;
+
+  /* Supporting neutrals sampled from the live site */
+  --stone: #f0ede7; /* study + ingredients */
+  --linen: #f7f5f1; /* community + FAQ */
+  --sand: #edebe4; /* science */
+  --olive: #789447; /* campaign purchase card */
+  --ink-muted: rgb(36 58 41 / 0.72);
+  --line: rgb(36 58 41 / 0.18);
+
+  --font-display: 'Google Sans Flex', 'Mona Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Mona Sans', 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Layout */
+  --gutter: clamp(20px, 1.2vw + 12px, 28px);
+  --max-wide: 1600px;
+  --radius-card: 16px;
+  --radius-lg: 24px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --btn-scale: 1.04;
+  --btn-dur: 220ms;
+  --zoom-scale: 1.06;
+  --zoom-dur: 650ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --btn-scale: 1;
+    --zoom-scale: 1;
+    --btn-dur: 0ms;
+    --zoom-dur: 0ms;
+  }
+}

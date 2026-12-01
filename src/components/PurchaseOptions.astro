@@ -1,0 +1,308 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { SUPPLIES, MEMBER_GIFT } from '../data/products';
+import { img } from '../data/images';
+
+const subs = SUPPLIES.filter((s) => s.kind === 'subscription');
+const once = SUPPLIES.find((s) => s.kind === 'one-time')!;
+---
+<!-- Without JS the form posts to /cart?add=…, where the bag script adds it. -->
+<form class="purchase" action="/cart" method="get" data-purchase>
+  <fieldset class="options">
+    <legend class="visually-hidden">Choose your supply</legend>
+    {subs.map((s) => (
+      <label class:list={['option', { 'option--featured': s.defaultSelected }]}>
+        <input class="visually-hidden option__input" type="radio" name="add" value={s.slug} checked={s.defaultSelected} />
+        {s.defaultSelected && (
+          <span class="option__flag"><Icon name="gift" class="option__flag-icon" />Special offer</span>
+        )}
+        <span class="option__top">
+          <span class="option__name">{s.title}</span>
+          {s.badge && <span class="option__badge">{s.badge}</span>}
+        </span>
+        <span class="option__price">
+          <strong>{s.displayPrice}{s.displayPriceSuffix}</strong>
+          {s.compareAt && <s><span class="visually-hidden">was </span>${s.compareAt}</s>}
+        </span>
+        <span class="option__meta">
+          <span>{s.billingNote}</span>
+          {s.perServing && <span>{s.perServing}</span>}
+        </span>
+        {s.benefits && (
+          <ul class="option__benefits" role="list">
+            {s.benefits.map((b) => <li><Icon name="check-lime" class="option__check" />{b}</li>)}
+          </ul>
+        )}
+        {s.defaultSelected && (
+          <span class="gift">
+            <span class="gift__title"><Icon name="gift" class="gift__icon" />{MEMBER_GIFT.title}</span>
+            <span class="gift__item">
+              <span class="gift__thumb"><Image src={img.shaker} alt="" width={160} widths={[80, 160]} sizes="62px" /></span>
+              <span>{MEMBER_GIFT.item}</span>
+            </span>
+          </span>
+        )}
+      </label>
+    ))}
+  </fieldset>
+
+  <div class="actions">
+    <button class="btn btn--forest btn--block purchase__add" type="submit">Add to cart</button>
+    <button class="purchase__once" type="submit" name="add" value={once.slug} data-once>
+      Buy once for {once.billingNote}
+    </button>
+  </div>
+  <p class="purchase__status" role="status" aria-live="polite" data-purchase-status></p>
+  <p class="purchase__note">Demo checkout. No payment, shipment, or recurring subscription is created.</p>
+</form>
+
+<script>
+  import { cart, catalog } from '../lib/commerce';
+
+  document.querySelectorAll<HTMLFormElement>('[data-purchase]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-purchase-status]')!;
+    let clearTimer = 0;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+      const slug =
+        submitter?.dataset.once !== undefined
+          ? submitter.value
+          : (form.querySelector<HTMLInputElement>('input[name="add"]:checked')?.value ?? '');
+      const supply = catalog.getSupply(slug);
+      if (!supply) return;
+      const items = cart.add(slug, 1);
+      const qty = items.find((i) => i.slug === slug)?.quantity ?? 1;
+      status.innerHTML = '';
+      const text = document.createElement('span');
+      text.textContent = `Added ${supply.supplyLabel} to your bag${qty > 1 ? ` (×${qty})` : ''}. `;
+      const link = document.createElement('a');
+      link.href = '/cart';
+      link.textContent = 'View bag →';
+      status.append(text, link);
+      window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => (status.innerHTML = ''), 9000);
+    });
+  });
+</script>
+
+<style>
+  .options {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 32px;
+  }
+
+  .option {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    padding: 28px 26px 26px;
+    border: 1px solid rgb(36 58 41 / 0.25);
+    border-radius: 8px;
+    background: var(--white);
+    cursor: pointer;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .option:has(.option__input:checked) {
+    border-color: var(--forest);
+    box-shadow: inset 0 0 0 1px var(--forest);
+  }
+
+  .option:has(.option__input:focus-visible) {
+    outline: 3px solid var(--forest);
+    outline-offset: 3px;
+  }
+
+  .option--featured {
+    padding-top: 40px;
+  }
+
+  .option__flag {
+    position: absolute;
+    top: 0;
+    left: 26px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid rgb(36 58 41 / 0.3);
+    border-radius: 999px;
+    background: var(--white);
+    font-family: var(--font-display);
+    font-size: 14px;
+    text-transform: uppercase;
+    transform: translateY(-50%);
+  }
+
+  .option__flag :global(.option__flag-icon),
+  .gift :global(.gift__icon) {
+    width: 14px;
+    height: 14px;
+  }
+
+  .option__top,
+  .option__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option__name {
+    font-family: var(--font-display);
+    font-size: 17px;
+  }
+
+  .option__badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--lime);
+    font-family: var(--font-display);
+    font-size: 14px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .option__price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-family: var(--font-display);
+  }
+
+  .option__price strong {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .option__price s {
+    font-size: 15px;
+    color: var(--ink-muted);
+  }
+
+  .option__meta {
+    font-family: var(--font-display);
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .option__benefits {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+  }
+
+  .option__benefits li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .option__benefits :global(.option__check) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--forest);
+    margin-top: 1px;
+  }
+
+  .gift {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .gift__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .gift__item {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: max-content;
+    font-size: 12px;
+  }
+
+  .gift__thumb {
+    display: grid;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+    background: var(--cream);
+    border-radius: 2px;
+  }
+
+  .gift__thumb :global(img) {
+    height: 86px;
+    width: auto;
+  }
+
+  /* Side clearance (3% / 94%) lets the full-width button scale on hover
+     without touching the scroll panel's clipping edge. */
+  .actions {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    margin-top: 36px;
+    padding-block: 4px;
+  }
+
+  .purchase__add {
+    min-height: 66px;
+    font-size: 17px;
+  }
+
+  .purchase__once {
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    font-family: var(--font-display);
+    font-size: 14px;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: transform var(--btn-dur) var(--ease-out);
+  }
+
+  .purchase__once:hover,
+  .purchase__once:focus-visible {
+    transform: scale(var(--btn-scale));
+  }
+
+  .purchase__status {
+    min-height: 1.6em;
+    margin-top: 14px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .purchase__status :global(a) {
+    font-weight: 600;
+  }
+
+  .purchase__note {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+</style>

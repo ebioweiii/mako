@@ -1,0 +1,225 @@
+import { chromium } from 'playwright-core';
+const base = 'http://localhost:4330';
+const out = process.argv[2] ?? 'docs/screenshots';
+const results = [];
+const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`);
+const b = await chromium.launch({ channel: 'chrome' });
+
+// ---------- Demo commerce flow ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  ok('90-day selected by default', await p.isChecked('input[value="daily-5g-90"]'));
+  await p.click('.purchase__add');
+  ok('add confirmation shown', (await p.textContent('[data-purchase-status]')).includes('90-day supply'));
+  ok('bag count = 1', (await p.textContent('[data-bag-count]')) === '1');
+  await p.click('.purchase__add');
+  ok('same supply increments qty', (await p.textContent('[data-purchase-status]')).includes('×2'));
+  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  ok('bag state filled', (await p.getAttribute('[data-bag]', 'data-state')) === 'filled');
+  ok('bag line image loaded', await p.$eval('.line__thumb img', (i) => i.complete && i.naturalWidth > 0));
+  ok('supply label derived (90-day)', (await p.textContent('.line__supply')) === '90-day supply');
+  ok('qty 2', (await p.inputValue('[data-qty]')) === '2');
+  ok('subtotal $534', (await p.textContent('[data-subtotal]')) === '$534');
+  await p.click('[data-dec]');
+  ok('decrement → $267', (await p.textContent('[data-subtotal]')) === '$267');
+  await p.fill('[data-qty]', '150'); await p.press('[data-qty]', 'Tab');
+  ok('qty clamps to 99', (await p.inputValue('[data-qty]')) === '99');
+  await p.fill('[data-qty]', '1'); await p.press('[data-qty]', 'Tab');
+  await p.screenshot({ path: out + '/flow-cart.jpg', type: 'jpeg', quality: 60 });
+  await p.click('text=Continue to Demo Checkout');
+  await p.waitForLoadState('networkidle');
+  ok('checkout shows item', (await p.getAttribute('[data-checkout]', 'data-state')) === 'ready' && (await p.textContent('[data-subtotal]')) === '$267');
+  ok('checkout image loaded', await p.$eval('.cline__thumb img', (i) => i.complete && i.naturalWidth > 0));
+  ok('demo notice present', (await p.textContent('.notice')).includes('no payment is taken'));
+  await p.click('[data-place]');
+  await p.waitForTimeout(600);
+  ok('first-order congratulations', (await p.textContent('[data-done-title]')).includes('Congratulations'));
+  ok('confetti canvas present', (await p.$$('canvas')).length === 1);
+  ok('toast visible', await p.isVisible('[data-toast]'));
+  await p.screenshot({ path: out + '/flow-celebrate.jpg', type: 'jpeg', quality: 60 });
+  ok('bag cleared', (await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1'))) === null);
+  ok('first-order flag set', (await p.evaluate(() => localStorage.getItem('mako-first-demo-order-complete'))) === '1');
+  await p.waitForTimeout(4600);
+  ok('confetti gone after ~4.8s', (await p.$$('canvas')).length === 0);
+  ok('toast still up at ~5.2s', await p.isVisible('[data-toast]'));
+  await p.waitForTimeout(1700);
+  ok('toast auto-dismissed by ~6.9s', !(await p.isVisible('[data-toast]')));
+  // second order
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.click('[data-once]');
+  await p.goto(base + '/checkout', { waitUntil: 'networkidle' });
+  ok('one-time adds $124', (await p.textContent('[data-subtotal]')) === '$124');
+  await p.click('[data-place]'); await p.waitForTimeout(400);
+  ok('second order: plain thank-you', (await p.textContent('[data-done-title]')).startsWith('Thank you'));
+  ok('second order: no confetti/toast', (await p.$$('canvas')).length === 0 && !(await p.isVisible('[data-toast]')));
+  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  ok('empty bag state + shop link', (await p.getAttribute('[data-bag]', 'data-state')) === 'empty' && (await p.getAttribute('.bag__empty a', 'href')) === '/shop');
+  ok('no page errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Invalid stored data ----------
+{
+  const ctx = await b.newContext();
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('mako-demo-cart-v1', JSON.stringify([{ slug: 'daily-5g-30', name: 'X', price: 'abc', quantity: 1000 }, { bogus: true }, 'str', { slug: 'unknown', name: 'U', price: -5, quantity: 1 }])); sessionStorage.setItem('seeded', '1'); } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  ok('invalid data sanitised (1 valid line, qty 99, catalog price)', (await p.$$('.line')).length === 1 && (await p.inputValue('[data-qty]')) === '99' && (await p.textContent('.line__unit')).includes('$99'));
+  await p.evaluate(() => localStorage.setItem('mako-demo-cart-v1', '{not json'));
+  await p.reload({ waitUntil: 'networkidle' });
+  ok('malformed JSON → empty state', (await p.getAttribute('[data-bag]', 'data-state')) === 'empty');
+  ok('no errors with invalid data', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Storage unavailable ----------
+{
+  const ctx = await b.newContext();
+  await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.click('.purchase__add');
+  ok('storage blocked: add still works in-memory', (await p.textContent('[data-bag-count]')) === '1');
+  await p.goto(base + '/cart', { waitUntil: 'networkidle' });
+  ok('storage blocked: cart renders (empty after nav, no crash)', ['empty', 'filled'].includes(await p.getAttribute('[data-bag]', 'data-state')));
+  ok('storage blocked: no page errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Homepage interactions ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  for (const id of ['ritual', 'ingredients', 'community', 'faq']) ok(`anchor #${id} exists`, !!(await p.$('#' + id)));
+  // offer modal
+  await p.focus('[data-offer-trigger]'); await p.keyboard.press('Enter'); await p.waitForTimeout(350);
+  ok('modal opens', await p.isVisible('[role="dialog"]'));
+  ok('focus moved into modal', await p.evaluate(() => !!document.activeElement.closest('[role="dialog"]')));
+  for (let i = 0; i < 6; i++) await p.keyboard.press('Tab');
+  ok('focus trapped', await p.evaluate(() => !!document.activeElement.closest('[role="dialog"]')));
+  await p.screenshot({ path: out + '/modal.jpg', type: 'jpeg', quality: 60 });
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  ok('Escape closes modal', !(await p.isVisible('[role="dialog"]')));
+  ok('focus restored to trigger', await p.evaluate(() => document.activeElement.matches('[data-offer-trigger]')));
+  // FAQ
+  const second = p.locator('#faq details').nth(1);
+  await second.locator('summary').click(); await p.waitForTimeout(450);
+  ok('FAQ expands', await second.evaluate((d) => d.open));
+  await second.locator('summary').click(); await p.waitForTimeout(450);
+  ok('FAQ collapses', !(await second.evaluate((d) => d.open)));
+  // study carousel
+  await p.locator('#study-track').scrollIntoViewIfNeeded();
+  const before = await p.$eval('#study-track', (t) => t.scrollLeft);
+  await p.click('.studies [data-carousel-next]');
+  await p.waitForTimeout(250);
+  const mid = await p.$eval('#study-track', (t) => t.scrollLeft);
+  await p.waitForTimeout(600);
+  const after = await p.$eval('#study-track', (t) => [t.scrollLeft, Math.min(t.scrollWidth - t.clientWidth, t.children[1].offsetLeft - parseFloat(getComputedStyle(t).scrollPaddingLeft))]);
+  ok('carousel animates (mid-way value)', mid > before && mid < after[0], `${before}→${mid}→${after[0]}`);
+  ok('carousel lands on card 2 snap point', Math.abs(after[0] - after[1]) < 2, `${after[0]} vs ${after[1]}`);
+  // marquee
+  await p.locator('#community').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  const tx = async () => p.$eval('[data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
+  const m1 = await tx(); await p.waitForTimeout(1000); const m2 = await tx();
+  ok('marquee moves ~45px/s', Math.abs((m1 - m2) - 45) < 12, `${(m1 - m2).toFixed(1)}px in 1s`);
+  ok('marquee clones aria-hidden + inert', await p.$$eval('[data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
+  await (async()=>{const bb=await p.locator('[data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); const h1 = await tx(); await p.waitForTimeout(600); const h2 = await tx();
+  ok('marquee pauses on hover', Math.abs(h1 - h2) < 0.5);
+  await p.mouse.move(5, 5); await p.waitForTimeout(400);
+  await p.click('[data-marquee-toggle]'); const q1 = await tx(); await p.waitForTimeout(600); const q2 = await tx();
+  ok('manual pause holds', Math.abs(q1 - q2) < 0.5 && (await p.textContent('[data-marquee-label]')) === 'Play');
+  await (async()=>{const bb=await p.locator('[data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); await p.mouse.move(5, 5); await p.waitForTimeout(500); const q3 = await tx();
+  ok('manual pause survives hover in/out', Math.abs(q2 - q3) < 0.5);
+  await p.click('[data-marquee-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(600);
+  ok('play resumes', Math.abs((await tx()) - q3) > 5);
+  // card hover zoom only image
+  const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
+  const box1 = await card.boundingBox(); await card.hover(); await p.waitForTimeout(800);
+  const box2 = await card.boundingBox();
+  const imgScale = await card.locator('img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a);
+  ok('card hover zooms image only', Math.abs(box1.width - box2.width) < 0.5 && imgScale > 1.05, `scale ${imgScale.toFixed(3)}`);
+  await card.locator('.benefit__label').hover(); await p.waitForTimeout(100);
+  ok('zoom stays when over text overlay', (await card.locator('img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a)) > 1.05);
+  // winning-side bg
+  await p.hover('.winning__visual'); await p.waitForTimeout(600);
+  ok('winning-side bg turns lime on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(184, 217, 78)');
+  // button hover scale
+  await p.hover('.hero .btn'); await p.waitForTimeout(300);
+  ok('button hover scale 1.04', Math.abs((await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) - 1.04) < 0.002);
+  ok('no page errors (home)', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Product page panel + gallery ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  const panel = await p.$eval('[data-panel]', (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, ov: getComputedStyle(e).overflowY }));
+  ok('desktop panel is an inner scroll region', panel.sh > panel.ch && panel.ov === 'auto', JSON.stringify(panel));
+  await p.hover('[data-panel]'); await p.waitForTimeout(200);
+  const g0 = await p.$eval('.product__gallery', (e) => e.getBoundingClientRect().top);
+  await p.mouse.wheel(0, 600); await p.waitForTimeout(400);
+  const st = await p.$eval('[data-panel]', (e) => e.scrollTop); const g1 = await p.$eval('.product__gallery', (e) => e.getBoundingClientRect().top);
+  ok('wheel scrolls panel, gallery stays put', st > 0 && Math.abs(g0 - g1) < 1, `panel ${st}, gallery ${g0}→${g1}`);
+  const thumbs = await p.$eval('.gallery__thumbs', (e) => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight && r.height > 60; });
+  ok('thumbnail strip fully visible', thumbs);
+  // hover add button not clipped
+  await p.$eval('[data-panel]', (e) => e.querySelector('.purchase__add').scrollIntoView({ block: 'center' }));
+  await p.hover('.purchase__add'); await p.waitForTimeout(300);
+  const clip = await p.evaluate(() => { const b = document.querySelector('.purchase__add').getBoundingClientRect(); const pr = document.querySelector('[data-panel]').getBoundingClientRect(); return { l: b.left - pr.left, r: pr.right - b.right }; });
+  ok('scaled add-to-cart clears panel edges', clip.l > 2 && clip.r > 2, JSON.stringify(clip));
+  // gallery
+  await p.click('[data-gallery-next]'); await p.waitForTimeout(450);
+  const mid = await p.$$eval('[data-gallery-slide]', (s) => s.map((x) => +getComputedStyle(x).opacity));
+  ok('gallery crossfades (both layers partially visible mid-way)', mid[0] > 0.05 && mid[0] < 0.95 && mid[1] > 0.05, mid.map((v) => v.toFixed(2)).join(','));
+  await p.waitForTimeout(700);
+  const st2 = await p.$$eval('[data-gallery-slide]', (s) => s.map((x) => [x.classList.contains('is-active'), x.getAttribute('aria-hidden'), getComputedStyle(x).pointerEvents]));
+  ok('active slide 2; inactive aria-hidden + no pointer events', st2[1][0] && st2[0][1] === 'true' && st2[0][2] === 'none' && st2[1][1] === null, JSON.stringify(st2));
+  ok('thumb 2 pressed', (await p.getAttribute('[data-gallery-thumb="1"]', 'aria-pressed')) === 'true');
+  await p.click('[data-gallery-thumb="2"]'); await p.waitForTimeout(1000);
+  ok('thumb selects slide 3', await p.$eval('[data-gallery-slide]:nth-of-type(3)', (x) => x.classList.contains('is-active')));
+  ok('all gallery images loaded', await p.$$eval('.gallery__img', (i) => i.every((x) => x.complete && x.naturalWidth > 0)));
+  await p.screenshot({ path: out + '/shop-desktop.jpg', type: 'jpeg', quality: 60 });
+  await ctx.close();
+  // phone: no nested scroll
+  const m = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await m.goto(base + '/shop', { waitUntil: 'networkidle' });
+  const mp = await m.$eval('[data-panel]', (e) => ({ ov: getComputedStyle(e).overflowY, eq: e.scrollHeight <= e.clientHeight + 1 }));
+  ok('phone: panel not a nested scroller', mp.ov === 'visible' && mp.eq, JSON.stringify(mp));
+  await m.close();
+}
+
+// ---------- Reduced motion ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.locator('#community').scrollIntoViewIfNeeded();
+  const t1 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(800);
+  const t2 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform);
+  ok('RM: marquee does not autoplay', t1 === t2 && (await p.textContent('[data-marquee-label]')) === 'Play');
+  ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
+  await p.hover('.hero .btn'); await p.waitForTimeout(100);
+  ok('RM: no button scaling', (await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) === 1);
+  await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(50);
+  ok('RM: carousel still works (instant)', (await p.$eval('#study-track', (t) => t.scrollLeft)) > 0);
+  ok('RM: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Legacy route + touch ----------
+{
+  const p = await b.newPage();
+  const r = await p.goto(base + '/shop/daily-5g-90', { waitUntil: 'networkidle' });
+  ok('legacy /shop/:product → /shop', new URL(p.url()).pathname.replace(/\/$/, '') === '/shop', p.url());
+  await p.close();
+}
+
+await b.close();
+console.log(results.join('\n'));
+console.log(`\n${results.filter((r) => r.startsWith('PASS')).length}/${results.length} passed`);

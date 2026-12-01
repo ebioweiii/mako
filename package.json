@@ -1,0 +1,23 @@
+{
+  "name": "mako-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 4330",
+    "check": "astro check",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:overflow": "node tests/overflow-sweep.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "playwright-core": "^1.49.1",
+    "typescript": "^5.7.2"
+  }
+}

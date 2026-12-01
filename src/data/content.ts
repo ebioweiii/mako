@@ -1,0 +1,157 @@
+/**
+ * Centralised site copy.
+ *
+ * Items marked `// PLACEHOLDER — needs approval` were carried over verbatim
+ * from the Framer reference to preserve layout, but are visibly placeholder or
+ * conflicting content (gummy/cycle language, floss quotes, AG1 references,
+ * duplicated ingredient text, mismatched campaign price). Do not treat them as
+ * approved claims. See README › "Copy flagged for approval".
+ */
+
+export const announcement = {
+  // PLACEHOLDER — needs approval ("Macha" spelling and "3 million" claim)
+  text: 'Join the 3 million Macha lovers who love Mako',
+};
+
+export const nav = [
+  { label: 'Shop', href: '/shop' },
+  { label: 'Why Mako?', href: '/#ritual' },
+  { label: 'Subscribe & Save 10%', href: '/shop' },
+  { label: 'Science', href: '/#science' },
+] as const;
+
+export const hero = {
+  title: ['It’s Mako macha,', 'now with creatine.'],
+  // PLACEHOLDER — needs approval (gummy / bloating / cycle copy from another product)
+  body: 'Meet the first clinically-powered daily gummy designed to support bloating, improve mood, and more throughout all phases of your cycle.',
+  cta: 'Get started',
+  imageAlt: 'Athlete drinking from a Mako shaker while holding a Mako tub against a clear blue sky',
+};
+
+// PLACEHOLDER — needs approval. These quotes describe a dental floss product and
+// must not ship as Mako press endorsements.
+export const press = [
+  { outlet: 'goop', quote: 'It is full-on over-and-above SUPERIOR to any other floss I’ve tried. I recommend it to everyone — It just… does the job better and less irritatingly' },
+  { outlet: 'Vogue', quote: 'Switching to more thoughtfully formulated products is a win, not only in terms of ingredients but also in terms of design.' },
+  { outlet: 'The New Yorker', quote: 'If you’re going to fish around your gums for debris, you may as well add some nourishing coconut oil to the floss: Cocofloss glides easier, and it comforts the gums while cleaning the house' },
+];
+
+export const ritual = {
+  tag: 'The daily ritual',
+  title: ['Best Day Energy.', 'Every Day.'],
+  body: [
+    'Every athlete has a ritual. The early starts, the extra reps, the moments of preparation before showing up to perform. Mako brings matcha for the energy and 5g of creatine for strength support into one simple daily ritual, helping you stay consistent with the work behind every win.',
+    'Whether you’re chasing a new personal best or simply showing up for yourself, make Mako part of your everyday routine.',
+  ],
+  benefits: [
+    { label: 'Sustained Energy', icon: 'bolt', motion: 'pulse', alt: 'Sprinter in motion on a blue running track' },
+    { label: 'Sharper Focus', icon: 'focus', motion: 'rotate', alt: 'Tennis player focused at the net' },
+    { label: 'Better Performance', icon: 'flex', motion: 'flex', alt: 'Athlete stretching against a blue sky' },
+  ],
+} as const;
+
+export const winningSide = {
+  tag: 'The winning side',
+  body: 'Mako is made for the everyday winners. With matcha for a natural caffeine boost and 5g of creatine to support strength and performance, it’s your daily ritual for showing up stronger, staying consistent, and celebrating every little win. Because winning isn’t just about the finish line. It’s about how you show up every day.',
+  imageAlt: 'Smiling athlete holding a green Mako Daily 5G tub towards the camera',
+};
+
+// Study figures need source citations before launch (meta-analysis references).
+export const studies = [
+  { stat: '10–20%', body: 'Improvement reported for certain high-intensity or repetitive exercise performance measures following creatine loading.', alt: 'Sprinter exploding out of the blocks on an orange track' },
+  { stat: '+11.35 kg', body: 'Additional lower-body strength improvement reported in the same meta-analysis.', alt: 'Athlete in red training with a medicine ball', cta: true },
+  { stat: '2–4 lb', body: 'Additional fat-free mass or body-mass gain reported in some longer-term creatine-plus-training studies.', alt: 'Athlete training on a cable machine' },
+];
+
+export const ingredients = {
+  title: 'All Natural. Only clean ingredients.',
+  servingSize: 'Serving size: 1 scoop (approx. 7.5g)',
+  // PLACEHOLDER — needs approval: says 30 servings while the 90-day supply implies 90.
+  servingsPerContainer: 'Servings per container: 30',
+  rows: [
+    { name: 'Ceremonial-grade Matcha (Camellia sinensis)', amount: '1.5g' },
+    { name: 'Creatine Monohydrate', amount: '5g' },
+  ],
+  other: 'Other ingredients: Natural Flavor, Sunflower, Lecithin (for improved mixability)',
+  // PLACEHOLDER — needs approval: duplicated text referencing AG1.
+  details: [
+    { title: 'Creatine Monohydrate 5G', body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.' },
+    { title: 'Ceremonial-grade Matcha', body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.' },
+  ],
+};
+
+export const athlete = {
+  title: 'Athlete obsessed',
+  kicker: 'We aim to delight',
+  // PLACEHOLDER — needs approval: AG1 reference.
+  body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.',
+  imageAlt: 'Athlete on grass holding a Mako steel shaker',
+};
+
+export const community = [
+  { img: 'ashley', handle: '@ashleyyT', caption: 'Sports Fitness Expert', captionPos: 'top', social: 'light', alt: 'Creator holding a Mako tub in her kitchen' },
+  { img: 'leah', handle: '@leah.fit', caption: 'I love that it’s just one simple daily habit', captionPos: 'top', social: 'dark', alt: 'Runner on a track beside a Mako shaker and tub' },
+  { img: 'scoop', handle: null, caption: 'Mako in your daily routine', captionPos: 'bottom', social: null, alt: 'Scoop of matcha powder above a Mako tub' },
+  { img: 'maddie', handle: '@maddie_', caption: null, captionPos: 'bottom', social: 'light', alt: 'Creator taking a selfie on a countryside path' },
+  { img: 'gym', handle: null, caption: 'Your everyday ritual', captionPos: 'bottom', social: null, alt: 'Mako tub in an open gym bag with trainers' },
+] as const;
+
+export const productCampaign = {
+  // PLACEHOLDER — needs approval: name and price conflict with the product page ($89–$116).
+  name: 'Daily Cycle Support',
+  price: 'Starting from $58.65',
+  cta: 'Learn more',
+  imageAlt: 'Woman drinking from a Mako shaker beside a green car',
+};
+
+export const science = {
+  title: 'Get the scoop on the science',
+  // Blog posts do not exist yet; links point to /#science until they do.
+  posts: [
+    { tag: 'Sports & Fitness', title: 'Why Your Routine May Need a Reset', img: 'reset' },
+    { tag: 'Wellness & Lifestyle', title: 'Matcha Meets Muscle', img: 'matcha' },
+    { tag: 'Sports & Fitness', title: '5G: The Secret Explained', img: '5g' },
+    { tag: 'Wellness & Lifestyle', title: 'Rituals: Choosing What’s Best', img: 'rituals' },
+  ],
+};
+
+export const faqs = [
+  { q: 'What is Mako Daily?', a: 'Mako combines ceremonial-grade matcha with 5g of creatine monohydrate in one convenient daily ritual. It’s designed for people who want to bring wellness and performance into their everyday lives, without a complicated supplement routine.' },
+  { q: 'Why combine matcha and creatine?', a: 'Matcha and creatine bring two ingredients into one convenient daily ritual. Follow the product directions and choose a routine that works for you.' },
+  { q: 'Who is Mako for?', a: 'Mako is designed for adults looking for a simple daily matcha and creatine routine. Ask a qualified healthcare professional if you have questions about whether it suits you.' },
+  { q: 'When should I take Mako?', a: 'Choose a time that fits your daily routine. Follow the directions on your product label.' },
+  { q: 'Are there any side effects?', a: 'Matcha contains caffeine and individual responses vary. Check the ingredients and speak with a healthcare professional about any concerns.' },
+  { q: 'Can I take it on rest days?', a: 'Consistency is part of a daily ritual. Follow your product’s directions and your healthcare professional’s advice.' },
+];
+
+export const approach = {
+  title: 'The Mako Approach.',
+  items: [
+    { n: '①', title: 'Clinically-Backed Ingredients', body: 'Meticulously sourced, high-quality actives supported by results-based research' },
+    // PLACEHOLDER — needs approval: "hormonal fluctuations … phases" is cycle-product copy.
+    { n: '②', title: 'Performance for All Phases', body: 'Designed to address hormonal fluctuations all month long, not just in certain phases' },
+    { n: '③', title: 'Formulated with Experts', body: 'Produced in collaboration with leading doctors, nutritionists, and scientists' },
+    { n: '④', title: 'Superior Quality & Testing', body: 'Rigorous third-party testing for consistent, trusted quality' },
+  ],
+};
+
+export const footer = {
+  marquee: 'Top Macha sourced from Kagoshima, Japan',
+  columns: [
+    { title: 'Shop', links: [{ label: 'Mako Daily 5G', href: '/shop' }, { label: 'Reviews', href: '/shop' }, { label: 'Store Locator', href: '/#find' }] },
+    { title: 'Account', links: [{ label: 'Your Bag', href: '/cart' }, { label: 'Demo Checkout', href: '/checkout' }] },
+    { title: 'Support', links: [{ label: 'FAQ', href: '/#faq' }, { label: 'Shipping & Returns', href: '/#faq' }, { label: 'Support Center', href: '/#faq' }] },
+    { title: 'Company', links: [{ label: 'About Us', href: '/#ritual' }, { label: 'Science', href: '/#science' }, { label: 'Contact Us', href: '/#faq' }] },
+  ],
+  legal: '© 2026 Mako All Rights Reserved',
+  legalLinks: ['Accessibility', 'Terms of Use', 'Privacy Policy'],
+};
+
+export const offer = {
+  label: 'Special offer',
+  title: ['Get 25% off', 'your first order'],
+  // PLACEHOLDER — needs approval: promotional claims are demo content.
+  body: 'and up to $100 worth of vouchers and Mako shaker cups. Save up to $30!',
+  cta: 'Claim your offer',
+  dismiss: 'No thanks',
+};

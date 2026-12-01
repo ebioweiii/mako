@@ -1,0 +1,260 @@
+---
+import { Image } from 'astro:assets';
+import { footer } from '../data/content';
+import { img } from '../data/images';
+import Approach from './Approach.astro';
+
+interface Props {
+  approach?: boolean;
+}
+const { approach = true } = Astro.props;
+const copies = [0, 1, 2, 3];
+---
+{approach && <Approach />}
+
+<footer class="site-footer" data-offscreen-pause>
+  <div class="marquee" aria-label={footer.marquee} role="img">
+    <div class="marquee__track" aria-hidden="true">
+      {copies.map(() => <span class="marquee__item">{footer.marquee}</span>)}
+    </div>
+  </div>
+
+  <nav class="cols container" aria-label="Footer">
+    {footer.columns.map((col) => (
+      <div class="col" id={col.title === 'Shop' ? 'find' : undefined}>
+        <h2 class="col__title">{col.title}</h2>
+        <ul role="list">
+          {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </nav>
+
+  <div class="ground">
+    <div class="legal container">
+      <p class="legal__copy">{footer.legal}</p>
+      <div class="torii">
+        <Image src={img.torii} alt="" width={640} widths={[240, 400, 640]} sizes="(max-width: 700px) 46vw, 300px" loading="lazy" />
+      </div>
+      <ul class="legal__links" role="list">
+        {footer.legalLinks.map((l, i) => (
+          <li>{i > 0 && <span aria-hidden="true">|</span>}<a href="#">{l}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="fields">
+      <Image
+        src={img.teaFields}
+        alt="Lush green tea fields in Kagoshima, Japan"
+        width={1534} widths={[640, 1024, 1534]}
+        sizes="100vw"
+        loading="lazy"
+        class="fields__img"
+      />
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Pause the footer's CSS animations while it is off screen.
+  const els = document.querySelectorAll<HTMLElement>('[data-offscreen-pause]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
+    });
+    els.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .site-footer {
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  /* ---- Large headline marquee ---- */
+  .marquee {
+    overflow: hidden;
+    padding-block: clamp(20px, 2vw, 32px) clamp(24px, 3vw, 48px);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: footer-marquee 38s linear infinite;
+  }
+
+  .marquee__item {
+    flex: none;
+    padding-right: 0.5em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(64px, 9.7vw, 160px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* Four identical copies; moving by exactly two keeps the loop seamless. */
+  @keyframes footer-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---- Link columns ---- */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px var(--gutter);
+    padding-inline: calc(var(--gutter) + 24px);
+    padding-block: 32px 40px;
+  }
+
+  .col__title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .col ul {
+    display: grid;
+    gap: 10px;
+  }
+
+  .col a {
+    font-family: var(--font-display);
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .col a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---- Legal row + scenery ---- */
+  .ground {
+    position: relative;
+    margin-top: clamp(24px, 5vw, 80px);
+  }
+
+  .legal {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 16px;
+    font-family: var(--font-display);
+    font-size: 12px;
+  }
+
+  .legal__copy {
+    padding-bottom: clamp(48px, 5vw, 72px);
+  }
+
+  .legal__links {
+    justify-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: clamp(48px, 5vw, 72px);
+  }
+
+  .legal__links li {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .legal__links a {
+    text-decoration: none;
+  }
+
+  .legal__links a:hover {
+    text-decoration: underline;
+  }
+
+  /* The gate's feet sit just inside the top edge of the tea field. */
+  .torii {
+    width: clamp(150px, 14vw, 280px);
+    margin-bottom: -10px;
+  }
+
+  .torii :global(img) {
+    width: 100%;
+  }
+
+  .fields {
+    position: relative;
+    height: clamp(150px, 16vw, 400px);
+    overflow: hidden;
+  }
+
+  .fields :global(.fields__img) {
+    width: 104%;
+    max-width: none;
+    height: 106%;
+    margin-left: -2%;
+    object-fit: cover;
+    object-position: 50% 0%; /* horizon at the top edge */
+    transform-origin: 50% 100%;
+    animation: breeze 9s ease-in-out infinite alternate;
+  }
+
+  /* A gentle breeze: tiny skew and lift from the ground, never a sway. */
+  @keyframes breeze {
+    0% {
+      transform: skewX(0deg) scaleY(1);
+    }
+    50% {
+      transform: skewX(0.35deg) scaleY(1.006);
+    }
+    100% {
+      transform: skewX(-0.25deg) scaleY(1.003);
+    }
+  }
+
+  .site-footer:global(.is-offscreen) .marquee__track,
+  .site-footer:global(.is-offscreen) :global(.fields__img) {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track,
+    .fields :global(.fields__img) {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-inline: var(--gutter);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .legal {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .legal__copy,
+    .legal__links {
+      padding-bottom: 0;
+      justify-self: center;
+      justify-content: center;
+    }
+    .legal__links {
+      order: 1;
+    }
+    .torii {
+      order: 2;
+      margin-top: 20px;
+      width: 44vw;
+      margin-bottom: -8px;
+    }
+  }
+</style>

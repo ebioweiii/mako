@@ -1,0 +1,99 @@
+---
+import { approach } from '../data/content';
+---
+<section class="approach section" aria-labelledby="approach-title">
+  <div class="container">
+    <h2 id="approach-title" class="h2">{approach.title}</h2>
+    <ol class="grid" role="list">
+      {approach.items.map((item) => (
+        <li class="cell">
+          <span class="num" aria-hidden="true">{item.n}</span>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .approach {
+    background: var(--cream);
+    padding-block: clamp(56px, 5vw, 72px);
+  }
+
+  .h2 {
+    margin-bottom: clamp(28px, 3vw, 40px);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--forest);
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    min-height: 272px;
+    padding: 28px;
+    border-left: 1px solid var(--forest);
+  }
+
+  .cell:first-child {
+    border-left: 0;
+  }
+
+  .num {
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 300;
+    margin-bottom: auto;
+  }
+
+  h3 {
+    margin-top: 48px;
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 1080px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cell:nth-child(3) {
+      border-left: 0;
+    }
+    .cell:nth-child(n + 3) {
+      border-top: 1px solid var(--forest);
+    }
+    .cell {
+      min-height: 220px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .cell {
+      border-left: 0;
+      min-height: 0;
+    }
+    .cell + .cell {
+      border-top: 1px solid var(--forest);
+    }
+    h3 {
+      margin-top: 28px;
+    }
+  }
+</style>

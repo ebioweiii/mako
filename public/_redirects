@@ -1,0 +1,2 @@
+# Host-level fallback for legacy per-product URLs (Netlify/Cloudflare Pages syntax).
+/shop/*  /shop  301

@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  label: string;
+  controls: string;
+}
+const { label, controls } = Astro.props;
+---
+<div class="carousel-controls">
+  <button class="carousel-btn carousel-btn--prev" type="button" data-carousel-prev aria-controls={controls} aria-label={`Previous ${label}`}>
+    <Icon name="arrow-right" />
+  </button>
+  <button class="carousel-btn carousel-btn--next" type="button" data-carousel-next aria-controls={controls} aria-label={`Next ${label}`}>
+    <Icon name="arrow-right" />
+  </button>
+</div>

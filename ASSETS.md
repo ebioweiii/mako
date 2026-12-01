@@ -1,0 +1,70 @@
+# Asset inventory
+
+Every image is stored locally in `src/assets/` and served through Astro's image pipeline. The build creates responsive AVIF/WebP variants, with JPEG as the hero fallback. Nothing at runtime depends on Figma or Framer URLs.
+
+Origins:
+
+- **Live site** means the original-resolution file was downloaded from `framerusercontent.com/images/…` (no resize query) on the live Framer site on 2026‑11‑30.
+- **Figma** means it was exported through the Figma MCP from file `iiHZXdT3DhT7gMtcMOUQaq`.
+- **Derived** means I processed a file locally: either trimmed its transparent margins or rotated it. The untouched originals are kept in `assets-src/originals/`.
+
+## Photography and product (`src/assets/mako/`)
+
+| File | Size | Origin | Used for |
+| --- | --- | --- | --- |
+| hero-athlete-blue-sky.png | 4095×2267 | Figma (Hero fill, image hash `d269836a…`); the live site only had a 1024×567 copy | Homepage hero, art-directed for desktop and phone |
+| press-goop.png | 300×120 | Live site | Press strip |
+| press-vogue.png | 220×60 | Live site | Press strip |
+| press-new-yorker.png | 220×60 | Live site | Press strip |
+| ritual-sustained-energy.png | 684×1024 | Live site | Ritual benefit card 1 |
+| ritual-sharper-focus.png | 769×1024 | Live site | Ritual benefit card 2 |
+| ritual-better-performance.png | 820×1024 | Live site | Ritual benefit card 3 |
+| winning-side-model-cutout.png | 765×1024 | Live site, transparent PNG | Winning-side model (white background turns lime on hover) |
+| study-sprint-start.png | 735×904 | Live site | Study card `10–20%` |
+| study-medicine-ball.png | 922×1152 | Live site | Study card `+11.35 kg` |
+| study-cable-row.png | 801×1200 | Live site | Study card `2–4 lb` |
+| campaign-athlete-shaker-grass.png | 3071×4096 | Live site | "Athlete obsessed" campaign |
+| community-ashley-tub.png | 774×1024 | Live site | Community marquee |
+| community-leah-track.png | 3058×4096 | Live site | Community marquee |
+| community-scoop-tub.png | 2748×4096 | Live site | Community marquee |
+| community-maddie-path.png | 736×981 | Live site | Community marquee |
+| community-gym-bag.png | 1792×2400 | Live site | Community marquee |
+| campaign-lifestyle-car.png | 1024×612 | Live site | Lifestyle campaign behind the green purchase card. ⚠ low resolution, see README |
+| product-tub-cutout.png | 776×1024 | Live site, transparent | Campaign purchase card; bag and checkout line thumbnails |
+| science-routine-reset.png | 1080×1350 | Live site | Science story 1 |
+| science-matcha-meets-muscle.png | 1408×768 | Live site | Science story 2 |
+| science-5g-explained.png | 677×1024 | Live site | Science story 3 |
+| science-rituals.png | 765×1024 | Live site | Science story 4 |
+| faq-kitchen-lifestyle.png | 825×1024 | Live site | FAQ image |
+| footer-torii-gate.png | 1669×1274 | Derived: live 2048×1536, transparent margins trimmed | Footer torii gate |
+| footer-tea-fields.png | 1534×643 | Derived: live 1534×1025, transparent margins trimmed | Footer tea field (breeze motion) |
+| product-tubs-pair.png | 1252×989 | Derived: live 1856×1500, trimmed | Product gallery still 1 (lime background) |
+| product-shaker.png | 384×879 | Live site, transparent | Product gallery still 2; free-gift thumbnail |
+| product-lifestyle-drinking.png | 807×1024 | Live site | Product gallery still 3 |
+| offer-tubs.png | 946×924 | Figma node `1:1363` (Artboard 5 2) at 2× | Offer modal artwork |
+| offer-shaker.png | 879×384 | Derived: `product-shaker.png` rotated 90°. The Figma export of node `1:1364` had a baked-in backdrop and is kept in `assets-src/originals/` | Offer modal artwork |
+
+## Icons and logos (`src/assets/icons/`, all SVGs from the live site)
+
+| File | Used for |
+| --- | --- |
+| logo-light.svg / logo-dark.svg | Mako wordmark on the hero overlay and on light pages (dark copy is also `public/favicon.svg`) |
+| bolt.svg, focus.svg, flex.svg | Ritual benefit icons (animated) |
+| arrow-right.svg | Arrow buttons and carousel controls (`currentColor`) |
+| chevron.svg | Spare; the FAQ chevrons are drawn in CSS |
+| instagram-white.svg / instagram-forest.svg | Community card social marks |
+| stars-lime.svg | Reviews badge |
+| gift.svg | Special-offer flags, member gift |
+| check-lime.svg | Purchase benefit bullets |
+| truck.svg, money-back.svg, pause.svg, community.svg | Membership list |
+
+When I imported the SVGs I normalised them: added a `viewBox`, `aria-hidden` and `focusable="false"`, and removed Framer's inline sizing. The offer discount badge is drawn inline in `OfferModal.astro`, because its Figma export was a full-frame render rather than a clean vector.
+
+## Fonts (`public/fonts/`)
+
+| File | Family | Licence / source |
+| --- | --- | --- |
+| google-sans-flex-latin.woff2 | Google Sans Flex, variable 300–800 | Google Fonts (the same files the live site loads), Latin subset |
+| mona-sans-latin.woff2 | Mona Sans, variable 300–800 | Google Fonts / GitHub (OFL), Latin subset |
+
+I did not include **Neurial Grotesk**, which the old cart UI used. It is a commercial font served as a Framer-hosted asset. The bag and checkout use Google Sans Flex and Mona Sans instead; see README.

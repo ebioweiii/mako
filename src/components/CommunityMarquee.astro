@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { community } from '../data/content';
+import { img } from '../data/images';
+---
+<section id="community" class="community section" aria-labelledby="community-title">
+  <h2 id="community-title" class="visually-hidden">The Mako community</h2>
+  <div class="marquee" data-marquee>
+    <div class="marquee__viewport" data-marquee-viewport>
+      <div class="marquee__track" data-marquee-track>
+        <ul class="marquee__group" role="list" data-marquee-group>
+          {community.map((c) => (
+            <li class="ccard zoom-card">
+              <div class="zoom-card__media">
+                <Image src={img.community[c.img]!} alt={c.alt} width={720} widths={[320, 480, 720]} sizes="(max-width: 720px) 70vw, 29vw" loading="lazy" />
+              </div>
+              {c.caption && c.captionPos === 'top' && <p class="ccard__lead">{c.caption}</p>}
+              <div class="ccard__foot">
+                {c.handle ? <p class="ccard__handle">{c.handle}</p> : c.caption && <p class="ccard__caption">{c.caption}</p>}
+                {c.social && (
+                  <span class:list={['ccard__social', `ccard__social--${c.social}`]}>
+                    <Icon name={c.social === 'light' ? 'instagram-white' : 'instagram-forest'} />
+                    <span class="visually-hidden">Instagram</span>
+                  </span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="marquee__controls">
+      <button class="btn btn--outline btn--sm marquee__toggle" type="button" data-marquee-toggle aria-pressed="false" hidden>
+        <span data-marquee-label>Pause</span>
+        <span class="visually-hidden"> community carousel</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  /**
+   * Continuous marquee (~45px/s). Copies of the card group are added until
+   * they cover the viewport plus one group, so wrapping is never visible.
+   * Auto-pause (hover/focus/offscreen) and manual pause are separate states.
+   */
+  const SPEED = 45; // px per second
+
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
+    const viewport = root.querySelector<HTMLElement>('[data-marquee-viewport]')!;
+    const track = root.querySelector<HTMLElement>('[data-marquee-track]')!;
+    const group = root.querySelector<HTMLElement>('[data-marquee-group]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]')!;
+    const label = root.querySelector<HTMLElement>('[data-marquee-label]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let manualPaused = reduce.matches;
+    let hoverPaused = false;
+    let focusPaused = false;
+    let offscreen = false;
+    let offset = 0;
+    let groupWidth = 0;
+    let last = 0;
+    let raf = 0;
+
+    root.classList.add('is-enhanced');
+    toggle.hidden = false;
+
+    function fill() {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      groupWidth = group.getBoundingClientRect().width + gap;
+      if (!groupWidth) return;
+      const needed = Math.ceil((viewport.clientWidth + groupWidth) / groupWidth) + 1;
+      let copies = track.querySelectorAll('[data-marquee-group]').length;
+      while (copies < needed) {
+        const clone = group.cloneNode(true) as HTMLElement;
+        clone.setAttribute('aria-hidden', 'true');
+        clone.inert = true;
+        clone.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+        track.appendChild(clone);
+        copies++;
+      }
+      offset = offset % groupWidth;
+    }
+
+    const running = () => !manualPaused && !hoverPaused && !focusPaused && !offscreen;
+
+    function frame(now: number) {
+      const dt = last ? Math.min(64, now - last) / 1000 : 0;
+      last = now;
+      offset += SPEED * dt;
+      if (groupWidth && offset >= groupWidth) offset -= groupWidth;
+      track.style.transform = `translate3d(${-offset}px,0,0)`;
+      raf = requestAnimationFrame(frame);
+    }
+
+    function sync() {
+      if (running() && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      } else if (!running() && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      toggle.setAttribute('aria-pressed', String(manualPaused));
+      label.textContent = manualPaused ? 'Play' : 'Pause';
+    }
+
+    viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hoverPaused = true; sync(); } });
+    viewport.addEventListener('pointerleave', () => { hoverPaused = false; sync(); });
+    viewport.addEventListener('focusin', () => { focusPaused = true; sync(); });
+    viewport.addEventListener('focusout', () => { focusPaused = false; sync(); });
+    toggle.addEventListener('click', () => { manualPaused = !manualPaused; sync(); });
+    reduce.addEventListener('change', () => { manualPaused = reduce.matches; sync(); });
+
+    new IntersectionObserver(([entry]) => { offscreen = !entry!.isIntersecting; sync(); }).observe(root);
+    new ResizeObserver(() => fill()).observe(viewport);
+    document.addEventListener('visibilitychange', () => { offscreen = document.hidden; sync(); });
+
+    fill();
+    sync();
+    window.addEventListener('pagehide', () => cancelAnimationFrame(raf));
+  });
+</script>
+
+<style>
+  .community {
+    background: var(--linen);
+    padding-block: clamp(56px, 6vw, 88px);
+  }
+
+  /* Without JS the row is simply scrollable. */
+  .marquee__viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--gutter);
+  }
+
+  .marquee__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .marquee.is-enhanced .marquee__viewport {
+    overflow: hidden;
+    padding-inline: 0;
+  }
+
+  .marquee__track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee__group {
+    display: flex;
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ccard {
+    width: clamp(240px, 28.75vw, 460px);
+    aspect-ratio: 414 / 577;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(18px, 1.6vw, 24px);
+    border-radius: var(--radius-lg);
+    color: var(--white);
+  }
+
+  .ccard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(0 0 0 / 0.18), transparent 30%, transparent 70%, rgb(0 0 0 / 0.2));
+    pointer-events: none;
+  }
+
+  .ccard__lead {
+    max-width: 10em;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 1.2vw + 8px, 26px);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .ccard__foot {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ccard__handle,
+  .ccard__caption {
+    font-family: var(--font-display);
+    font-size: clamp(17px, 0.6vw + 10px, 20px);
+    font-weight: 500;
+  }
+
+  .ccard__social {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+  }
+
+  .marquee__controls {
+    display: flex;
+    justify-content: center;
+    padding: 24px 8px 0;
+  }
+
+  .marquee__toggle {
+    min-width: 72px;
+    min-height: 36px;
+    padding: 6px 16px;
+    font-size: 13px;
+    text-transform: none;
+  }
+
+  @media (max-width: 720px) {
+    .ccard {
+      width: 68vw;
+    }
+  }
+</style>

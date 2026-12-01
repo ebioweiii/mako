@@ -1,0 +1,11 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://example.com',
+  trailingSlash: 'ignore',
+  image: {
+    responsiveStyles: false,
+  },
+  devToolbar: { enabled: false },
+});

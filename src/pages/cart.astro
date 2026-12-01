@@ -1,0 +1,31 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Cart from '../components/Cart.astro';
+---
+<SiteLayout title="Your bag — Mako">
+  <section class="page container">
+    <h1 id="bag-title" class="page__title" tabindex="-1">Your bag.</h1>
+    <Cart />
+  </section>
+</SiteLayout>
+
+<style>
+  .page {
+    max-width: calc(1180px + 2 * var(--gutter));
+    padding-top: clamp(40px, 5vw, 72px);
+    padding-bottom: clamp(56px, 6vw, 96px);
+  }
+
+  .page__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(40px, 3vw + 20px, 64px);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 28px;
+  }
+
+  .page__title:focus {
+    outline: none;
+  }
+</style>

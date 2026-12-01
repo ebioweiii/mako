@@ -1,0 +1,56 @@
+/** Local, optimisable image sources. See ASSETS.md for origin and intended use. */
+import hero from '../assets/mako/hero-athlete-blue-sky.png';
+import pressGoop from '../assets/mako/press-goop.png';
+import pressVogue from '../assets/mako/press-vogue.png';
+import pressNewYorker from '../assets/mako/press-new-yorker.png';
+import ritualEnergy from '../assets/mako/ritual-sustained-energy.png';
+import ritualFocus from '../assets/mako/ritual-sharper-focus.png';
+import ritualPerformance from '../assets/mako/ritual-better-performance.png';
+import winningModel from '../assets/mako/winning-side-model-cutout.png';
+import studySprint from '../assets/mako/study-sprint-start.png';
+import studyBall from '../assets/mako/study-medicine-ball.png';
+import studyCable from '../assets/mako/study-cable-row.png';
+import athleteCampaign from '../assets/mako/campaign-athlete-shaker-grass.png';
+import commAshley from '../assets/mako/community-ashley-tub.png';
+import commLeah from '../assets/mako/community-leah-track.png';
+import commScoop from '../assets/mako/community-scoop-tub.png';
+import commMaddie from '../assets/mako/community-maddie-path.png';
+import commGym from '../assets/mako/community-gym-bag.png';
+import lifestyleCar from '../assets/mako/campaign-lifestyle-car.png';
+import tubCutout from '../assets/mako/product-tub-cutout.png';
+import sciReset from '../assets/mako/science-routine-reset.png';
+import sciMatcha from '../assets/mako/science-matcha-meets-muscle.png';
+import sci5g from '../assets/mako/science-5g-explained.png';
+import sciRituals from '../assets/mako/science-rituals.png';
+import faqKitchen from '../assets/mako/faq-kitchen-lifestyle.png';
+import torii from '../assets/mako/footer-torii-gate.png';
+import teaFields from '../assets/mako/footer-tea-fields.png';
+import tubsPair from '../assets/mako/product-tubs-pair.png';
+import shaker from '../assets/mako/product-shaker.png';
+import lifestyleDrinking from '../assets/mako/product-lifestyle-drinking.png';
+import offerTubs from '../assets/mako/offer-tubs.png';
+import offerShaker from '../assets/mako/offer-shaker.png';
+
+export const img = {
+  hero,
+  press: { goop: pressGoop, Vogue: pressVogue, 'The New Yorker': pressNewYorker } as Record<string, ImageMetadata>,
+  ritual: [ritualEnergy, ritualFocus, ritualPerformance],
+  winningModel,
+  studies: [studySprint, studyBall, studyCable],
+  athleteCampaign,
+  community: { ashley: commAshley, leah: commLeah, scoop: commScoop, maddie: commMaddie, gym: commGym } as Record<string, ImageMetadata>,
+  lifestyleCar,
+  tubCutout,
+  science: { reset: sciReset, matcha: sciMatcha, '5g': sci5g, rituals: sciRituals } as Record<string, ImageMetadata>,
+  faqKitchen,
+  torii,
+  teaFields,
+  gallery: [
+    { src: tubsPair, alt: 'Two Mako Daily 5G tubs, front and back label, on a lime background', bg: 'lime' },
+    { src: shaker, alt: 'Brushed steel Mako shaker with a sage lid', bg: 'cream' },
+    { src: lifestyleDrinking, alt: 'Athlete drinking from a Mako shaker outdoors', bg: 'cream', cover: true },
+  ],
+  shaker,
+  offerTubs,
+  offerShaker,
+};

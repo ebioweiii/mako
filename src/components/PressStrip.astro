@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import { press } from '../data/content';
+import { img } from '../data/images';
+---
+<section class="press" aria-label="Press">
+  <!-- PLACEHOLDER quotes: see src/data/content.ts before launch. -->
+  <ul class="press__list container" role="list">
+    {press.map((p) => (
+      <li class="press__item">
+        <figure>
+          <Image src={img.press[p.outlet]!} alt={p.outlet} class="press__logo" height={30} densities={[1, 2]} />
+          <blockquote><p>“{p.quote}”</p></blockquote>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .press {
+    background: var(--cream);
+    padding-block: clamp(40px, 4.5vw, 72px);
+  }
+
+  .press__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(24px, 4vw, 72px);
+    list-style: none;
+    max-width: var(--max-wide);
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .press :global(.press__logo) {
+    height: 30px;
+    width: auto;
+  }
+
+  blockquote {
+    margin: 0;
+    max-width: 22em;
+    font-size: clamp(16px, 0.4vw + 12px, 18px);
+    line-height: 1.3;
+  }
+
+  @media (max-width: 860px) {
+    .press__list {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+      gap: 36px;
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import BenefitCard from './BenefitCard.astro';
+import { ritual } from '../data/content';
+import { img } from '../data/images';
+---
+<section id="ritual" class="ritual section" aria-labelledby="ritual-title">
+  <div class="container">
+    <div class="intro">
+      <div>
+        <span class="tag">{ritual.tag}</span>
+        <h2 id="ritual-title" class="ritual__title">{ritual.title[0]}<br />{ritual.title[1]}</h2>
+      </div>
+      <div class="intro__body">
+        {ritual.body.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+    <ul class="cards" role="list">
+      {ritual.benefits.map((b, i) => (
+        <li><BenefitCard label={b.label} icon={b.icon} motion={b.motion} image={img.ritual[i]!} alt={b.alt} /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ritual {
+    background: var(--white);
+    padding-block: clamp(64px, 6vw, 88px) clamp(72px, 8vw, 120px);
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px var(--gutter);
+    margin-bottom: clamp(36px, 4vw, 60px);
+  }
+
+  .ritual__title {
+    margin-top: 32px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(36px, 2.6vw + 10px, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .intro__body {
+    align-self: end;
+    justify-self: end;
+    max-width: 34em;
+    padding-top: clamp(0px, 6vw, 96px);
+    display: grid;
+    gap: 1.6em;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgb(36 58 41 / 0.86);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .intro__body {
+      justify-self: start;
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+</style>

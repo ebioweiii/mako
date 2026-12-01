@@ -1,0 +1,138 @@
+# Mako website: Astro rebuild
+
+This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, the product page at `/shop`, the bag at `/cart` and a demo checkout at `/checkout`. Commerce is **demo only**. Nothing calls a backend, no payment is taken and no account is created.
+
+The Framer site remains the live reference. Nothing here has been deployed.
+
+## Setup, run, build
+
+Requires Node 20 or later (tested on Node 26).
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # astro check (types) + static build into dist/
+npm run preview    # serves dist/ on http://localhost:4330
+```
+
+Automated checks run against the preview server and use the locally installed Google Chrome through `playwright-core`:
+
+```bash
+npm run preview &        # in another terminal
+npm run test:e2e         # 73 interaction checks; writes screenshots to docs/screenshots
+npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every route
+```
+
+`dist/` is plain static HTML, CSS, JS and images, so any static host will serve it. `public/_redirects` sends `/shop/*` to `/shop` on Netlify and Cloudflare Pages. A small set of known legacy slugs is also prerendered as redirects in `src/pages/shop/[product].astro`.
+
+## Structure
+
+```text
+src/
+  layouts/SiteLayout.astro      shared <head>, header, footer, offer modal
+  pages/index.astro             homepage (section order follows the brief)
+  pages/shop/index.astro        product page: bounded gallery + scrollable panel
+  pages/shop/[product].astro    legacy product URLs → /shop
+  pages/cart.astro, checkout.astro
+  components/                   Header, Footer, Approach, OfferModal, Hero, PressStrip, Ritual,
+                                BenefitCard, WinningSide, StudyCarousel, CarouselControls,
+                                Ingredients, AthleteCampaign, CommunityMarquee, ProductCampaign,
+                                ScienceStories, FAQ, ProductGallery, PurchaseOptions, Cart, Icon
+  data/content.ts               ALL page copy, with placeholder flags
+  data/products.ts              demo catalogue (supplies, prices, labels)
+  data/images.ts                image registry
+  lib/cart.ts                   bag storage: validation, clamping, storage fallback
+  lib/commerce.ts               catalogue / cart / checkout adapters (future Shopify boundary)
+  scripts/carousel.ts           eased step carousel
+  scripts/confetti.ts           brand confetti
+  styles/tokens.css, global.css
+  assets/mako, assets/icons     local images (see ASSETS.md)
+public/fonts/                   self-hosted variable fonts
+tests/                          e2e + overflow scripts
+docs/screenshots/               representative captures
+assets-src/originals/           untrimmed originals of processed images
+```
+
+Pages ship no framework runtime. All interactivity is small vanilla TypeScript modules: about 12 KB of bundled JS shared across pages, plus about 4 KB inline per page, all before gzip. I didn't use React, because none of the islands needed it.
+
+## Behaviour notes
+
+- **Buttons** scale to 1.04 over 220ms with ease-out. They use `transform` only, so layout never shifts. Full-width buttons sit at 94% width with a 3% inset, and the product panel has internal padding, so a scaled button never touches a clipping edge. A test checks this.
+- **Image cards** (ritual, study, community, science) zoom only the image layer, to 1.06 over 650ms, inside a fixed clipped frame. Text overlays sit in the same hover target, so the zoom holds while the pointer is over the text.
+- **Winning side:** the transparent cutout sits on a background that eases from white to lime (450ms) on hover. The model's head has headroom at every width.
+- **Hero:** on desktop the hero follows the 4095×2267 source photo's proportions. Its height is capped by the viewport on wide, short screens, and the crop is anchored high so the head always stays in view. The copy is tied to the left gutter and to the sky area, so it never collides with the model. At 900px and below there is a deliberate portrait crop: the header joins the page flow, the photo is framed on the face and tub, and the copy sits on a sky-blue panel below.
+- **Product page (≥1024px):** a bounded row sized to the viewport. The gallery stays in place while the purchase panel scrolls inside its own region, which is focusable, has a visible thin scrollbar, edge fades and a "Scroll for more" hint. The thumbnail strip is never cropped. Below 1024px the columns stack and the page scrolls normally, with no nested scroller.
+- **Gallery:** arrows, thumbnails and the arrow keys share one active index, and slides crossfade over about 950ms. All stills load eagerly. Inactive slides are `aria-hidden` and ignore the pointer. Dragging nudges the current still, which springs back.
+- **Carousels:** the next and previous buttons move one card with a 650ms eased scroll. Scroll-snap is suspended during the animation, which always lands exactly on a snap point, so there is no final jump. Touch, trackpad and arrow keys all work. A user gesture cancels the animation.
+- **Community marquee:** scrolls at 45px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Pause/Play is a separate manual state that hover doesn't override. Without JavaScript the row is simply scrollable.
+- **Offer modal:** the announcement link opens it, and falls back to a plain link to `/shop` without JS. It traps focus, closes on Escape, the ✕ button or the backdrop, and returns focus to the trigger.
+- **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
+- **Reduced motion:** the marquee starts paused (Play is still available), and the footer marquee, tea-field breeze, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
+- Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
+
+## Demo commerce
+
+| Supply | Card shows | Added to bag | Slug |
+| --- | --- | --- | --- |
+| 90-day (default) | $89/mo · $267 billed every 90 days · $2.97/serving | $267 | `daily-5g-90` |
+| 30-day | $99/mo · $99 billed every 30 days · $3.30/serving | $99 | `daily-5g-30` |
+| One-time | $116 + $8 shipping | $124 | `daily-5g-once` |
+
+- Storage stays compatible with the Framer build: `mako-demo-cart-v1` holds an array of `{ name, slug, price (USD dollars), quantity }`, and `mako-first-demo-order-complete` is set to `'1'`. Prices remain in dollars, so no conversion to cents was needed.
+- Stored data is validated: bad entries are dropped, quantities are clamped to whole numbers from 1 to 99, and known products always use the catalogue price. Malformed JSON shows as an empty bag. If storage is blocked (private mode, disabled site data) the bag falls back to memory. All of this is covered by tests.
+- Supply labels come from product data, which fixes the old hardcoded "30 servings" on the 90-day line.
+- The bag and checkout show a "Loading…" state until storage has been read, so the empty state never flashes.
+- The first completed demo order in a browser gets a congratulations message, brand confetti (about 4.8s) and a dismissible toast that closes itself after about 6.5s. Later orders get a plain thank-you. This is tracked per browser, not per customer.
+- For a future Shopify store, `src/lib/commerce.ts` defines `CatalogAdapter`, `CartAdapter` and `CheckoutAdapter`, and only the demo versions are implemented. Real subscriptions must use Shopify selling plans. No Shopify credentials were requested or used.
+
+## Verification run (2026‑11‑30)
+
+- `astro check`: 0 errors, 0 warnings. The static build completes: 12 pages, about 7 MB in total, including all responsive image variants.
+- No horizontal overflow on `/`, `/shop`, `/cart` or `/checkout` at 360, 390, 768, 1024, 1280, 1440, 1920, 2560 and 3440px.
+- The e2e suite passes 73 of 73 checks, covering:
+  - the full demo flow: 90-day add → bag image, quantity and subtotal → checkout → congratulations, confetti and toast → empty bag
+  - the second order showing no celebration
+  - quantity clamping, invalid stored data, blocked storage
+  - the modal's focus trap, Escape and focus return
+  - FAQ open and close
+  - carousel easing and snap landing
+  - marquee speed, hover pause and manual-pause states
+  - card zoom confined to the image, button scale, the winning-side lime background
+  - the product panel scrolling while the gallery stays fixed, thumbnail visibility, button clearance
+  - gallery crossfade and accessibility state
+  - phone layout without a nested scroller
+  - reduced motion
+  - the legacy redirect
+- I checked hero crops visually at 360, 390, 768, 1024, 1180, 1280×720, 1920×1080, 2560×1080 and 3440×1440. Screenshots are in `docs/screenshots/`.
+
+## Substitutions
+
+- **Fonts:** Google Sans Flex and Mona Sans are self-hosted from the same Google Fonts files the live site uses. **Neurial Grotesk** (old cart UI) is commercial and only available as a Framer-hosted asset, so I did not copy it. The bag and checkout use Google Sans Flex instead. Supply a licensed web font if it should return.
+- **Hero image:** the live site serves a 1024px hero; I used the 4095px original from Figma.
+- **Offer shaker:** I used the transparent shaker cutout, rotated, instead of the Figma export, which had a backdrop baked in.
+- **Discount badge:** drawn inline, as the Figma export wasn't a usable vector.
+
+## Copy flagged for approval
+
+These items were carried over verbatim to keep the layout, and each is marked `PLACEHOLDER` in `src/data/content.ts`. **None of them should ship as written.**
+
+1. **Hero body copy** describes a "daily gummy" for bloating, mood and "phases of your cycle", which belongs to a different product.
+2. **Press quotes** under the goop, Vogue and The New Yorker logos are about dental floss ("Cocofloss"). They must not run as Mako endorsements, and the use of each outlet's logo needs clearance.
+3. **Ingredient detail cards and the athlete campaign** repeat the same sentence twice and reference "AG1 Next Gen", a competitor.
+4. **Campaign card:** "Daily Cycle Support, starting from $58.65" conflicts with the product page ($89–$116) and the product name.
+5. **"Performance for All Phases"** in the approach grid mentions hormonal fluctuations, which is cycle-product copy.
+6. **Announcement:** "Join the 3 million Macha lovers" is an unverified claim with a misspelling ("Macha"). The same misspelling appears in the footer marquee.
+7. **Ingredients panel:** "Servings per container: 30" may conflict with the 90-day supply.
+8. **Review and trust claims:** "15,000 verified 5-star reviews", "Trusted by 16,000+ athletes", the 5-star rating and the "The 1 Club" rewards are unverified.
+9. **Study figures** (10–20%, +11.35 kg, 2–4 lb) need citations to the meta-analyses they come from.
+10. **All prices, discounts and offers** (Save 25% / 10%, the $119 comparison price, the $22 gift value, 25% off the first order, $100 in vouchers) are demo content pending merchant review.
+
+## Missing assets and remaining blockers
+
+- **True 360° product view is not implemented.** Only three flat stills exist: the tubs, the shaker and a lifestyle photo. Rotating the tub to its real back label needs either a 3D model (GLB/USDZ) or a full turntable photo sequence (for example 24–36 frames). I have not faked a back label or mirrored the front. The drag interaction is described only as "drag the product to explore".
+- **Lifestyle campaign photo** (`campaign-lifestyle-car.png`) is only 1024×612, so it softens on large screens. A higher-resolution original is needed.
+- **No blog or science articles exist.** "View all" and "Read Blog Post" link to `#science` for now.
+- **No store locator exists.** "Find near you" and "Store Locator" point to the footer (`/#find`). These need a real page or service.
+- **Legal pages** (Accessibility, Terms, Privacy) and the Reviews, About and Contact destinations are placeholders.
+- **The Figma file has no exports** for some states (hover, focus, empty bag, the confirmation screen), so those follow the live site and the brief.
+- **Deployment** has not been set up. No domain, hosting or payment changes were made, and the Framer project is untouched.

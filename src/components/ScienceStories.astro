@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import CarouselControls from './CarouselControls.astro';
+import { science } from '../data/content';
+import { img } from '../data/images';
+---
+<section id="science" class="science section" aria-labelledby="science-title" data-carousel>
+  <div class="science__head container">
+    <h2 id="science-title" class="science__title">{science.title}</h2>
+    <a class="btn btn--forest btn--sm science__all" href="#science">View all</a>
+  </div>
+  <ul id="science-track" class="scroller science__track" role="list" data-carousel-track tabindex="0" aria-label="Science stories, scrollable">
+    {science.posts.map((p) => (
+      <li class="story zoom-card">
+        <div class="zoom-card__media">
+          <Image src={img.science[p.img]!} alt="" width={800} widths={[360, 560, 800]} sizes="(max-width: 720px) 74vw, 25vw" loading="lazy" />
+        </div>
+        <p class="story__tag">{p.tag}</p>
+        <div class="story__foot">
+          <h3 class="story__title">{p.title}</h3>
+          <a class="btn btn--outline btn--sm story__cta" href="#science">Read Blog Post <span aria-hidden="true">→</span><span class="visually-hidden">: {p.title}</span></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <CarouselControls label="story" controls="science-track" />
+</section>
+
+<script>
+  import '../scripts/carousel';
+</script>
+
+<style>
+  .science {
+    background: var(--sand);
+    padding-block: clamp(56px, 5.5vw, 80px);
+  }
+
+  .science__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-right: calc(var(--gutter) + 24px);
+  }
+
+  .science__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(30px, 2vw + 14px, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .science__all {
+    min-height: 52px;
+    padding-inline: 32px;
+    font-size: 16px;
+  }
+
+  .science__track {
+    gap: 28px;
+  }
+
+  .story {
+    width: clamp(260px, 24.4vw, 440px);
+    aspect-ratio: 351 / 492;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px;
+    color: var(--white);
+    border-radius: 12px;
+  }
+
+  .story::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgb(0 0 0 / 0.16), transparent 22%, transparent 45%, rgb(0 0 0 / 0.45));
+    pointer-events: none;
+  }
+
+  .story__tag {
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .story__foot {
+    display: grid;
+    gap: 22px;
+    padding-bottom: 4px;
+  }
+
+  .story__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(26px, 1.2vw + 14px, 34px);
+    line-height: 1.05;
+  }
+
+  .story__cta {
+    justify-content: flex-start;
+    width: 94%;
+    margin-inline: 3%;
+    margin-left: 0;
+    border-color: rgb(255 255 255 / 0.8);
+    font-size: 12px;
+    text-transform: none;
+    background: rgb(255 255 255 / 0.06);
+    transform-origin: left center;
+  }
+
+  @media (max-width: 720px) {
+    .story {
+      width: 74vw;
+    }
+    .science__head {
+      padding-right: var(--gutter);
+    }
+  }
+</style>

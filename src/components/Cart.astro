@@ -1,0 +1,359 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../data/images';
+---
+<!-- Rendered client-side from the demo bag. The template carries the
+     optimised product image so every line reuses the same asset. -->
+<template id="bag-line-tpl">
+  <li class="line">
+    <span class="line__thumb"><Image src={img.tubCutout} alt="" width={192} widths={[96, 192]} sizes="88px" /></span>
+    <div class="line__info">
+      <p class="line__name" data-name></p>
+      <p class="line__supply" data-supply></p>
+      <p class="line__unit"><span class="visually-hidden">Unit price </span><span data-unit></span> each</p>
+    </div>
+    <div class="line__qty">
+      <button class="qty-btn" type="button" data-dec><span aria-hidden="true">−</span><span class="visually-hidden">Decrease quantity</span></button>
+      <label class="visually-hidden" data-qty-label>Quantity</label>
+      <input class="qty-input" type="number" inputmode="numeric" min="1" max="99" step="1" data-qty />
+      <button class="qty-btn" type="button" data-inc><span aria-hidden="true">+</span><span class="visually-hidden">Increase quantity</span></button>
+    </div>
+    <p class="line__total"><span class="visually-hidden">Line total </span><span data-total></span></p>
+    <button class="line__remove" type="button" data-remove>Remove</button>
+  </li>
+</template>
+
+<div class="bag" data-bag data-state="loading">
+  <p class="bag__loading" data-when="loading">Loading your bag…</p>
+
+  <div class="bag__empty" data-when="empty">
+    <p>Your bag is taking a breather.</p>
+    <a class="btn btn--lime" href="/shop">Find your daily ritual <span aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="bag__filled" data-when="filled">
+    <ul class="lines" role="list" data-lines aria-label="Items in your bag"></ul>
+    <aside class="summary" aria-label="Bag summary">
+      <div class="summary__row">
+        <span>Subtotal</span>
+        <strong data-subtotal aria-live="polite"></strong>
+      </div>
+      <p class="summary__note">Sample prices for this demo. Shipping and taxes are not calculated, and no payment is taken.</p>
+      <div class="summary__actions">
+        <a class="btn btn--forest btn--block" href="/checkout">Continue to Demo Checkout</a>
+        <a class="btn btn--outline btn--block" href="/shop">Continue Shopping</a>
+      </div>
+    </aside>
+  </div>
+
+  <noscript><p class="bag__noscript">The demo bag needs JavaScript to read items saved in this browser. <a href="/shop">Back to the shop</a>.</p></noscript>
+</div>
+
+<script>
+  import { cart, catalog } from '../lib/commerce';
+  import { CART_EVENT, clampQty } from '../lib/cart';
+  import { formatUSD } from '../data/products';
+
+  const root = document.querySelector<HTMLElement>('[data-bag]');
+  const tpl = document.querySelector<HTMLTemplateElement>('#bag-line-tpl');
+
+  if (root && tpl) {
+    const list = root.querySelector<HTMLElement>('[data-lines]')!;
+    const subtotalEl = root.querySelector<HTMLElement>('[data-subtotal]')!;
+
+    // No-JS product form fallback: /cart?add=<slug>
+    const params = new URLSearchParams(location.search);
+    const toAdd = params.get('add');
+    if (toAdd && catalog.getSupply(toAdd)) {
+      cart.add(toAdd, 1);
+      history.replaceState(null, '', '/cart');
+    }
+
+    function render() {
+      const items = cart.read();
+      root!.dataset.state = items.length ? 'filled' : 'empty';
+      const focusedSlug = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.line')?.dataset.slug;
+      const focusedRole = (document.activeElement as HTMLElement | null)?.dataset;
+      list.replaceChildren(
+        ...items.map((item) => {
+          const frag = tpl!.content.cloneNode(true) as DocumentFragment;
+          const li = frag.querySelector<HTMLElement>('.line')!;
+          const supply = catalog.getSupply(item.slug);
+          li.dataset.slug = item.slug;
+          li.querySelector('[data-name]')!.textContent = item.name;
+          li.querySelector('[data-supply]')!.textContent = supply?.supplyLabel ?? '';
+          li.querySelector('[data-unit]')!.textContent = formatUSD(item.price);
+          li.querySelector('[data-total]')!.textContent = formatUSD(item.price * item.quantity);
+          const input = li.querySelector<HTMLInputElement>('[data-qty]')!;
+          const id = `qty-${item.slug}`;
+          input.id = id;
+          input.value = String(item.quantity);
+          const label = li.querySelector<HTMLLabelElement>('[data-qty-label]')!;
+          label.htmlFor = id;
+          label.textContent = `Quantity, ${item.name} ${supply?.supplyLabel ?? ''}`;
+          li.querySelector<HTMLButtonElement>('[data-dec]')!.disabled = item.quantity <= 1;
+          li.querySelector<HTMLButtonElement>('[data-inc]')!.disabled = item.quantity >= 99;
+          li.querySelector('[data-remove]')!.setAttribute('aria-label', `Remove ${item.name}, ${supply?.supplyLabel ?? ''}`);
+          return frag;
+        }),
+      );
+      subtotalEl.textContent = formatUSD(cart.subtotal(items));
+
+      // keep keyboard focus on the same control after re-render
+      if (focusedSlug && focusedRole) {
+        const line = list.querySelector<HTMLElement>(`[data-slug="${focusedSlug}"]`);
+        const key = Object.keys(focusedRole)[0];
+        const target = line?.querySelector<HTMLElement>(key ? `[data-${key}]` : 'button');
+        if (target && !(target as HTMLButtonElement).disabled) target.focus();
+        else line?.querySelector<HTMLElement>('[data-qty]')?.focus();
+      }
+    }
+
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      const slug = btn?.closest<HTMLElement>('.line')?.dataset.slug;
+      if (!btn || !slug) return;
+      const current = cart.read().find((i) => i.slug === slug)?.quantity ?? 1;
+      if (btn.hasAttribute('data-inc')) cart.setQuantity(slug, current + 1);
+      else if (btn.hasAttribute('data-dec')) cart.setQuantity(slug, current - 1);
+      else if (btn.hasAttribute('data-remove')) {
+        cart.remove(slug);
+        document.getElementById('bag-title')?.focus();
+      }
+    });
+
+    list.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const slug = input.closest<HTMLElement>('.line')?.dataset.slug;
+      if (!slug || !input.matches('[data-qty]')) return;
+      cart.setQuantity(slug, clampQty(input.value));
+    });
+
+    window.addEventListener(CART_EVENT, render);
+    window.addEventListener('storage', render);
+    render();
+  }
+</script>
+
+<style>
+  /* Only the block matching the current state is shown; "loading" reserves
+     space so there is no empty-state flash before storage is read. */
+  [data-when] {
+    display: none;
+  }
+  .bag[data-state='loading'] [data-when='loading'],
+  .bag[data-state='empty'] [data-when='empty'],
+  .bag[data-state='filled'] [data-when='filled'] {
+    display: revert;
+  }
+  .bag[data-state='filled'] [data-when='filled'] {
+    display: grid;
+  }
+
+  .bag__loading {
+    min-height: 160px;
+    color: var(--ink-muted);
+  }
+
+  .bag__empty {
+    padding-block: 8px 24px;
+  }
+
+  .bag[data-state='empty'] .bag__empty {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+  }
+
+  .bag__filled {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+
+  .lines {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .lines :global(.line) {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'thumb info qty total remove';
+    align-items: center;
+    gap: 12px 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lines :global(.line__thumb) {
+    grid-area: thumb;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
+    background: var(--lime);
+    overflow: hidden;
+  }
+
+  .lines :global(.line__thumb img) {
+    width: 72%;
+    height: auto;
+  }
+
+  .lines :global(.line__info) {
+    grid-area: info;
+    min-width: 0;
+  }
+
+  .lines :global(.line__name) {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .lines :global(.line__supply),
+  .lines :global(.line__unit) {
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .lines :global(.line__qty) {
+    grid-area: qty;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--forest);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .lines :global(.qty-btn) {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 18px;
+    transition: transform var(--btn-dur) var(--ease-out), background-color 150ms ease;
+  }
+
+  .lines :global(.qty-btn:hover:not(:disabled)),
+  .lines :global(.qty-btn:focus-visible) {
+    transform: scale(var(--btn-scale));
+    background: var(--cream);
+  }
+
+  .lines :global(.qty-btn:disabled) {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .lines :global(.qty-input) {
+    width: 3ch;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    font-weight: 600;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .lines :global(.qty-input::-webkit-inner-spin-button),
+  .lines :global(.qty-input::-webkit-outer-spin-button) {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .lines :global(.line__total) {
+    grid-area: total;
+    min-width: 5ch;
+    text-align: right;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .lines :global(.line__remove) {
+    grid-area: remove;
+    padding: 8px 4px;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: transform var(--btn-dur) var(--ease-out);
+  }
+
+  .lines :global(.line__remove:hover),
+  .lines :global(.line__remove:focus-visible) {
+    transform: scale(var(--btn-scale));
+  }
+
+  .summary {
+    display: grid;
+    gap: 14px;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--linen);
+  }
+
+  .summary__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  .summary__row strong {
+    font-size: 24px;
+  }
+
+  .summary__note {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .summary__actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .summary__actions .btn {
+    padding-inline: 18px;
+    font-size: 15px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .bag__filled {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Phones: thumb + info on top, controls wrap onto a second row. */
+  @media (max-width: 600px) {
+    .lines :global(.line) {
+      grid-template-columns: 72px minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'thumb info info info'
+        'qty qty total remove';
+      gap: 14px 12px;
+    }
+    .lines :global(.line__thumb) {
+      width: 72px;
+      height: 72px;
+    }
+    .lines :global(.line__qty) {
+      justify-self: start;
+    }
+    .lines :global(.line__total) {
+      justify-self: end;
+    }
+  }
+</style>
