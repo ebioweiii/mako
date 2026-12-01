@@ -285,3 +285,4 @@ const b = await chromium.launch({ channel: 'chrome' });
 await b.close();
 console.log(results.join('\n'));
 console.log(`\n${results.filter((r) => r.startsWith('PASS')).length}/${results.length} passed`);
+if (results.some((r) => r.startsWith('FAIL'))) process.exitCode = 1;

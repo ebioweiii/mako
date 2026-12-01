@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core';
 const base = 'http://localhost:4330';
 const widths = [360, 390, 768, 1024, 1280, 1440, 1920, 2560, 3440];
 const pages = ['/', '/shop', '/cart', '/checkout'];
+let failures = 0;
 const b = await chromium.launch({ channel: 'chrome' });
 for (const w of widths) {
   const p = await b.newPage({ viewport: { width: w, height: w > 2000 ? 1440 : w < 800 ? 844 : 900 } });
@@ -15,7 +16,12 @@ for (const w of widths) {
       return { over, offenders: offenders.slice(0, 5) };
     });
     console.log(w, path, r.over, r.offenders.join(' | '));
+    if (r.over > 0) failures++;
   }
   await p.close();
 }
 await b.close();
+if (failures) {
+  console.error(`\n${failures} page/width combination(s) overflow horizontally`);
+  process.exitCode = 1;
+}

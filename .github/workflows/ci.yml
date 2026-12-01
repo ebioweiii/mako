@@ -1,0 +1,55 @@
+name: CI
+
+# Checks every pull request (from Codex, Claude Code or a person) before it
+# can be merged to main, where merging deploys the live preview.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Type check and build
+        run: npm run build
+
+      - name: Start preview server
+        run: |
+          npx astro preview --port 4330 > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4330/ > /dev/null && exit 0
+            sleep 1
+          done
+          cat preview.log
+          exit 1
+
+      # GitHub's Ubuntu runners ship Google Chrome, which the tests drive via playwright-core.
+      - name: E2E checks
+        run: npm run test:e2e
+
+      - name: Overflow sweep
+        run: npm run test:overflow
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots
+          retention-days: 7
