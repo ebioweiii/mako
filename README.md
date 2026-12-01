@@ -2,7 +2,7 @@
 
 This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, the product page at `/shop`, the bag at `/cart` and a demo checkout at `/checkout`. Commerce is **demo only**. Nothing calls a backend, no payment is taken and no account is created.
 
-The Framer site remains the live reference. Nothing here has been deployed.
+The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
 ## Setup, run, build
 
@@ -23,7 +23,7 @@ npm run test:e2e         # 73 interaction checks; writes screenshots to docs/scr
 npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every route
 ```
 
-`dist/` is plain static HTML, CSS, JS and images, so any static host will serve it. `public/_redirects` sends `/shop/*` to `/shop` on Netlify and Cloudflare Pages. A small set of known legacy slugs is also prerendered as redirects in `src/pages/shop/[product].astro`.
+`dist/` is plain static HTML, CSS, JS and images, so any static host will serve it. Each push to `main` redeploys the preview through `.github/workflows/deploy.yml`, which builds with `BASE_PATH=/mako`. Internal links go through `url()` in `src/lib/url.ts`, so they work both at the root and under a sub-path. `public/_redirects` sends `/shop/*` to `/shop` on Netlify and Cloudflare Pages. A small set of known legacy slugs is also prerendered as redirects in `src/pages/shop/[product].astro`.
 
 ## Structure
 
@@ -135,4 +135,4 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 - **No store locator exists.** "Find near you" and "Store Locator" point to the footer (`/#find`). These need a real page or service.
 - **Legal pages** (Accessibility, Terms, Privacy) and the Reviews, About and Contact destinations are placeholders.
 - **The Figma file has no exports** for some states (hover, focus, empty bag, the confirmation screen), so those follow the live site and the brief.
-- **Deployment** has not been set up. No domain, hosting or payment changes were made, and the Framer project is untouched.
+- **Deployment:** only the GitHub Pages preview exists. No production domain, hosting or payment changes were made, and the Framer project is untouched.
