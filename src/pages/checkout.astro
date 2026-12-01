@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { img } from '../data/images';
@@ -28,7 +29,7 @@ import { img } from '../data/images';
 
       <div data-when="empty" class="checkout__empty">
         <p>Your bag is empty, so there is nothing to check out yet.</p>
-        <a class="btn btn--lime" href="/shop">Find your daily ritual <span aria-hidden="true">→</span></a>
+        <a class="btn btn--lime" href={url('/shop')}>Find your daily ritual <span aria-hidden="true">→</span></a>
       </div>
 
       <div data-when="ready" class="checkout__ready">
@@ -40,7 +41,7 @@ import { img } from '../data/images';
         </section>
         <div class="place">
           <button class="btn btn--forest btn--block" type="button" data-place>Place demo order</button>
-          <a class="btn btn--outline btn--block" href="/cart">Back to bag</a>
+          <a class="btn btn--outline btn--block" href={url('/cart')}>Back to bag</a>
         </div>
       </div>
 
@@ -50,7 +51,7 @@ import { img } from '../data/images';
         <p class="done__demo">Demo only: no payment was taken and nothing will be shipped.</p>
         <ul class="clines clines--done" role="list" data-done-lines aria-label="Items in this demo order"></ul>
         <div class="order__row"><span>Demo order total</span><strong data-done-total></strong></div>
-        <a class="btn btn--lime" href="/shop">Back to the shop</a>
+        <a class="btn btn--lime" href={url('/shop')}>Back to the shop</a>
       </div>
     </div>
   </section>

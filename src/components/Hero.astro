@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Picture } from 'astro:assets';
 import Icon from './Icon.astro';
 import { hero } from '../data/content';
@@ -24,8 +25,8 @@ import { img } from '../data/images';
       <h1 id="hero-title" class="hero__title">{hero.title[0]}<br />{hero.title[1]}</h1>
       <p class="hero__body">{hero.body}</p>
       <div class="btn-pair">
-        <a class="btn" href="/shop">{hero.cta}</a>
-        <a class="btn btn--lime btn--icon" href="/shop" aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
+        <a class="btn" href={url('/shop')}>{hero.cta}</a>
+        <a class="btn btn--lime btn--icon" href={url('/shop')} aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
       </div>
     </div>
   </div>

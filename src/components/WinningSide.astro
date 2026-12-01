@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { winningSide } from '../data/content';
@@ -14,8 +15,8 @@ import { img } from '../data/images';
       <span id="winning-tag" class="tag">{winningSide.tag}</span>
       <p class="winning__body">{winningSide.body}</p>
       <div class="btn-pair">
-        <a class="btn" href="/shop">Get started</a>
-        <a class="btn btn--lime btn--icon" href="/shop" aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
+        <a class="btn" href={url('/shop')}>Get started</a>
+        <a class="btn btn--lime btn--icon" href={url('/shop')} aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
       </div>
     </div>
   </div>

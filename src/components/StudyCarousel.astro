@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import CarouselControls from './CarouselControls.astro';
 import { studies } from '../data/content';
@@ -15,7 +16,7 @@ import { img } from '../data/images';
         <p class="study__stat">{s.stat}</p>
         <div class="study__foot">
           <p class="study__body">{s.body}</p>
-          {s.cta && <a class="btn btn--lime btn--sm" href="/shop">Get started</a>}
+          {s.cta && <a class="btn btn--lime btn--sm" href={url('/shop')}>Get started</a>}
         </div>
       </li>
     ))}

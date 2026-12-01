@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import { img } from '../data/images';
 ---
@@ -28,7 +29,7 @@ import { img } from '../data/images';
 
   <div class="bag__empty" data-when="empty">
     <p>Your bag is taking a breather.</p>
-    <a class="btn btn--lime" href="/shop">Find your daily ritual <span aria-hidden="true">→</span></a>
+    <a class="btn btn--lime" href={url('/shop')}>Find your daily ritual <span aria-hidden="true">→</span></a>
   </div>
 
   <div class="bag__filled" data-when="filled">
@@ -40,13 +41,13 @@ import { img } from '../data/images';
       </div>
       <p class="summary__note">Sample prices for this demo. Shipping and taxes are not calculated, and no payment is taken.</p>
       <div class="summary__actions">
-        <a class="btn btn--forest btn--block" href="/checkout">Continue to Demo Checkout</a>
-        <a class="btn btn--outline btn--block" href="/shop">Continue Shopping</a>
+        <a class="btn btn--forest btn--block" href={url('/checkout')}>Continue to Demo Checkout</a>
+        <a class="btn btn--outline btn--block" href={url('/shop')}>Continue Shopping</a>
       </div>
     </aside>
   </div>
 
-  <noscript><p class="bag__noscript">The demo bag needs JavaScript to read items saved in this browser. <a href="/shop">Back to the shop</a>.</p></noscript>
+  <noscript><p class="bag__noscript">The demo bag needs JavaScript to read items saved in this browser. <a href={url('/shop')}>Back to the shop</a>.</p></noscript>
 </div>
 
 <script>
@@ -66,7 +67,7 @@ import { img } from '../data/images';
     const toAdd = params.get('add');
     if (toAdd && catalog.getSupply(toAdd)) {
       cart.add(toAdd, 1);
-      history.replaceState(null, '', '/cart');
+      history.replaceState(null, '', `${import.meta.env.BASE_URL.replace(/\/$/, '')}/cart`);
     }
 
     function render() {

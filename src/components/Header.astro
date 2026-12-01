@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Icon from './Icon.astro';
 import { announcement, nav } from '../data/content';
 
@@ -13,14 +14,14 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 <header class:list={['site-header', `site-header--${variant}`]}>
   <div class="announce">
     <!-- Works as a plain link without JS; the offer script upgrades it to open the modal. -->
-    <a class="announce__link" href="/shop" data-offer-trigger aria-haspopup="dialog">
+    <a class="announce__link" href={url('/shop')} data-offer-trigger aria-haspopup="dialog">
       {announcement.text}
       <svg viewBox="0 0 13 13" width="13" height="13" aria-hidden="true"><path d="M2 11 11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
     </a>
   </div>
 
   <div class="bar container">
-    <a class="logo" href="/" aria-label="Mako home">
+    <a class="logo" href={url('/')} aria-label="Mako home">
       <Icon name={variant === 'overlay' ? 'logo-light' : 'logo-dark'} class="logo__mark" />
     </a>
 
@@ -35,11 +36,11 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     </nav>
 
     <div class="actions">
-      <a class="bag" href="/cart" aria-label="Bag" data-bag-link>
+      <a class="bag" href={url('/cart')} aria-label="Bag" data-bag-link>
         <span aria-hidden="true">Bag</span>
         <span class="bag__count" data-bag-count hidden></span>
       </a>
-      <a class="find btn btn--outline" href="/#find" id="find-near-you">Find near you</a>
+      <a class="find btn btn--outline" href={url('/#find')} id="find-near-you">Find near you</a>
     </div>
   </div>
 </header>

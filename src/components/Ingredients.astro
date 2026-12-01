@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { ingredients } from '../data/content';
 ---
 <section id="ingredients" class="ingredients section" aria-labelledby="ingredients-title">
@@ -35,7 +36,7 @@ import { ingredients } from '../data/content';
         <article class="detail">
           <h3>{d.title}</h3>
           <p>{d.body}</p>
-          <a class="btn btn--outline btn--sm" href="/shop">Learn more</a>
+          <a class="btn btn--outline btn--sm" href={url('/shop')}>Learn more</a>
         </article>
       ))}
     </div>

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import { productCampaign } from '../data/content';
 import { img } from '../data/images';
@@ -12,7 +13,7 @@ import { img } from '../data/images';
         <p class="pcamp__stars"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">Rated 5 out of 5</span></p>
         <h2 id="pcamp-title" class="pcamp__name">{productCampaign.name}</h2>
         <p class="pcamp__price">{productCampaign.price}</p>
-        <a class="btn btn--white pcamp__cta" href="/shop">{productCampaign.cta}</a>
+        <a class="btn btn--white pcamp__cta" href={url('/shop')}>{productCampaign.cta}</a>
       </article>
     </div>
   </div>

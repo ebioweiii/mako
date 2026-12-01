@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ProductGallery from '../../components/ProductGallery.astro';
 import PurchaseOptions from '../../components/PurchaseOptions.astro';
@@ -17,8 +18,8 @@ const membership = [
   <div class="shop container">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol role="list">
-        <li><a href="/"><span aria-hidden="true">← </span>Home</a></li>
-        <li><a href="/shop">Shop</a></li>
+        <li><a href={url('/')}><span aria-hidden="true">← </span>Home</a></li>
+        <li><a href={url('/shop')}>Shop</a></li>
         <li><span aria-current="page">{PRODUCT.name}</span></li>
       </ol>
     </nav>

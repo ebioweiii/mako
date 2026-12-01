@@ -8,16 +8,18 @@
  * approved claims. See README › "Copy flagged for approval".
  */
 
+import { url } from '../lib/url';
+
 export const announcement = {
   // PLACEHOLDER — needs approval ("Macha" spelling and "3 million" claim)
   text: 'Join the 3 million Macha lovers who love Mako',
 };
 
 export const nav = [
-  { label: 'Shop', href: '/shop' },
-  { label: 'Why Mako?', href: '/#ritual' },
-  { label: 'Subscribe & Save 10%', href: '/shop' },
-  { label: 'Science', href: '/#science' },
+  { label: 'Shop', href: url('/shop') },
+  { label: 'Why Mako?', href: url('/#ritual') },
+  { label: 'Subscribe & Save 10%', href: url('/shop') },
+  { label: 'Science', href: url('/#science') },
 ] as const;
 
 export const hero = {
@@ -138,10 +140,10 @@ export const approach = {
 export const footer = {
   marquee: 'Top Macha sourced from Kagoshima, Japan',
   columns: [
-    { title: 'Shop', links: [{ label: 'Mako Daily 5G', href: '/shop' }, { label: 'Reviews', href: '/shop' }, { label: 'Store Locator', href: '/#find' }] },
-    { title: 'Account', links: [{ label: 'Your Bag', href: '/cart' }, { label: 'Demo Checkout', href: '/checkout' }] },
-    { title: 'Support', links: [{ label: 'FAQ', href: '/#faq' }, { label: 'Shipping & Returns', href: '/#faq' }, { label: 'Support Center', href: '/#faq' }] },
-    { title: 'Company', links: [{ label: 'About Us', href: '/#ritual' }, { label: 'Science', href: '/#science' }, { label: 'Contact Us', href: '/#faq' }] },
+    { title: 'Shop', links: [{ label: 'Mako Daily 5G', href: url('/shop') }, { label: 'Reviews', href: url('/shop') }, { label: 'Store Locator', href: url('/#find') }] },
+    { title: 'Account', links: [{ label: 'Your Bag', href: url('/cart') }, { label: 'Demo Checkout', href: url('/checkout') }] },
+    { title: 'Support', links: [{ label: 'FAQ', href: url('/#faq') }, { label: 'Shipping & Returns', href: url('/#faq') }, { label: 'Support Center', href: url('/#faq') }] },
+    { title: 'Company', links: [{ label: 'About Us', href: url('/#ritual') }, { label: 'Science', href: url('/#science') }, { label: 'Contact Us', href: url('/#faq') }] },
   ],
   legal: '© 2026 Mako All Rights Reserved',
   legalLinks: ['Accessibility', 'Terms of Use', 'Privacy Policy'],

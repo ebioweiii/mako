@@ -5,11 +5,12 @@
  * that support it.
  */
 import { SUPPLIES } from '../../data/products';
+import { url } from '../../lib/url';
 
 export function getStaticPaths() {
   const legacy = ['mako-daily-5g', 'daily-5g', 'mako-daily', 'matcha', 'original', ...SUPPLIES.map((s) => s.slug)];
   return legacy.map((product) => ({ params: { product } }));
 }
 
-return Astro.redirect('/shop', 301);
+return Astro.redirect(url('/shop'), 301);
 ---
