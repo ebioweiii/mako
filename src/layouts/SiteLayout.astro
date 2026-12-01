@@ -30,6 +30,10 @@ const {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#B8D94E" />
     <meta name="robots" content="noindex, nofollow" />
+    <!-- Opt into entrance animations before first paint (skipped for reduced motion; without JS nothing is hidden). -->
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('do-anim');
+    </script>
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <link rel="preload" href={url('/fonts/google-sans-flex-latin.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={url('/fonts/mona-sans-latin.woff2')} as="font" type="font/woff2" crossorigin />

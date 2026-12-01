@@ -194,11 +194,40 @@ const b = await chromium.launch({ channel: 'chrome' });
   await m.close();
 }
 
+// ---------- Hero entrance ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  // Hold the hero photo back so the pre-reveal state can be observed.
+  await p.route(/hero-athlete/, async (r) => { await new Promise((res) => setTimeout(res, 900)); await r.continue(); });
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  const pre = await p.$eval('[data-hero]', (h) => ({ anim: document.documentElement.classList.contains('do-anim'), revealed: h.classList.contains('is-revealed'), img: getComputedStyle(h.querySelector('img')).opacity, title: getComputedStyle(h.querySelector('.hero__title')).opacity, scale: new DOMMatrix(getComputedStyle(h.querySelector('img')).transform).a }));
+  ok('hero: hidden until photo decodes (opacity 0, scale 1.1)', pre.anim && !pre.revealed && pre.img === '0' && pre.title === '0' && Math.abs(pre.scale - 1.1) < 0.001, JSON.stringify(pre));
+  await p.waitForSelector('[data-hero].is-revealed', { timeout: 4000 });
+  const timing = await p.$eval('[data-hero]', (h) => [h.querySelector('img'), ...h.querySelectorAll('.hero__reveal')].map((e) => { const cs = getComputedStyle(e); return cs.transitionDuration.split(',')[0] + '@' + cs.transitionDelay.split(',')[0]; }).join(' '));
+  ok('hero: photo 1.2s, copy 0.7s staggered', timing === '1.2s@0s 0.7s@0.25s 0.7s@0.36s 0.7s@0.47s', timing);
+  await p.waitForTimeout(1500);
+  const post = await p.$eval('[data-hero]', (h) => [h.querySelector('img'), ...h.querySelectorAll('.hero__reveal')].every((e) => getComputedStyle(e).opacity === '1' && new DOMMatrix(getComputedStyle(e).transform).isIdentity));
+  ok('hero: photo and copy settle fully visible', post);
+  ok('hero: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+
+  // If the photo fails, the hero still reveals.
+  const ctx2 = await b.newContext();
+  const p2 = await ctx2.newPage();
+  await p2.route(/hero-athlete/, (r) => r.abort());
+  await p2.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  ok('hero: reveals even if the photo fails', await p2.waitForSelector('[data-hero].is-revealed', { timeout: 3500 }).then(() => true, () => false));
+  await ctx2.close();
+}
+
 // ---------- Reduced motion ----------
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
+  await p.waitForLoadState('networkidle');
   await p.locator('#community').scrollIntoViewIfNeeded();
   const t1 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(800);
   const t2 = await p.$eval('[data-marquee-track]', (t) => getComputedStyle(t).transform);

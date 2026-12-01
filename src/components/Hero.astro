@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
 import { hero } from '../data/content';
 import { img } from '../data/images';
 ---
-<section class="hero on-dark" aria-labelledby="hero-title">
+<section class="hero on-dark" aria-labelledby="hero-title" data-hero>
   <div class="hero__media">
     <Picture
       src={img.hero}
@@ -22,15 +22,41 @@ import { img } from '../data/images';
   </div>
   <div class="hero__inner container">
     <div class="hero__copy">
-      <h1 id="hero-title" class="hero__title">{hero.title[0]}<br />{hero.title[1]}</h1>
-      <p class="hero__body">{hero.body}</p>
-      <div class="btn-pair">
+      <h1 id="hero-title" class="hero__title hero__reveal">{hero.title[0]}<br />{hero.title[1]}</h1>
+      <p class="hero__body hero__reveal">{hero.body}</p>
+      <div class="btn-pair hero__reveal">
         <a class="btn" href={url('/shop')}>{hero.cta}</a>
         <a class="btn btn--lime btn--icon" href={url('/shop')} aria-label="Shop Mako Daily 5G"><Icon name="arrow-right" /></a>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  /**
+   * Entrance reveal: once the hero photo has decoded, the photo fades in while
+   * settling from a slight zoom, then the copy rises in with a short stagger.
+   * Only runs when <html> has .do-anim (set before paint; not set for reduced
+   * motion or without JS). A fallback timer guarantees the hero is never left hidden.
+   */
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const img = hero.querySelector<HTMLImageElement>('.hero__img img, img.hero__img, img');
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      // Two frames so the hidden state is painted before transitions start.
+      requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-revealed')));
+    };
+    if (!document.documentElement.classList.contains('do-anim') || !img) {
+      hero.classList.add('is-revealed');
+    } else {
+      img.decode().catch(() => {}).then(reveal);
+      window.setTimeout(reveal, 2500);
+    }
+  }
+</script>
 
 <style>
   /*
@@ -51,6 +77,44 @@ import { img } from '../data/images';
   .hero__media,
   .hero__inner {
     grid-area: 1 / 1;
+  }
+
+  /*
+   * Entrance animation (hidden state only applies under html.do-anim).
+   * Photo: opacity 0 → 1 and scale 1.1 → 1 over 1.2s. Copy: rises 20px and
+   * fades in, staggered after the photo has started to settle.
+   */
+  .hero__media {
+    overflow: hidden;
+  }
+
+  .hero__media :global(img),
+  .hero__reveal {
+    transition:
+      opacity var(--hero-dur, 1200ms) var(--hero-ease),
+      transform var(--hero-dur, 1200ms) var(--hero-ease);
+  }
+
+  .hero {
+    --hero-ease: cubic-bezier(0.33, 0, 0, 1);
+  }
+
+  .hero__reveal {
+    --hero-dur: 700ms;
+    transition-delay: var(--hero-delay, 0ms);
+  }
+  .hero__title { --hero-delay: 250ms; }
+  .hero__body { --hero-delay: 360ms; }
+  .hero .btn-pair { --hero-delay: 470ms; }
+
+  :global(html.do-anim) .hero:not(.is-revealed) .hero__media :global(img) {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+
+  :global(html.do-anim) .hero:not(.is-revealed) .hero__reveal {
+    opacity: 0;
+    transform: translateY(20px);
   }
 
   .hero__media :global(picture),
@@ -157,6 +221,13 @@ import { img } from '../data/images';
 
     .hero__body {
       margin-bottom: 26px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__media :global(img),
+    .hero__reveal {
+      transition: none;
     }
   }
 </style>
