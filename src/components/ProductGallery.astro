@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths } from '../lib/images';
 import Icon from './Icon.astro';
 import { img } from '../data/images';
 
@@ -16,7 +17,7 @@ const slides = img.gallery;
         <Image
           src={s.src}
           alt={s.alt}
-          width={1200} widths={[480, 800, 1200]}
+          width={s.src.width} quality={90} widths={photoWidths(s.src)}
           sizes="(max-width: 1023px) 92vw, 48vw"
           loading="eager"
           decoding="async"

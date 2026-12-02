@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths } from '../lib/images';
 import { faqs } from '../data/content';
 import { img } from '../data/images';
 
@@ -27,7 +28,7 @@ const headingId = `${id ?? 'faq'}-title`;
     <div class="faqs__row container">
       {withImage && (
         <div class="faqs__media">
-          <Image src={img.faqKitchen} alt="Athlete holding a matcha shake beside a Mako tub in a bright kitchen" width={825} widths={[480, 825]} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" />
+          <Image src={img.faqKitchen} alt="Athlete holding a matcha shake beside a Mako tub in a bright kitchen" width={img.faqKitchen.width} quality={90} widths={photoWidths(img.faqKitchen)} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" />
         </div>
       )}
       <div class="faqs__content">

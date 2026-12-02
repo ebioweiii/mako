@@ -143,3 +143,9 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 - **Legal pages** (Accessibility, Terms, Privacy) and the Reviews, About and Contact destinations are placeholders.
 - **The Figma file has no exports** for some states (hover, focus, empty bag, the confirmation screen), so those follow the live site and the brief.
 - **Deployment:** only the GitHub Pages preview exists. No production domain, hosting or payment changes were made, and the Framer project is untouched.
+
+### Photo clarity
+
+Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
+
+Run `npm run test:images` with the preview server running to check encoded image resolution against rendered crops on 2× mobile and desktop screens. Browser checks accept `CHROME_PATH` when using an installed Chromium executable.

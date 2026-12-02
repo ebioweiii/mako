@@ -74,3 +74,7 @@ When I imported the SVGs I normalised them: added a `viewBox`, `aria-hidden` and
 | mona-sans-latin.woff2 | Mona Sans, variable 300–800 | Google Fonts / GitHub (OFL), Latin subset |
 
 I did not include **Neurial Grotesk**, which the old cart UI used. It is a commercial font served as a Framer-hosted asset. The bag and checkout use Google Sans Flex and Mona Sans instead; see README.
+
+## Resolution pass (2026-12-02)
+
+The purchase campaign now reuses the existing 3058×4096 `community-leah-track.png` brand photograph with a lower crop showing the shoes, tub and shaker. This replaces the 1024×612 car photograph in that banner; the old file remains archived in the registry. No new photography or generated product labels were introduced. Responsive photo variants now include native source widths, never larger than the originals, at WebP quality 90. Tall cards account for object-fit cropping and hover zoom when selecting a source. Some original photography (including the motion-blurred runner) retains its original softness; these changes do not invent missing detail.

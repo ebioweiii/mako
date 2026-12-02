@@ -3,7 +3,7 @@ const base = 'http://localhost:4330';
 const out = process.argv[2] ?? 'docs/screenshots';
 const results = [];
 const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`);
-const b = await chromium.launch({ channel: 'chrome' });
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
 // ---------- Demo commerce flow ----------
 {

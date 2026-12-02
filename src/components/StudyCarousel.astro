@@ -1,6 +1,7 @@
 ---
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
+import { photoWidths, coverSizes } from '../lib/images';
 import CarouselControls from './CarouselControls.astro';
 import { studies } from '../data/content';
 import { img } from '../data/images';
@@ -11,7 +12,7 @@ import { img } from '../data/images';
     {studies.map((s, i) => (
       <li class="study zoom-card">
         <div class="zoom-card__media">
-          <Image src={img.studies[i]!} alt={s.alt} width={922} widths={[480, 760, 922]} sizes="(max-width: 720px) 86vw, 46vw" loading="lazy" />
+          <Image src={img.studies[i]!} alt={s.alt} width={img.studies[i]!.width} quality={90} widths={photoWidths(img.studies[i]!)} sizes={coverSizes(img.studies[i]!, [{ media: '(max-width: 720px)', width: '86vw', ratio: 4 / 4.6 }, { width: 'clamp(280px, 45.8vw, 820px)', ratio: 660 / 641 }])} loading="lazy" />
         </div>
         <p class="study__stat">{s.stat}</p>
         <div class="study__foot">

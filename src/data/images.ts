@@ -40,6 +40,8 @@ export const img = {
   athleteCampaign,
   community: { ashley: commAshley, leah: commLeah, scoop: commScoop, maddie: commMaddie, gym: commGym } as Record<string, ImageMetadata>,
   lifestyleCar,
+  // Higher-resolution existing brand photograph replaces the 1024px car banner.
+  purchaseCampaign: commLeah,
   tubCutout,
   science: { reset: sciReset, matcha: sciMatcha, '5g': sci5g, rituals: sciRituals } as Record<string, ImageMetadata>,
   faqKitchen,

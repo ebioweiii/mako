@@ -103,7 +103,7 @@ export const productCampaign = {
   name: 'Daily Cycle Support',
   price: 'Starting from $58.65',
   cta: 'Learn more',
-  imageAlt: 'Woman drinking from a Mako shaker beside a green car',
+  imageAlt: 'Mako tub and shaker beside an athlete’s running shoes on a track',
 };
 
 export const science = {

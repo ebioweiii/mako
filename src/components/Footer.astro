@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths } from '../lib/images';
 import { footer } from '../data/content';
 import { img } from '../data/images';
 import Approach from './Approach.astro';
@@ -46,7 +47,7 @@ const copies = [0, 1, 2, 3];
       <Image
         src={img.teaFields}
         alt="Lush green tea fields in Kagoshima, Japan"
-        width={1534} widths={[640, 1024, 1534]}
+        width={1534} quality={90} widths={photoWidths(img.teaFields)}
         sizes="100vw"
         loading="lazy"
         class="fields__img"
