@@ -147,3 +147,5 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 ### Homepage visual polish
 
 The navigation stays visible while scrolling, with a forest background after leaving the top. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 10% forest tint over the photo/film. The winning-side section uses a lime background with subtle contour rings. Science story cards have frosted glass footers; existing image-only zoom on hover and focus stays consistent across card rows.
+
+Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
