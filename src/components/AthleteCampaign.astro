@@ -1,12 +1,13 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths } from '../lib/images';
 import { athlete } from '../data/content';
 import { img } from '../data/images';
 ---
 <section class="athlete section" aria-labelledby="athlete-title">
   <div class="container">
     <div class="athlete__card">
-      <Image src={img.athleteCampaign} alt={athlete.imageAlt} width={2400} widths={[640, 1024, 1600, 2400]} sizes="(max-width: 1600px) 96vw, 1560px" loading="lazy" class="athlete__img" />
+      <Image src={img.athleteCampaign} alt={athlete.imageAlt} width={2400} quality={90} widths={photoWidths(img.athleteCampaign)} sizes="(max-width: 1600px) 96vw, 1560px" loading="lazy" class="athlete__img" />
       <div class="athlete__copy">
         <h2 id="athlete-title" class="athlete__title">{athlete.title}</h2>
         <p class="athlete__kicker">{athlete.kicker}</p>

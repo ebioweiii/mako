@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths, coverSizes } from '../lib/images';
 import CarouselControls from './CarouselControls.astro';
 import { science } from '../data/content';
 import { img } from '../data/images';
@@ -13,7 +14,7 @@ import { img } from '../data/images';
     {science.posts.map((p) => (
       <li class="story zoom-card">
         <div class="zoom-card__media">
-          <Image src={img.science[p.img]!} alt="" width={800} widths={[360, 560, 800]} sizes="(max-width: 720px) 74vw, 25vw" loading="lazy" />
+          <Image src={img.science[p.img]!} alt="" width={img.science[p.img]!.width} quality={90} widths={photoWidths(img.science[p.img]!)} sizes={coverSizes(img.science[p.img]!, [{ media: '(max-width: 720px)', width: '74vw', ratio: 351 / 492 }, { width: 'clamp(260px, 24.4vw, 440px)', ratio: 351 / 492 }])} loading="lazy" />
         </div>
         <p class="story__tag">{p.tag}</p>
         <div class="story__foot">

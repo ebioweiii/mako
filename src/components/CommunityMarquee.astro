@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths, coverSizes } from '../lib/images';
 import Icon from './Icon.astro';
 import { community } from '../data/content';
 import { img } from '../data/images';
@@ -13,7 +14,7 @@ import { img } from '../data/images';
           {community.map((c) => (
             <li class="ccard zoom-card">
               <div class="zoom-card__media">
-                <Image src={img.community[c.img]!} alt={c.alt} width={720} widths={[320, 480, 720]} sizes="(max-width: 720px) 70vw, 29vw" loading="lazy" />
+                <Image src={img.community[c.img]!} alt={c.alt} width={img.community[c.img]!.width} quality={90} widths={photoWidths(img.community[c.img]!)} sizes={coverSizes(img.community[c.img]!, [{ media: '(max-width: 720px)', width: '68vw', ratio: 414 / 577 }, { width: 'clamp(240px, 28.75vw, 460px)', ratio: 414 / 577 }])} loading="lazy" />
               </div>
               {c.caption && c.captionPos === 'top' && <p class="ccard__lead">{c.caption}</p>}
               <div class="ccard__foot">

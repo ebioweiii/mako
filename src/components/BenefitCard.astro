@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { photoWidths, coverSizes } from '../lib/images';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -13,7 +14,7 @@ const { label, icon, motion, image, alt } = Astro.props;
 ---
 <article class="benefit zoom-card">
   <div class="zoom-card__media">
-    <Image src={image} alt={alt} width={900} widths={[400, 640, 900]} sizes="(max-width: 720px) 100vw, 33vw" loading="lazy" />
+    <Image src={image} alt={alt} width={image.width} quality={90} widths={photoWidths(image)} sizes={coverSizes(image, [{ media: '(max-width: 720px)', width: '100vw', ratio: 4 / 3.6 }, { width: 'min(33vw, 515px)', ratio: 455 / 600 }])} loading="lazy" />
   </div>
   <span class:list={['benefit__icon', `motion-${motion}`]}><Icon name={icon} /></span>
   <h3 class="benefit__label">{label}</h3>
