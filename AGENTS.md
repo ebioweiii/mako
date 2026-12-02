@@ -12,7 +12,14 @@ This is a static Astro and TypeScript rebuild of the Mako website, with a **demo
 1. Branch from the latest `main` and keep each pull request to one change. Never push to `main` directly.
 2. Run the checks below before opening the pull request.
 3. Open a pull request against `main`. In the description, say what changed and why, and include screenshots for visual changes.
-4. CI (`.github/workflows/ci.yml`) runs the type check, the build, the e2e suite and the overflow sweep on every pull request. A pull request with failing checks must not be merged.
+4. CI (`.github/workflows/ci.yml`) runs the type check, the build, the e2e suite and the overflow sweep on every pull request.
+
+`main` is protected on GitHub:
+- every change needs a pull request
+- the `check` job must pass before merging
+- direct pushes, force pushes and branch deletion are blocked for everyone, admins included
+
+So a push to `main` will be rejected; open a pull request instead.
 
 ## Commands
 
