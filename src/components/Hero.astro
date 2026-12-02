@@ -193,6 +193,15 @@ import { img } from '../data/images';
     position: relative;
   }
 
+  .hero__media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--forest) 10%, transparent);
+    pointer-events: none;
+  }
+
   .hero__film {
     position: absolute;
     inset: 0;
@@ -261,6 +270,7 @@ import { img } from '../data/images';
 
   .hero__inner {
     position: relative;
+    z-index: 1;
     max-width: none; /* copy stays anchored to the left gutter at every width */
     display: flex;
     align-items: center;
@@ -278,7 +288,7 @@ import { img } from '../data/images';
     font-family: var(--font-display);
     font-weight: 500;
     font-size: clamp(40px, 4.45vw, 84px);
-    line-height: 1.2;
+    line-height: 1.04;
     letter-spacing: -0.03em;
     margin-bottom: 18px;
     text-wrap: balance;

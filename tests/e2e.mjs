@@ -3,7 +3,7 @@ const base = 'http://localhost:4330';
 const out = process.argv[2] ?? 'docs/screenshots';
 const results = [];
 const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`);
-const b = await chromium.launch({ channel: 'chrome' });
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
 // ---------- Demo commerce flow ----------
 {
@@ -144,6 +144,19 @@ const b = await chromium.launch({ channel: 'chrome' });
   ok('card hover zooms image only', Math.abs(box1.width - box2.width) < 0.5 && imgScale > 1.05, `scale ${imgScale.toFixed(3)}`);
   await card.locator('.benefit__label').hover(); await p.waitForTimeout(100);
   ok('zoom stays when over text overlay', (await card.locator('img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a)) > 1.05);
+  // Homepage styling and keyboard-accessible card interactions.
+  ok('hero tighter leading', await p.$eval('#hero-title', e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize) < 1.08));
+  ok('hero forest tint', await p.$eval('.hero__media', e => getComputedStyle(e, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)'));
+  ok('header stays pinned after scrolling', await p.$eval('.site-header', e => Math.abs(e.getBoundingClientRect().top) < 1 && e.classList.contains('is-scrolled')));
+  await p.hover('.bag');
+  ok('bag hover animates icon', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'bag-sway'));
+  ok('bag uses accessible icon', await p.locator('.bag svg[aria-hidden="true"]').count() === 1);
+  ok('story glass footer', await p.$eval('.story__foot', e => getComputedStyle(e).backdropFilter.includes('blur')));
+  ok('winning section has green pattern', await p.$eval('.winning', e => getComputedStyle(e).backgroundColor === 'rgb(184, 217, 78)' && getComputedStyle(e).backgroundImage.includes('gradient')));
+  const story = p.locator('.story').first();
+  await story.locator('a').focus(); await p.waitForTimeout(700);
+  ok('story keyboard focus zooms image', await story.locator('img').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).a > 1.05));
+  await p.screenshot({ path: out + '/homepage-glass.jpg', type: 'jpeg', quality: 75 });
   // winning-side bg
   await p.hover('.winning__visual'); await p.waitForTimeout(600);
   ok('winning-side bg turns lime on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(184, 217, 78)');
@@ -273,6 +286,9 @@ const b = await chromium.launch({ channel: 'chrome' });
   ok('RM: marquee does not autoplay', t1 === t2 && (await p.textContent('#community [data-marquee-label]')) === 'Play');
   ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
   await p.hover('.hero .btn'); await p.waitForTimeout(100);
+  await p.hover('.bag');
+  ok('RM: bag motion disabled', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'none'));
+  await p.hover('.hero .btn');
   ok('RM: no button scaling', (await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) === 1);
   await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(50);
   ok('RM: carousel still works (instant)', (await p.$eval('#study-track', (t) => t.scrollLeft)) > 0);
