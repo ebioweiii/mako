@@ -73,7 +73,7 @@ import { img } from '../data/images';
     justify-content: space-between;
     padding: 22px;
     color: var(--white);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   .story::before {
@@ -93,7 +93,12 @@ import { img } from '../data/images';
   .story__foot {
     display: grid;
     gap: 22px;
-    padding-bottom: 4px;
+    margin: 0 -22px -22px;
+    padding: 26px 22px 24px;
+    background: rgb(255 255 255 / 0.15);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgb(255 255 255 / 0.22);
   }
 
   .story__title {

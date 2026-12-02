@@ -150,3 +150,9 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 - **Legal pages** (Accessibility, Terms, Privacy) and the Reviews, About and Contact destinations are placeholders.
 - **The Figma file has no exports** for some states (hover, focus, empty bag, the confirmation screen), so those follow the live site and the brief.
 - **Deployment:** only the GitHub Pages preview exists. No production domain, hosting or payment changes were made, and the Framer project is untouched.
+
+### Homepage visual polish
+
+The navigation stays visible while scrolling, with a forest background after leaving the top. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 10% forest tint over the photo/film. The winning-side section uses a lime background with subtle contour rings. Science story cards have frosted glass footers; existing image-only zoom on hover and focus stays consistent across card rows.
+
+Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).

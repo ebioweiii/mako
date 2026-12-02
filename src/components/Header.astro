@@ -37,7 +37,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 
     <div class="actions">
       <a class="bag" href={url('/cart')} aria-label="Bag" data-bag-link>
-        <span aria-hidden="true">Bag</span>
+        <svg class="bag__icon" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
         <span class="bag__count" data-bag-count hidden></span>
       </a>
       <a class="find btn btn--outline" href={url('/#find')} id="find-near-you">Find near you</a>
@@ -58,6 +58,10 @@ const currentIndex = nav.findIndex((item) => item.href === path);
       el.setAttribute('aria-label', n ? `Bag, ${n} ${n === 1 ? 'item' : 'items'}` : 'Bag, empty');
     });
   }
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const syncHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
   renderCount();
   window.addEventListener(CART_EVENT, renderCount);
   window.addEventListener('storage', renderCount);
@@ -65,15 +69,36 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 
 <style>
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
+    background: var(--paper);
     color: var(--forest);
   }
 
   .site-header--overlay {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
+    background: transparent;
     color: var(--white);
+  }
+
+  .site-header.is-scrolled {
+    background: var(--forest);
+    color: var(--white);
+    box-shadow: 0 4px 24px rgb(36 58 41 / 0.12);
+  }
+  .site-header--solid.is-scrolled .nav__link { color: var(--forest); }
+  .site-header--solid.is-scrolled .find { color: var(--white); }
+  .site-header--solid.is-scrolled .logo { background: var(--paper); border-radius: 4px; }
+  .bag:hover .bag__icon, .bag:focus-visible .bag__icon { animation: bag-sway 650ms var(--ease-soft); }
+  @keyframes bag-sway {
+    0%, 100% { transform: rotate(0); }
+    30% { transform: rotate(-14deg); }
+    65% { transform: rotate(10deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bag:hover .bag__icon, .bag:focus-visible .bag__icon { animation: none; }
   }
 
   .announce {
@@ -237,7 +262,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     /* On small screens the overlay header joins the flow on a sky-blue band
        so it never covers the athlete's face. */
     .site-header--overlay {
-      position: relative;
+      position: sticky;
       background: linear-gradient(#002a61, #004385);
     }
 
