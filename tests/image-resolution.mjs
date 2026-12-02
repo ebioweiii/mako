@@ -16,7 +16,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
     for (const route of ['/', '/shop']) {
       await page.goto(base + route, { waitUntil: 'networkidle' });
-      const photos = page.locator('.zoom-card img, .winning__img, .athlete__img, .pcamp__img, .faqs__media img, .gallery__slide.is-active img');
+      const photos = page.locator('.zoom-card img, .benefit > .zoom-card__media img, .winning__img, .athlete__img, .pcamp__img, .faqs__media img, .gallery__slide.is-active img');
       for (const photo of await photos.all()) {
         if (await photo.evaluate(image => !!image.closest('[aria-hidden="true"]'))) continue;
         await photo.scrollIntoViewIfNeeded();

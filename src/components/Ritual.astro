@@ -16,7 +16,7 @@ import { img } from '../data/images';
     </div>
     <ul class="cards" role="list">
       {ritual.benefits.map((b, i) => (
-        <li><BenefitCard label={b.label} icon={b.icon} motion={b.motion} image={img.ritual[i]!} alt={b.alt} /></li>
+        <li><BenefitCard label={b.label} icon={b.icon} motion={b.motion} image={img.ritual[i]!} alt={b.alt} productImage={[img.tubCutout, img.gallery[0]!.src, img.shaker][i]!} product={ritual.products[i]!} /></li>
       ))}
     </ul>
   </div>

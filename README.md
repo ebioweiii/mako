@@ -153,6 +153,8 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 
 ### Homepage visual polish
 
-The navigation stays visible while scrolling, with a forest background after leaving the top. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 10% forest tint over the photo/film. The winning-side section uses a lime background with subtle contour rings. Science story cards have frosted glass footers; existing image-only zoom on hover and focus stays consistent across card rows.
+The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with subtle contour rings. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
 
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
+
+Ritual cards now match the Framer product reveal: hover or keyboard focus replaces the athlete photo with a lime panel, local product image, product copy and Shop now link. Touch screens have a View product button. The image and other card rows keep their existing hover behavior; reduced motion disables the reveal transition.

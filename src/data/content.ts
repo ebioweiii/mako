@@ -45,6 +45,13 @@ export const ritual = {
     'Every athlete has a ritual. The early starts, the extra reps, the moments of preparation before showing up to perform. Mako brings matcha for the energy and 5g of creatine for strength support into one simple daily ritual, helping you stay consistent with the work behind every win.',
     'Whether you’re chasing a new personal best or simply showing up for yourself, make Mako part of your everyday routine.',
   ],
+  shopCta: 'Shop now',
+  viewProduct: 'View product',
+  products: [
+    { name: 'Mako Daily 5G', description: 'Your everyday matcha + creatine ritual.' },
+    { name: 'The 90-Day Ritual', description: 'Stock up on Mako Daily 5G.' },
+    { name: 'Your Daily Ritual Kit', description: 'Explore Mako Daily 5G and the first-order shaker offer.' },
+  ],
   benefits: [
     { label: 'Sustained Energy', icon: 'bolt', motion: 'pulse', alt: 'Sprinter in motion on a blue running track' },
     { label: 'Sharper Focus', icon: 'focus', motion: 'rotate', alt: 'Tennis player focused at the net' },
