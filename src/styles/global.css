@@ -390,3 +390,7 @@ button {
 .scroller.is-animating {
   scroll-snap-type: none;
 }
+
+/* Leave room for the persistent navigation when following section anchors. */
+section[id] { scroll-margin-top: 120px; }
+@media (max-width: 900px) { section[id] { scroll-margin-top: 180px; } }
