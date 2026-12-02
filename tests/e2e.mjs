@@ -136,20 +136,26 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('manual pause survives hover in/out', Math.abs(q2 - q3) < 0.5);
   await p.click('#community [data-marquee-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(600);
   ok('play resumes', Math.abs((await tx()) - q3) > 5);
-  // card hover zoom only image
+  // Ritual cards reveal the actual Framer product panel, without zooming the athlete photo.
   const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
   const box1 = await card.boundingBox(); await card.hover(); await p.waitForTimeout(800);
   const box2 = await card.boundingBox();
-  const imgScale = await card.locator('img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a);
-  ok('card hover zooms image only', Math.abs(box1.width - box2.width) < 0.5 && imgScale > 1.05, `scale ${imgScale.toFixed(3)}`);
-  await card.locator('.benefit__label').hover(); await p.waitForTimeout(100);
-  ok('zoom stays when over text overlay', (await card.locator('img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a)) > 1.05);
+  const imgScale = await card.locator('.zoom-card__media img').evaluate((i) => new DOMMatrix(getComputedStyle(i).transform).a);
+  ok('card reveals product without photo zoom or layout shift', Math.abs(box1.width - box2.width) < 0.5 && imgScale === 1 && await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).opacity === '1'), `scale ${imgScale.toFixed(3)}`);
+  await card.locator('.benefit__product-title').hover(); await p.waitForTimeout(100);
+  ok('product reveal stays over its text', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).opacity === '1'));
+  await p.mouse.move(5, 5); await card.focus(); await p.waitForTimeout(500);
+  ok('keyboard focus reveals product and Shop now', await card.locator('.benefit__cta').isVisible());
+  ok('ritual shop links use base path', (await card.locator('.benefit__cta').getAttribute('href')).endsWith('/shop'));
   // Homepage styling and keyboard-accessible card interactions.
   ok('hero tighter leading', await p.$eval('#hero-title', e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize) < 1.08));
+  ok('hero forest tint is 15%', await p.$eval('.hero__media', e => /(?:0\.15|15%)/.test(getComputedStyle(e, '::before').backgroundColor)));
   ok('hero forest tint', await p.$eval('.hero__media', e => getComputedStyle(e, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)'));
   ok('header stays pinned after scrolling', await p.$eval('.site-header', e => Math.abs(e.getBoundingClientRect().top) < 1 && e.classList.contains('is-scrolled')));
   await p.hover('.bag');
   ok('bag hover animates icon', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'bag-sway'));
+  ok('sticky header stays transparent', await p.$eval('.site-header', e => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)'));
+  ok('header controls adapt after hero', await p.$eval('.site-header', e => e.classList.contains('is-on-light')));
   ok('bag uses accessible icon', await p.locator('.bag svg[aria-hidden="true"]').count() === 1);
   ok('story glass footer', await p.$eval('.story__foot', e => getComputedStyle(e).backdropFilter.includes('blur')));
   ok('winning section has green pattern', await p.$eval('.winning', e => getComputedStyle(e).backgroundColor === 'rgb(184, 217, 78)' && getComputedStyle(e).backgroundImage.includes('gradient')));
@@ -293,6 +299,21 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(50);
   ok('RM: carousel still works (instant)', (await p.$eval('#study-track', (t) => t.scrollLeft)) > 0);
   ok('RM: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Touch product reveal ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  const p = await ctx.newPage();
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.locator('[data-benefit-preview]').first().tap();
+  const card = p.locator('[data-benefit]').first();
+  ok('touch button reveals product', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).opacity === '1'));
+  ok('RM: product reveal has no transition', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).transitionDuration === '0s'));
+  await card.locator('.benefit__cta').tap();
+  await p.waitForURL('**/shop');
+  ok('touch Shop now opens product page', new URL(p.url()).pathname.endsWith('/shop'));
   await ctx.close();
 }
 

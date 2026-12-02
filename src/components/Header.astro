@@ -59,9 +59,15 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     });
   }
   const header = document.querySelector<HTMLElement>('.site-header');
-  const syncHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 24);
+  const syncHeader = () => {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 24);
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    header.classList.toggle('is-on-light', !!hero && hero.getBoundingClientRect().bottom <= header.offsetHeight);
+  };
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
+  window.addEventListener('resize', syncHeader);
   renderCount();
   window.addEventListener(CART_EVENT, renderCount);
   window.addEventListener('storage', renderCount);
@@ -72,7 +78,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--paper);
+    background: transparent;
     color: var(--forest);
   }
 
@@ -83,14 +89,12 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     color: var(--white);
   }
 
-  .site-header.is-scrolled {
-    background: var(--forest);
-    color: var(--white);
-    box-shadow: 0 4px 24px rgb(36 58 41 / 0.12);
-  }
-  .site-header--solid.is-scrolled .nav__link { color: var(--forest); }
-  .site-header--solid.is-scrolled .find { color: var(--white); }
-  .site-header--solid.is-scrolled .logo { background: var(--paper); border-radius: 4px; }
+  /* Keep the entire navigation surface clear even after scrolling. Only
+     individual controls change contrast once the hero has passed. */
+  .site-header--overlay.is-on-light { color: var(--forest); }
+  .site-header--overlay.is-on-light .logo { filter: brightness(0); }
+  .site-header--overlay.is-on-light .nav__link,
+  .site-header--overlay.is-on-light .find { background: rgb(247 241 223 / 0.85); }
   .bag:hover .bag__icon, .bag:focus-visible .bag__icon { animation: bag-sway 650ms var(--ease-soft); }
   @keyframes bag-sway {
     0%, 100% { transform: rotate(0); }
@@ -122,6 +126,8 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   }
 
   .bar {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     max-width: none;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -259,16 +265,16 @@ const currentIndex = nav.findIndex((item) => item.href === path);
       border-radius: 999px;
     }
 
-    /* On small screens the overlay header joins the flow on a sky-blue band
-       so it never covers the athlete's face. */
+    /* On small screens the clear header joins the flow above the athlete. */
     .site-header--overlay {
       position: sticky;
-      background: linear-gradient(#002a61, #004385);
+      background: transparent;
+      color: var(--forest);
     }
 
-    .site-header--overlay .nav__link {
-      background: rgb(255 255 255 / 0.14);
-    }
+    .site-header--overlay .nav__link,
+    .site-header--overlay .find { background: rgb(247 241 223 / 0.85); }
+    .site-header--overlay .logo { filter: brightness(0); }
   }
 
   @media (max-width: 400px) {
