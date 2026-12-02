@@ -15,6 +15,7 @@ interface Props {
   product: { name: string; description: string };
 }
 const { label, icon, motion, image, alt, productImage, product } = Astro.props;
+const panelId = `benefit-${label.toLowerCase().replace(/\s+/g, '-')}-product`;
 ---
 <article class="benefit" tabindex="0" role="group" aria-label={label} data-benefit>
   <div class="zoom-card__media">
@@ -22,8 +23,8 @@ const { label, icon, motion, image, alt, productImage, product } = Astro.props;
   </div>
   <span class:list={['benefit__icon', `motion-${motion}`]}><Icon name={icon} /></span>
   <h3 class="benefit__label">{label}</h3>
-  <button type="button" class="benefit__touch btn btn--sm" data-benefit-preview>{ritual.viewProduct}</button>
-  <div class="benefit__product">
+  <button type="button" class="benefit__touch btn btn--sm" data-benefit-preview aria-expanded="false" aria-controls={panelId}>{ritual.viewProduct}</button>
+  <div class="benefit__product" id={panelId}>
     <span class="benefit__eyebrow">{label}</span>
     <div class="benefit__product-visual">
       <Image src={productImage} alt="" width={productImage.width} widths={photoWidths(productImage)} quality={90} sizes="(max-width: 720px) 65vw, 420px" loading="lazy" />
@@ -38,10 +39,21 @@ const { label, icon, motion, image, alt, productImage, product } = Astro.props;
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-benefit-preview]').forEach((button) => {
-    button.addEventListener('click', () => button.closest<HTMLElement>('[data-benefit]')?.focus());
+    button.addEventListener('click', () => {
+      const card = button.closest<HTMLElement>('[data-benefit]');
+      card?.classList.add('is-previewing');
+      button.setAttribute('aria-expanded', 'true');
+      card?.focus();
+    });
   });
   document.addEventListener('pointerdown', (event) => {
     const focused = document.activeElement;
+    document.querySelectorAll<HTMLElement>('[data-benefit].is-previewing').forEach(card => {
+      if (!card.contains(event.target as Node)) {
+        card.classList.remove('is-previewing');
+        card.querySelector('[data-benefit-preview]')?.setAttribute('aria-expanded', 'false');
+      }
+    });
     if (focused instanceof HTMLElement && focused.matches('[data-benefit]') && !focused.contains(event.target as Node)) focused.blur();
   });
 </script>
@@ -73,11 +85,15 @@ const { label, icon, motion, image, alt, productImage, product } = Astro.props;
     transform: translateY(12px);
     transition: opacity 450ms var(--ease-soft), transform 450ms var(--ease-soft), visibility 450ms;
   }
-  .benefit:hover .benefit__product,
-  .benefit:focus-within .benefit__product {
+  .benefit.is-previewing .benefit__product,
+  .benefit:focus .benefit__product,
+  .benefit:has(.benefit__cta:focus) .benefit__product {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .benefit:hover .benefit__product { opacity: 1; visibility: visible; transform: translateY(0); }
   }
   .benefit__eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
   .benefit__product-visual { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px 4px; }
