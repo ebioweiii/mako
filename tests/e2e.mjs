@@ -163,7 +163,13 @@ const b = await chromium.launch({ channel: 'chrome' });
   ok('desktop panel is an inner scroll region', panel.sh > panel.ch && panel.ov === 'auto', JSON.stringify(panel));
   await p.hover('[data-panel]'); await p.waitForTimeout(200);
   const g0 = await p.$eval('.product__gallery', (e) => e.getBoundingClientRect().top);
-  await p.mouse.wheel(0, 600); await p.waitForTimeout(400);
+  // Wait for the scroll to land rather than a fixed pause (slower CI machines take longer).
+  await p.mouse.wheel(0, 600);
+  await p.waitForFunction(() => document.querySelector('[data-panel]').scrollTop > 0, null, { timeout: 2000 }).catch(async () => {
+    await p.hover('[data-panel]'); await p.mouse.wheel(0, 600);
+    await p.waitForFunction(() => document.querySelector('[data-panel]').scrollTop > 0, null, { timeout: 2000 }).catch(() => {});
+  });
+  await p.waitForTimeout(150);
   const st = await p.$eval('[data-panel]', (e) => e.scrollTop); const g1 = await p.$eval('.product__gallery', (e) => e.getBoundingClientRect().top);
   ok('wheel scrolls panel, gallery stays put', st > 0 && Math.abs(g0 - g1) < 1, `panel ${st}, gallery ${g0}→${g1}`);
   const thumbs = await p.$eval('.gallery__thumbs', (e) => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight && r.height > 60; });
@@ -285,3 +291,4 @@ const b = await chromium.launch({ channel: 'chrome' });
 await b.close();
 console.log(results.join('\n'));
 console.log(`\n${results.filter((r) => r.startsWith('PASS')).length}/${results.length} passed`);
+if (results.some((r) => r.startsWith('FAIL'))) process.exitCode = 1;
