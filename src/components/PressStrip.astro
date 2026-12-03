@@ -19,17 +19,12 @@ import { img } from '../data/images';
       </ul>
     </div>
   </div>
-  <button class="press__toggle" type="button" data-marquee-toggle aria-pressed="false" hidden>
-    <svg class="press__icon press__icon--pause" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 3v10M11.5 3v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
-    <svg class="press__icon press__icon--play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor" /></svg>
-    <span class="visually-hidden"><span data-marquee-label>Pause</span> press quotes</span>
-  </button>
 </section>
 
 <script>
   import { initMarquee } from '../scripts/marquee';
-  // Slow continuous drift (modelled on moremud.co): ~55px/s.
-  document.querySelectorAll<HTMLElement>('.press[data-marquee]').forEach((root) => initMarquee(root, { speed: 55 }));
+  // Slow continuous drift (modelled on moremud.co).
+  document.querySelectorAll<HTMLElement>('.press[data-marquee]').forEach((root) => initMarquee(root, { speed: 110 }));
 </script>
 
 <style>
@@ -98,42 +93,4 @@ import { img } from '../data/images';
     line-height: 1.35;
   }
 
-  .press__toggle {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 14px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgb(0 0 0 / 0.18);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
-    opacity: 0.55;
-    transition:
-      opacity 200ms ease,
-      transform var(--btn-dur) var(--ease-out);
-  }
-
-  .press__toggle:hover,
-  .press__toggle:focus-visible {
-    opacity: 1;
-    transform: scale(var(--btn-scale));
-  }
-
-  .press__icon--play,
-  .press[data-paused='true'] .press__icon--pause {
-    display: none;
-  }
-
-  .press[data-paused='true'] .press__icon--play {
-    display: block;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .press__toggle {
-      transition: none;
-    }
-  }
 </style>

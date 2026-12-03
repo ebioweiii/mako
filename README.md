@@ -69,21 +69,25 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Image cards** (ritual, study, community, science) zoom only the image layer, to 1.06 over 650ms, inside a fixed clipped frame. Text overlays sit in the same hover target, so the zoom holds while the pointer is over the text.
 - **Winning side:** the transparent cutout sits on a background that eases from white to lime (450ms) on hover. The model's head has headroom at every width.
 - **Hero:** on desktop the hero follows the 4095×2267 source photo's proportions. Its height is capped by the viewport on wide, short screens, and the crop is anchored high so the head always stays in view. The copy is tied to the left gutter and to the sky area, so it never collides with the model. At 900px and below there is a deliberate portrait crop: the header joins the page flow, the photo is framed on the face and tub, and the copy sits on a sky-blue panel below.
-- **Hero film:** a 16s muted, looping, inline video (`public/video/hero-athlete.mp4`, 1080p, 6.8 MB) plays over the still photo, which stays as poster and fallback. The film doesn't play with reduced motion, with Save-Data on, without JS, or if autoplay is refused, so the still is shown instead. A small Pause/Play button appears once the film is playing, and the film also pauses while off-screen. On the side-by-side layout the film is scaled 1.16× from its top-left corner, because it frames the athlete further left than the still did.
+- **Hero film:** a 16s muted, looping, inline video (`public/video/hero-athlete.mp4`, 1080p, 6.8 MB) plays over the still photo, which stays as poster and fallback. The film doesn't play with reduced motion, with Save-Data on, without JS, or if autoplay is refused, so the still is shown instead. The film pauses while off-screen. On the side-by-side layout the film is scaled 1.16× from its top-left corner, because it frames the athlete further left than the still did.
 - **Hero entrance** (modelled on hellotushy.com): once the still has decoded and the film is playing (it waits up to 1.2s), the media fades in while settling from scale 1.1 to 1 (1.2s, `cubic-bezier(.33,0,0,1)`). The headline, body and buttons then rise 20px and fade in over 0.7s, starting at 250, 360 and 470ms. If the film starts later, it crossfades over the still. The hidden state applies only when an inline script in `<head>` adds `html.do-anim` before first paint, so without JS or with reduced motion the hero is visible straight away. A 2.5s fallback reveals it in any case.
-- **Press strip** (modelled on moremud.co): logos and quotes drift left continuously at 55px/s, with soft-faded edges. It uses the same engine as the community marquee (`src/scripts/marquee.ts`), so the copies are `aria-hidden`/`inert`, it pauses on hover, focus or off-screen, it has a small Pause/Play button and it starts paused with reduced motion. Without JS the row scrolls sideways.
+- **Press strip** (modelled on moremud.co): logos and quotes drift left continuously at 110px/s, with soft-faded edges. It uses the same engine as the community marquee (`src/scripts/marquee.ts`), so the copies are `aria-hidden`/`inert`, it pauses on hover, focus or off-screen and never starts with reduced motion. Without JS the row scrolls sideways.
 - **Product page (≥1024px):** a bounded row sized to the viewport. The gallery stays in place while the purchase panel scrolls inside its own region, which is focusable, has a visible thin scrollbar, edge fades and a "Scroll for more" hint. The thumbnail strip is never cropped. Below 1024px the columns stack and the page scrolls normally, with no nested scroller.
 - **Gallery:** arrows, thumbnails and the arrow keys share one active index, and slides crossfade over about 950ms. All stills load eagerly. Inactive slides are `aria-hidden` and ignore the pointer. Dragging nudges the current still, which springs back.
 - **Carousels:** the next and previous buttons move one card with a 650ms eased scroll. Scroll-snap is suspended during the animation, which always lands exactly on a snap point, so there is no final jump. Touch, trackpad and arrow keys all work. A user gesture cancels the animation.
-- **Community marquee:** scrolls at 45px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Pause/Play is a separate manual state that hover doesn't override. Without JavaScript the row is simply scrollable.
+- **Community marquee:** scrolls at 100px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Without JavaScript or with reduced motion the row is simply scrollable.
 - **Offer modal:** the announcement link opens it, and falls back to a plain link to `/shop` without JS. It traps focus, closes on Escape, the ✕ button or the backdrop, and returns focus to the trigger.
 - **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
-- **Reduced motion:** the hero shows the still photo without its entrance, the press strip starts paused, the marquee starts paused (Play is still available), and the footer marquee, grass wind, leaves, study drift, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
+- **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, the footer marquee, grass wind, leaves, study drift, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
+
+### Smooth scroll (home page)
+
+`scripts/smooth.ts` uses Lenis (`lerp` 0.09) with GSAP ScrollTrigger, set up like the Episode site. Bands open to full width, panels grow in and content rises in once. It is off with reduced motion. Touch screens keep native scrolling.
 
 ### Ambient motion (Figma round 2)
 
-- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, not paused, on screen and the tab is visible. `MotionToggle.astro` is the pause button.
+- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. There are no pause buttons (owner's decision).
 - **Study cards** drift in an endless loop (`scripts/drift.ts`). Arrows and swipe still work; hover, keyboard focus and recent scrolling hold the drift. With reduced motion the row is a plain scroller.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
 - **Athlete section** opens from a small frame to full screen while scrolling. There is no footage yet, so the photo has a slow camera move. To use a film, put it in `public/video/` and set `athlete.video` in `content.ts`.
@@ -116,14 +120,14 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
   - the modal's focus trap, Escape and focus return
   - FAQ open and close
   - carousel easing and snap landing
-  - marquee speed, hover pause and manual-pause states
+  - marquee speed and hover pause
   - card zoom confined to the image, button scale, the winning-side lime background
   - the product panel scrolling while the gallery stays fixed, thumbnail visibility, button clearance
   - gallery crossfade and accessibility state
   - phone layout without a nested scroller
   - the hero entrance: hidden until the photo decodes, timing, settled state, failure fallback
-  - the hero film: playback, the pause button, reduced motion
-  - the press marquee: speed, inert copies, hover and manual pause
+  - the hero film: playback, reduced motion
+  - the press marquee: speed, inert copies, hover pause
   - reduced motion
   - the legacy redirect
 - I checked hero crops visually at 360, 390, 768, 1024, 1180, 1280×720, 1920×1080, 2560×1080 and 3440×1440. Screenshots are in `docs/screenshots/`.
@@ -162,7 +166,7 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 
 ### Homepage visual polish
 
-The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma, and the athlete on a cream card that turns lime on hover. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
+The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma, and the athlete on a wide cream card. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
 
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
 

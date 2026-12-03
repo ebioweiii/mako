@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import { photoWidths } from '../lib/images';
 import { footer } from '../data/content';
 import { img } from '../data/images';
-import MotionToggle from './MotionToggle.astro';
 import Approach from './Approach.astro';
 
 interface Props {
@@ -53,7 +52,6 @@ const copies = [0, 1, 2, 3];
         loading="lazy"
         class="fields__img"
       />
-      <MotionToggle label="footer movement" class="fields__toggle" />
     </div>
   </div>
 </footer>
@@ -86,7 +84,7 @@ const copies = [0, 1, 2, 3];
   .marquee__track {
     display: flex;
     width: max-content;
-    animation: footer-marquee 38s linear infinite;
+    animation: footer-marquee 20s linear infinite;
   }
 
   .marquee__item {
@@ -216,18 +214,7 @@ const copies = [0, 1, 2, 3];
     opacity: 0;
   }
 
-  .fields :global(.fields__toggle) {
-    position: absolute;
-    z-index: 1;
-    right: var(--gutter);
-    bottom: 16px;
-    color: var(--white);
-    background: rgb(36 58 41 / 0.55);
-    opacity: 0.9;
-  }
-
-  .site-footer:global(.is-offscreen) .marquee__track,
-  .site-footer[data-paused='true'] .marquee__track {
+  .site-footer:global(.is-offscreen) .marquee__track {
     animation-play-state: paused;
   }
 

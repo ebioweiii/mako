@@ -4,11 +4,11 @@
  * Copies of the cards are appended (inert, hidden from assistive tech) so the
  * row loops. The row stays a native scroller: arrows, swipe and trackpad work.
  * Drift waits while the pointer is over the row, focus is inside it, or the
- * visitor has just scrolled it. Pause and off-screen come from motion.ts.
+ * visitor has just scrolled it. Off-screen comes from motion.ts.
  */
 import { initMotion } from './motion';
 
-const SPEED = 26; // px per second
+const SPEED = 60; // px per second
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export function initDrift(root: HTMLElement): void {

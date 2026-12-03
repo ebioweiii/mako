@@ -18,6 +18,12 @@ html {
   }
 }
 
+/* Lenis runs the scroll on the home page (scripts/smooth.ts). */
+html.lenis {
+  height: auto;
+  scroll-behavior: auto !important;
+}
+
 body {
   margin: 0;
   background: var(--paper);

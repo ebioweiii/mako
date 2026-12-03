@@ -71,7 +71,7 @@ If your environment has no Chrome, still run `npm run build` and leave the brows
 **Motion and accessibility**
 
 - Every animation needs a `prefers-reduced-motion` path.
-- Anything that moves for more than 5 seconds needs a pause control.
+- No pause buttons on moving sections (owner's decision, 2026-12-03). Moving rows still wait on hover and keyboard focus, and everything stops with reduced motion.
 - Content must stay usable without JS where it is today: FAQs, the product form fallback and scrollable rows.
 - Buttons scale with `transform` only (1.04 over 220ms). Image cards zoom only their image layer (1.06 over 650ms). Never shift layout on hover.
 
