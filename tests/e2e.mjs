@@ -385,7 +385,10 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
   if (mode === 'data-saver') await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   if (mode === 'autoplay-denied') await ctx.addInitScript(() => { HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('Autoplay denied', 'NotAllowedError')); }; });
   const p = await ctx.newPage();
-  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  // A denied hero autoplay leaves its preload request open; test the
+  // athlete's actual media state rather than waiting for all page traffic.
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  if (mode !== 'no-js') await p.waitForFunction(() => document.querySelector('[data-athlete]').dataset.playing !== undefined);
   await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
   await p.locator('.athlete__img').evaluate(i => i.decode());
   await p.waitForTimeout(400);
