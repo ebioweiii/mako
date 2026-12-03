@@ -199,6 +199,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await story.locator('a').focus(); await p.waitForTimeout(700);
   ok('story keyboard focus zooms image', await story.locator('img').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).a > 1.05));
   await p.screenshot({ path: out + '/homepage-glass.jpg', type: 'jpeg', quality: 75 });
+  ok('winning athlete sits on a cream card', await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor === 'rgb(247, 241, 223)' && getComputedStyle(e).borderRadius === '24px'));
   // winning-side bg
   await p.hover('.winning__visual'); await p.waitForTimeout(600);
   ok('winning-side bg turns lime on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(184, 217, 78)');

@@ -162,7 +162,7 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 
 ### Homepage visual polish
 
-The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
+The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma, and the athlete on a cream card that turns lime on hover. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
 
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
 
