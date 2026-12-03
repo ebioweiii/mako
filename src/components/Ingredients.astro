@@ -1,8 +1,19 @@
 ---
+import leaf from '../assets/patterns/leaf.svg?url';
+import MotionToggle from './MotionToggle.astro';
 import { url } from '../lib/url';
 import { ingredients } from '../data/content';
 ---
-<section id="ingredients" class="ingredients section" aria-labelledby="ingredients-title">
+<section id="ingredients" class="ingredients section" aria-labelledby="ingredients-title" data-motion>
+  {['left', 'right'].map((side) => (
+    <div class={`leaf leaf--${side}`} aria-hidden="true">
+      <div class="leaf__sway">
+        <img class="leaf__half leaf__half--a" src={leaf} width="267" height="194" alt="" loading="lazy" />
+        <img class="leaf__half leaf__half--b" src={leaf} width="267" height="194" alt="" loading="lazy" />
+      </div>
+    </div>
+  ))}
+  <MotionToggle label="leaf movement" class="ingredients__toggle" />
   <div class="container inner">
     <h2 id="ingredients-title" class="ingredients__title">{ingredients.title}</h2>
 
@@ -47,6 +58,92 @@ import { ingredients } from '../data/content';
   .ingredients {
     background: var(--stone);
     padding-block: clamp(40px, 4vw, 64px) clamp(64px, 6vw, 96px);
+  }
+
+  .ingredients {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Leaves hang off both edges, as placed in Figma (326px boxes, 1440 frame). */
+  .leaf {
+    position: absolute;
+    z-index: -1;
+    top: 329px;
+    width: 326px;
+    height: 326px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .leaf--left { left: -140px; transform: rotate(45deg); }
+  .leaf--right { right: -140px; transform: rotate(135deg) scaleY(-1); }
+
+  .leaf__sway {
+    position: relative;
+    width: 267px;
+    height: 194px;
+    perspective: 620px;
+    transform-origin: 50% 100%;
+  }
+
+  /* The leaf is one drawing, shown as two halves hinged on the centre vein. */
+  .leaf__half {
+    position: absolute;
+    inset: 0;
+    width: 267px;
+    height: 194px;
+    max-width: none;
+    transform-origin: 50% 100%;
+  }
+  .leaf__half--a { clip-path: inset(0 calc(50% - 0.5px) 0 0); }
+  .leaf__half--b { clip-path: inset(0 0 0 calc(50% - 0.5px)); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf__sway { animation: leaf-sway 6.5s ease-in-out infinite paused; }
+    .leaf__half--a { animation: leaf-flap-a 3.4s ease-in-out infinite paused; }
+    .leaf__half--b { animation: leaf-flap-b 3.4s ease-in-out -0.35s infinite paused; }
+    .leaf--right .leaf__sway { animation-delay: -2.6s; animation-duration: 7.3s; }
+    .leaf--right .leaf__half--a { animation-delay: -1.5s; animation-duration: 3.9s; }
+    .leaf--right .leaf__half--b { animation-delay: -1.9s; animation-duration: 3.9s; }
+    .ingredients[data-playing='true'] :is(.leaf__sway, .leaf__half) { animation-play-state: running; }
+  }
+
+  @keyframes leaf-sway {
+    0%, 100% { transform: rotate(-3deg); }
+    45% { transform: rotate(5deg); }
+    65% { transform: rotate(2deg); }
+  }
+  @keyframes leaf-flap-a {
+    0%, 100% { transform: rotateY(4deg); }
+    40% { transform: rotateY(40deg); }
+    70% { transform: rotateY(14deg); }
+  }
+  @keyframes leaf-flap-b {
+    0%, 100% { transform: rotateY(-4deg); }
+    40% { transform: rotateY(-36deg); }
+    70% { transform: rotateY(-12deg); }
+  }
+
+  /* Smaller, and tucked further off the edge, when there is no side margin. */
+  @media (max-width: 1180px) {
+    .leaf { top: 200px; scale: 0.62; }
+    .leaf--left { left: -214px; }
+    .leaf--right { right: -214px; }
+  }
+  @media (max-width: 760px) {
+    .leaf { top: -70px; scale: 0.42; }
+    .leaf--left { left: -190px; }
+    .leaf--right { right: -190px; top: 10px; }
+  }
+
+  .ingredients :global(.ingredients__toggle) {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 16px;
+    width: 32px;
+    height: 32px;
   }
 
   .inner {

@@ -78,8 +78,17 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Community marquee:** scrolls at 45px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Pause/Play is a separate manual state that hover doesn't override. Without JavaScript the row is simply scrollable.
 - **Offer modal:** the announcement link opens it, and falls back to a plain link to `/shop` without JS. It traps focus, closes on Escape, the ✕ button or the backdrop, and returns focus to the trigger.
 - **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
-- **Reduced motion:** the hero shows the still photo without its entrance, the press strip starts paused, the marquee starts paused (Play is still available), and the footer marquee, tea-field breeze, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
+- **Reduced motion:** the hero shows the still photo without its entrance, the press strip starts paused, the marquee starts paused (Play is still available), and the footer marquee, grass wind, leaves, study drift, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
+
+### Ambient motion (Figma round 2)
+
+- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, not paused, on screen and the tab is visible. `MotionToggle.astro` is the pause button.
+- **Study cards** drift in an endless loop (`scripts/drift.ts`). Arrows and swipe still work; hover, keyboard focus and recent scrolling hold the drift. With reduced motion the row is a plain scroller.
+- **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
+- **Athlete section** opens from a small frame to full screen while scrolling. There is no footage yet, so the photo has a slow camera move. To use a film, put it in `public/video/` and set `athlete.video` in `content.ts`.
+- **Product card** changes product and colour every 3.6s. Only the first card has a price and stars (both placeholders).
+- **Mako Approach** cells fill with liquid on hover; on touch, the cell in the middle of the screen fills.
 
 ## Demo commerce
 
@@ -153,7 +162,7 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 
 ### Homepage visual polish
 
-The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with subtle contour rings. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
+The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
 
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
 

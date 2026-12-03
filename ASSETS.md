@@ -44,6 +44,15 @@ Origins:
 | offer-tubs.png | 946×924 | Figma node `1:1363` (Artboard 5 2) at 2× | Offer modal artwork |
 | offer-shaker.png | 879×384 | Derived: `product-shaker.png` rotated 90°. The Figma export of node `1:1364` had a baked-in backdrop and is kept in `assets-src/originals/` | Offer modal artwork |
 
+## Patterns (`src/assets/patterns/`, exported from Figma)
+
+| File | Origin | Used for |
+|---|---|---|
+| brand-contour.svg | Figma node 15:52 | Winning side background |
+| leaf.svg | Figma node 1:960 | Ingredients, both sides |
+
+The grain on the product section is an inline SVG filter, not a file.
+
 ## Video (`public/video/`)
 
 | File | Size | Origin | Used for |

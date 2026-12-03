@@ -4,21 +4,71 @@ import { Image } from 'astro:assets';
 import { photoWidths } from '../lib/images';
 import { productCampaign } from '../data/content';
 import { img } from '../data/images';
+import MotionToggle from './MotionToggle.astro';
+
+// PLACEHOLDER name and price on the first card: see productCampaign in content.ts.
+const slides: { name: string; price?: string; note?: string; src: ImageMetadata; alt: string; tone: string }[] = [
+  { name: productCampaign.name, price: productCampaign.price, src: img.tubCutout, alt: 'Mako Daily 5G tub', tone: 'olive' },
+  { ...productCampaign.more[0]!, src: img.gallery[0]!.src, alt: img.gallery[0]!.alt, tone: 'lime' },
+  { ...productCampaign.more[1]!, src: img.shaker, alt: img.gallery[1]!.alt, tone: 'forest' },
+];
 ---
-<section class="pcamp section" aria-labelledby="pcamp-title">
+<section class="pcamp section" aria-labelledby="pcamp-title" data-motion data-pcamp>
   <div class="container">
     <div class="pcamp__frame">
       <Image src={img.purchaseCampaign} alt={productCampaign.imageAlt} width={3058} quality={90} widths={photoWidths(img.purchaseCampaign)} sizes="(max-width: 1600px) 96vw, 1560px" loading="lazy" class="pcamp__img" />
-      <article class="pcamp__card">
-        <Image src={img.tubCutout} alt="Mako Daily 5G tub" width={600} widths={[240, 400, 600]} sizes="240px" loading="lazy" class="pcamp__tub" />
-        <p class="pcamp__stars"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">Rated 5 out of 5</span></p>
-        <h2 id="pcamp-title" class="pcamp__name">{productCampaign.name}</h2>
-        <p class="pcamp__price">{productCampaign.price}</p>
+      <article class="pcamp__card" data-tone="olive" aria-roledescription="carousel" aria-label="Mako products">
+        <div class="pcamp__slides">
+          {slides.map((s, i) => (
+            <div class:list={['pcamp__slide', { 'is-active': i === 0 }]} data-slide data-tone={s.tone} role="group" aria-label={`${i + 1} of ${slides.length}`}>
+              <div class="pcamp__shot">
+                <Image src={s.src} alt={s.alt} width={Math.min(600, s.src.width)} widths={[240, 384, 600].filter((w) => w <= s.src.width)} sizes="300px" loading="lazy" class="pcamp__tub" />
+              </div>
+              {s.price && <p class="pcamp__stars"><span aria-hidden="true">★★★★★</span><span class="visually-hidden">Rated 5 out of 5</span></p>}
+              <h2 id={i === 0 ? 'pcamp-title' : undefined} class="pcamp__name">{s.name}</h2>
+              <p class="pcamp__price">{s.price ?? s.note}</p>
+            </div>
+          ))}
+        </div>
+        <div class="pcamp__dots" data-dots hidden>
+          {slides.map((s, i) => <button type="button" data-dot aria-label={`Show ${s.name}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
         <a class="btn btn--white pcamp__cta" href={url('/shop')}>{productCampaign.cta}</a>
+        <MotionToggle label="product slides" class="pcamp__toggle" />
       </article>
     </div>
   </div>
 </section>
+
+<script>
+  import { initMotion } from '../scripts/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-pcamp]');
+  if (root) {
+    const card = root.querySelector<HTMLElement>('.pcamp__card')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    let index = 0;
+    let timer = 0;
+    const show = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      card.dataset.tone = slides[index]!.dataset.tone;
+      slides.forEach((s, n) => { s.classList.toggle('is-active', n === index); s.inert = n !== index; });
+      dots.forEach((d, n) => (n === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+    const held = () => card.matches(':hover') || !!card.querySelector(':focus-visible');
+    const sync = () => {
+      window.clearInterval(timer);
+      if (root.dataset.playing === 'true') timer = window.setInterval(() => { if (!held()) show(index + 1); }, 3600);
+    };
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); sync(); }));
+    root.querySelector<HTMLElement>('[data-dots]')!.hidden = false;
+    show(0);
+    root.addEventListener('motionchange', sync);
+    initMotion(root);
+    sync();
+  }
+</script>
 
 <style>
   .pcamp {
@@ -50,17 +100,122 @@ import { img } from '../data/images';
 
   .pcamp__card {
     position: relative;
+    z-index: 2;
     width: min(410px, 100%);
     padding: 28px clamp(20px, 2vw, 30px) 30px;
     border-radius: 14px;
-    background: var(--olive);
+    overflow: hidden;
+    isolation: isolate;
+    background: color-mix(in srgb, var(--olive) 94%, transparent);
     color: var(--white);
     text-align: left;
+    transition: background-color 800ms var(--ease-soft), color 500ms var(--ease-soft);
+  }
+  .pcamp__card[data-tone='lime'] {
+    background: color-mix(in srgb, var(--lime) 94%, transparent);
+    color: var(--forest);
+  }
+  .pcamp__card[data-tone='forest'] {
+    background: color-mix(in srgb, var(--forest) 94%, transparent);
   }
 
+  /* Dark overlay on the photo (Figma 17:58) and fine grain on photo + card. */
+  .pcamp__frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(18 32 22 / 0.71);
+  }
+  .pcamp__frame::after,
+  .pcamp__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='m' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23m)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+  .pcamp__frame::after { z-index: 1; opacity: 0.45; }
+  .pcamp__card::before { z-index: -1; opacity: 0.6; }
+
+  .pcamp__slides {
+    display: grid;
+  }
+  .pcamp__slide {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 500ms ease, visibility 0s 500ms;
+  }
+  .pcamp__slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 600ms ease 120ms, visibility 0s;
+  }
+  .pcamp__shot {
+    display: flex;
+    justify-content: center;
+    height: clamp(260px, 22vw, 351px);
+    margin-bottom: 18px;
+    transform: translateY(22px) scale(0.94);
+    transition: transform 900ms var(--ease-out);
+  }
+  .pcamp__slide.is-active .pcamp__shot {
+    transform: none;
+  }
   .pcamp__card :global(.pcamp__tub) {
-    width: 62%;
-    margin: 0 auto 18px;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .pcamp__dots {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .pcamp__dots[hidden] {
+    display: none;
+  }
+  .pcamp__dots button {
+    padding: 10px 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+  .pcamp__dots button::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 4px;
+    border-radius: 8px;
+    background: currentColor;
+    opacity: 0.5;
+    transition: opacity 300ms ease;
+  }
+  .pcamp__dots button[aria-current]::before {
+    opacity: 1;
+  }
+
+  .pcamp__card :global(.pcamp__toggle) {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pcamp__card,
+    .pcamp__slide,
+    .pcamp__slide.is-active,
+    .pcamp__shot {
+      transition: none;
+    }
   }
 
   .pcamp__stars {
@@ -98,6 +253,11 @@ import { img } from '../data/images';
       min-height: 0;
       padding: 0;
       background: var(--olive);
+    }
+    .pcamp__frame::before,
+    .pcamp__frame::after {
+      bottom: auto;
+      aspect-ratio: 4 / 3;
     }
     .pcamp__frame :global(.pcamp__img) {
       position: relative;

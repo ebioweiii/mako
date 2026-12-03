@@ -1,11 +1,12 @@
 ---
+import contour from '../assets/patterns/brand-contour.svg?url';
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { winningSide } from '../data/content';
 import { img } from '../data/images';
 ---
-<section class="winning section" aria-labelledby="winning-tag">
+<section class="winning section" style={`--contour: url("${contour}")`} aria-labelledby="winning-tag">
   <div class="winning__row container">
     <div class="winning__visual">
       <!-- Transparent cutout keeps the brand contour pattern visible behind the athlete. -->
@@ -25,7 +26,11 @@ import { img } from '../data/images';
 <style>
   .winning {
     background-color: var(--lime);
-    background-image: repeating-radial-gradient(ellipse at 0 100%, transparent 0 58px, rgb(36 58 41 / 0.09) 59px 60px, transparent 61px 100px);
+    /* Brand contour from Figma (node 15:52), placed as in the 1440 frame. */
+    background-image: var(--contour);
+    background-repeat: no-repeat;
+    background-size: max(2028px, 141vw) auto;
+    background-position: calc(50% - 184px) calc(50% + 142px);
     padding-block: clamp(40px, 5vw, 80px);
   }
 

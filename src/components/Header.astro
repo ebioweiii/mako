@@ -59,15 +59,22 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     });
   }
   const header = document.querySelector<HTMLElement>('.site-header');
+  // True while a full-screen dark scene sits under the header.
+  const overDark = () => [...document.querySelectorAll('.is-full[data-header-dark]')].some((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top <= 24 && r.bottom >= header!.offsetHeight;
+  });
   const syncHeader = () => {
     if (!header) return;
     header.classList.toggle('is-scrolled', window.scrollY > 24);
     const hero = document.querySelector<HTMLElement>('[data-hero]');
-    header.classList.toggle('is-on-light', !!hero && hero.getBoundingClientRect().bottom <= header.offsetHeight);
+    header.classList.toggle('is-over-dark', overDark());
+    header.classList.toggle('is-on-light', !!hero && hero.getBoundingClientRect().bottom <= header.offsetHeight && !overDark());
   };
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
   window.addEventListener('resize', syncHeader);
+  window.addEventListener('mako:header-sync', syncHeader);
   renderCount();
   window.addEventListener(CART_EVENT, renderCount);
   window.addEventListener('storage', renderCount);
@@ -91,6 +98,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 
   /* Keep the entire navigation surface clear even after scrolling. Only
      individual controls change contrast once the hero has passed. */
+  .site-header--overlay.is-over-dark .logo { filter: brightness(0) invert(1) !important; }
   .site-header--overlay.is-on-light { color: var(--forest); }
   .site-header--overlay.is-on-light .logo { filter: brightness(0); }
   .site-header--overlay.is-on-light .nav__link,

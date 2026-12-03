@@ -22,7 +22,14 @@ function initCarousel(root: HTMLElement) {
   const padStart = () => parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
   const snapPoints = () => items().map((el) => Math.min(maxScroll(), Math.max(0, el.offsetLeft - padStart())));
 
+  /** Width of one set of cards when the row loops (see drift.ts), else 0. */
+  const loop = () => Number(root.dataset.loop) || 0;
+
   function update() {
+    if (loop()) {
+      prev!.disabled = next!.disabled = false;
+      return;
+    }
     const x = track!.scrollLeft;
     prev!.disabled = x <= 2;
     next!.disabled = x >= maxScroll() - 2;
@@ -54,7 +61,15 @@ function initCarousel(root: HTMLElement) {
     raf = requestAnimationFrame(step);
   }
 
+  function jump(x: number) {
+    track!.classList.add('is-animating');
+    track!.scrollLeft = Math.max(0, x);
+  }
+
   function go(dir: 1 | -1) {
+    // A looping row first steps onto the matching copy, so there is always room.
+    if (loop() && dir < 0 && track!.scrollLeft < loop() * 0.5) jump(track!.scrollLeft + loop());
+    else if (loop() && dir > 0 && track!.scrollLeft >= loop() - 4) jump(track!.scrollLeft - loop());
     const x = track!.scrollLeft;
     const points = snapPoints();
     const target =
