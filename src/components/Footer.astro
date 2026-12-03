@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { photoWidths } from '../lib/images';
 import { footer } from '../data/content';
 import { img } from '../data/images';
+import MotionToggle from './MotionToggle.astro';
 import Approach from './Approach.astro';
 
 interface Props {
@@ -13,7 +14,7 @@ const copies = [0, 1, 2, 3];
 ---
 {approach && <Approach />}
 
-<footer class="site-footer" data-offscreen-pause>
+<footer class="site-footer" data-offscreen-pause data-motion>
   <div class="marquee" aria-label={footer.marquee} role="img">
     <div class="marquee__track" aria-hidden="true">
       {copies.map(() => <span class="marquee__item">{footer.marquee}</span>)}
@@ -43,7 +44,7 @@ const copies = [0, 1, 2, 3];
         ))}
       </ul>
     </div>
-    <div class="fields">
+    <div class="fields" data-grass>
       <Image
         src={img.teaFields}
         alt="Lush green tea fields in Kagoshima, Japan"
@@ -52,11 +53,14 @@ const copies = [0, 1, 2, 3];
         loading="lazy"
         class="fields__img"
       />
+      <MotionToggle label="footer movement" class="fields__toggle" />
     </div>
   </div>
 </footer>
 
 <script>
+  import { initGrass } from '../scripts/grass';
+  document.querySelectorAll<HTMLElement>('.site-footer').forEach(initGrass);
   // Pause the footer's CSS animations while it is off screen.
   const els = document.querySelectorAll<HTMLElement>('[data-offscreen-pause]');
   if ('IntersectionObserver' in window) {
@@ -199,31 +203,36 @@ const copies = [0, 1, 2, 3];
     margin-left: -2%;
     object-fit: cover;
     object-position: 50% 0%; /* horizon at the top edge */
-    transform-origin: 50% 100%;
-    animation: breeze 9s ease-in-out infinite alternate;
   }
 
-  /* A gentle breeze: tiny skew and lift from the ground, never a sway. */
-  @keyframes breeze {
-    0% {
-      transform: skewX(0deg) scaleY(1);
-    }
-    50% {
-      transform: skewX(0.35deg) scaleY(1.006);
-    }
-    100% {
-      transform: skewX(-0.25deg) scaleY(1.003);
-    }
+  /* Wind is drawn over the photo by scripts/grass.ts. */
+  .fields :global(.fields__wind) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .fields:global(.is-windy) :global(.fields__img) {
+    opacity: 0;
+  }
+
+  .fields :global(.fields__toggle) {
+    position: absolute;
+    z-index: 1;
+    right: var(--gutter);
+    bottom: 16px;
+    color: var(--white);
+    background: rgb(36 58 41 / 0.55);
+    opacity: 0.9;
   }
 
   .site-footer:global(.is-offscreen) .marquee__track,
-  .site-footer:global(.is-offscreen) :global(.fields__img) {
+  .site-footer[data-paused='true'] .marquee__track {
     animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .marquee__track,
-    .fields :global(.fields__img) {
+    .marquee__track {
       animation: none;
     }
   }
