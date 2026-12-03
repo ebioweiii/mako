@@ -10,10 +10,10 @@ import { img } from '../data/images';
   <div class="container athlete__stage">
     <div class="athlete__card" data-header-dark>
       <div class="athlete__media">
-      <Image src={img.athleteCampaign} alt={athlete.imageAlt} width={2400} quality={90} widths={photoWidths(img.athleteCampaign)} sizes="(max-width: 1600px) 96vw, 1560px" loading="lazy" class="athlete__img" />
+      <Image src={img.athleteVideoPoster} alt={athlete.imageAlt} width={img.athleteVideoPoster.width} quality={90} widths={photoWidths(img.athleteVideoPoster)} sizes="max(100vw, calc(100svh * 1.778))" loading="lazy" class="athlete__img" />
         {athlete.video && (
           <video class="athlete__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture>
-            <source src={url(athlete.video)} type="video/mp4" />
+            <source data-src={url(athlete.video)} type="video/mp4" />
           </video>
         )}
       </div>
@@ -22,6 +22,7 @@ import { img } from '../data/images';
         <p class="athlete__kicker">{athlete.kicker}</p>
         <p class="athlete__body">{athlete.body}</p>
       </div>
+      <button class="athlete__toggle" type="button" data-athlete-toggle data-pause-label={athlete.pauseVideo} data-play-label={athlete.playVideo} aria-label={athlete.pauseVideo} hidden>{athlete.pauseVideo}</button>
     </div>
   </div>
 </section>
@@ -58,13 +59,46 @@ import { img } from '../data/images';
     reduce.addEventListener('change', update);
 
     if (video) {
-      video.addEventListener('playing', () => video.classList.add('is-playing'));
-      root.addEventListener('motionchange', (e) => {
-        if ((e as CustomEvent<boolean>).detail) video.play().catch(() => {});
-        else video.pause();
+      const toggle = root.querySelector<HTMLButtonElement>('[data-athlete-toggle]')!;
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+      let userPaused = false;
+      let failed = false;
+      const controls = () => {
+        const label = video.paused ? toggle.dataset.playLabel! : toggle.dataset.pauseLabel!;
+        toggle.textContent = label;
+        toggle.setAttribute('aria-label', label);
+      };
+      const syncVideo = () => {
+        if (reduce.matches || saveData || failed) {
+          video.pause();
+          video.classList.remove('is-playing');
+          toggle.hidden = true;
+          return;
+        }
+        if (root.dataset.playing === 'true' && !userPaused) {
+          const source = video.querySelector<HTMLSourceElement>('source')!;
+          if (!source.src) { source.src = source.dataset.src!; video.load(); }
+          video.play().catch(() => { /* Keep the still when autoplay is unavailable. */ });
+        } else video.pause();
+      };
+      video.addEventListener('playing', () => {
+        video.classList.add('is-playing');
+        toggle.hidden = false;
+        controls();
       });
-    }
-    initMotion(root);
+      video.addEventListener('pause', controls);
+      video.addEventListener('error', () => { failed = true; syncVideo(); });
+      toggle.addEventListener('click', () => {
+        userPaused = !video.paused;
+        if (userPaused) video.pause();
+        else syncVideo();
+        controls();
+      });
+      root.addEventListener('motionchange', syncVideo);
+      reduce.addEventListener('change', syncVideo);
+      initMotion(root);
+      syncVideo();
+    } else initMotion(root);
   }
 </script>
 
@@ -91,7 +125,7 @@ import { img } from '../data/images';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 45%;
+    object-position: center;
   }
 
   .athlete__card::after {
@@ -117,18 +151,29 @@ import { img } from '../data/images';
     opacity: 1;
   }
 
-  /* Filmic drift on the still until footage exists: a slow push and pan. */
-  @media (prefers-reduced-motion: no-preference) {
-    .athlete__card :global(.athlete__img) {
-      animation: athlete-film 22s ease-in-out infinite alternate paused;
-    }
-    .athlete[data-playing='true'] :global(.athlete__img) {
-      animation-play-state: running;
+  .athlete__toggle {
+    position: absolute;
+    z-index: 2;
+    right: calc((1 - var(--o, 1)) * 24vw + 20px);
+    bottom: calc((1 - var(--o, 1)) * 22svh + 20px);
+    padding: 10px 16px;
+    border: 1px solid rgb(255 255 255 / 0.65);
+    border-radius: 999px;
+    background: rgb(36 58 41 / 0.5);
+    color: white;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+  }
+  @media (max-width: 720px) {
+    .athlete__toggle {
+      right: calc((1 - var(--o, 1)) * 9vw + 20px);
+      bottom: calc((1 - var(--o, 1)) * 20svh + 20px);
     }
   }
-  @keyframes athlete-film {
-    from { transform: scale(1.03) translate3d(-0.8%, 0.6%, 0); }
-    to { transform: scale(1.16) translate3d(1.6%, -1.8%, 0); }
+  @media (prefers-reduced-motion: reduce) {
+    .athlete__video { transition: none; }
   }
 
   /* Scroll scene. html.do-anim is set before paint and only when motion is

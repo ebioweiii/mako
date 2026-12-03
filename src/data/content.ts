@@ -95,8 +95,10 @@ export const athlete = {
   // PLACEHOLDER — needs approval: AG1 reference.
   body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.',
   imageAlt: 'Athlete on grass holding a Mako steel shaker',
-  // No footage supplied yet. Put the file in public/video/ and set e.g. '/video/athlete.mp4'.
-  video: null as string | null,
+  // Local 9-second pan/zoom loop made from the original campaign photograph.
+  video: '/video/athlete-background.mp4',
+  pauseVideo: 'Pause video',
+  playVideo: 'Play video',
 };
 
 export const community = [

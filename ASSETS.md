@@ -87,3 +87,7 @@ I did not include **Neurial Grotesk**, which the old cart UI used. It is a comme
 ## Resolution pass (2026-12-02)
 
 The purchase campaign now reuses the existing 3058×4096 `community-leah-track.png` brand photograph with a lower crop showing the shoes, tub and shaker. This replaces the 1024×612 car photograph in that banner; the old file remains archived in the registry. No new photography or generated product labels were introduced. Responsive photo variants now include native source widths, never larger than the originals, at WebP quality 90. Tall cards account for object-fit cropping and hover zoom when selecting a source. Some original photography (including the motion-blurred runner) retains its original softness; these changes do not invent missing detail.
+
+## Athlete background film (2026-12-03)
+
+`public/video/athlete-background.mp4`: local H.264 MP4, 1920×1080, 30fps, 9 seconds, no audio, about 2.9MB. Made locally from `campaign-athlete-shaker-grass.png` with a gentle periodic pan/zoom; it does not synthesize the athlete walking. No Weave generation was used. `src/assets/mako/athlete-video-poster.jpg` is the first frame, keeping the still fallback and video framing aligned.
