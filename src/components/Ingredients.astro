@@ -1,6 +1,5 @@
 ---
 import leaf from '../assets/patterns/leaf.svg?url';
-import MotionToggle from './MotionToggle.astro';
 import { url } from '../lib/url';
 import { ingredients } from '../data/content';
 ---
@@ -13,7 +12,6 @@ import { ingredients } from '../data/content';
       </div>
     </div>
   ))}
-  <MotionToggle label="leaf movement" class="ingredients__toggle" />
   <div class="container inner">
     <h2 id="ingredients-title" class="ingredients__title">{ingredients.title}</h2>
 
@@ -136,14 +134,6 @@ import { ingredients } from '../data/content';
     .leaf { top: -70px; scale: 0.42; }
     .leaf--left { left: -190px; }
     .leaf--right { right: -190px; top: 10px; }
-  }
-
-  .ingredients :global(.ingredients__toggle) {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 16px;
-    width: 32px;
-    height: 32px;
   }
 
   .inner {

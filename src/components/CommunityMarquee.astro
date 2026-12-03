@@ -31,19 +31,13 @@ import { img } from '../data/images';
         </ul>
       </div>
     </div>
-    <div class="marquee__controls">
-      <button class="btn btn--outline btn--sm marquee__toggle" type="button" data-marquee-toggle aria-pressed="false" hidden>
-        <span data-marquee-label>Pause</span>
-        <span class="visually-hidden"> community carousel</span>
-      </button>
-    </div>
   </div>
 </section>
 
 <script>
   import { initMarquee } from '../scripts/marquee';
-  // ~45px/s continuous row; see src/scripts/marquee.ts.
-  document.querySelectorAll<HTMLElement>('#community [data-marquee]').forEach((root) => initMarquee(root, { speed: 45 }));
+  // Continuous row; see src/scripts/marquee.ts.
+  document.querySelectorAll<HTMLElement>('#community [data-marquee]').forEach((root) => initMarquee(root, { speed: 100 }));
 </script>
 
 <style>
@@ -130,20 +124,6 @@ import { img } from '../data/images';
     display: inline-flex;
     width: 28px;
     height: 28px;
-  }
-
-  .marquee__controls {
-    display: flex;
-    justify-content: center;
-    padding: 24px 8px 0;
-  }
-
-  .marquee__toggle {
-    min-width: 72px;
-    min-height: 36px;
-    padding: 6px 16px;
-    font-size: 13px;
-    text-transform: none;
   }
 
   @media (max-width: 720px) {

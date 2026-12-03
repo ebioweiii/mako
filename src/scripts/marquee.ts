@@ -3,12 +3,11 @@
  *
  * Markup contract inside `root`:
  *   [data-marquee-viewport] > [data-marquee-track] > [data-marquee-group]
- *   optional [data-marquee-toggle] (button) and [data-marquee-label]
  *
  * Copies of the group are added until they cover the viewport plus one group,
  * so the wrap is never visible. Copies are aria-hidden and inert.
- * Auto-pause (hover, focus, offscreen, hidden tab) is separate from the manual
- * Pause/Play state, which hover never overrides. Reduced motion starts paused.
+ * It waits on hover, focus, off screen and in a hidden tab. With reduced motion
+ * it never starts, and the row stays a plain sideways scroller.
  */
 export interface MarqueeOptions {
   /** Pixels per second. */
@@ -20,11 +19,11 @@ export function initMarquee(root: HTMLElement, { speed }: MarqueeOptions): void 
   const track = root.querySelector<HTMLElement>('[data-marquee-track]');
   const group = root.querySelector<HTMLElement>('[data-marquee-group]');
   if (!viewport || !track || !group) return;
-  const toggle = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
-  const label = root.querySelector<HTMLElement>('[data-marquee-label]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  let manualPaused = reduce.matches;
+  if (reduce.matches) return;
+
+  let stopped = false;
   let hoverPaused = false;
   let focusPaused = false;
   let offscreen = false;
@@ -34,7 +33,6 @@ export function initMarquee(root: HTMLElement, { speed }: MarqueeOptions): void 
   let raf = 0;
 
   root.classList.add('is-enhanced');
-  if (toggle) toggle.hidden = false;
 
   function fill() {
     const gap = parseFloat(getComputedStyle(track!).columnGap) || 0;
@@ -53,7 +51,7 @@ export function initMarquee(root: HTMLElement, { speed }: MarqueeOptions): void 
     offset = offset % groupWidth;
   }
 
-  const running = () => !manualPaused && !hoverPaused && !focusPaused && !offscreen;
+  const running = () => !stopped && !hoverPaused && !focusPaused && !offscreen;
 
   function frame(now: number) {
     const dt = last ? Math.min(64, now - last) / 1000 : 0;
@@ -72,17 +70,13 @@ export function initMarquee(root: HTMLElement, { speed }: MarqueeOptions): void 
       cancelAnimationFrame(raf);
       raf = 0;
     }
-    root.dataset.paused = String(manualPaused);
-    if (toggle) toggle.setAttribute('aria-pressed', String(manualPaused));
-    if (label) label.textContent = manualPaused ? 'Play' : 'Pause';
   }
 
   viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hoverPaused = true; sync(); } });
   viewport.addEventListener('pointerleave', () => { hoverPaused = false; sync(); });
   viewport.addEventListener('focusin', () => { focusPaused = true; sync(); });
   viewport.addEventListener('focusout', () => { focusPaused = false; sync(); });
-  toggle?.addEventListener('click', () => { manualPaused = !manualPaused; sync(); });
-  reduce.addEventListener('change', () => { manualPaused = reduce.matches; sync(); });
+  reduce.addEventListener('change', () => { stopped = reduce.matches; sync(); });
 
   new IntersectionObserver(([entry]) => { offscreen = !entry!.isIntersecting; sync(); }).observe(root);
   new ResizeObserver(() => fill()).observe(viewport);

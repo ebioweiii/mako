@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import { photoWidths } from '../lib/images';
 import { productCampaign } from '../data/content';
 import { img } from '../data/images';
-import MotionToggle from './MotionToggle.astro';
 
 // PLACEHOLDER name and price on the first card: see productCampaign in content.ts.
 const slides: { name: string; price?: string; note?: string; src: ImageMetadata; alt: string; tone: string }[] = [
@@ -34,7 +33,6 @@ const slides: { name: string; price?: string; note?: string; src: ImageMetadata;
           {slides.map((s, i) => <button type="button" data-dot aria-label={`Show ${s.name}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
         </div>
         <a class="btn btn--white pcamp__cta" href={url('/shop')}>{productCampaign.cta}</a>
-        <MotionToggle label="product slides" class="pcamp__toggle" />
       </article>
     </div>
   </div>
@@ -199,14 +197,6 @@ const slides: { name: string; price?: string; note?: string; src: ImageMetadata;
   }
   .pcamp__dots button[aria-current]::before {
     opacity: 1;
-  }
-
-  .pcamp__card :global(.pcamp__toggle) {
-    position: absolute;
-    right: 16px;
-    top: 16px;
-    width: 32px;
-    height: 32px;
   }
 
   @media (prefers-reduced-motion: reduce) {

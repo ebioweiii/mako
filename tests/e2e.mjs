@@ -107,6 +107,8 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('focus restored to trigger', await p.evaluate(() => document.activeElement.matches('[data-offer-trigger]')));
   // FAQ
   const second = p.locator('#faq details').nth(1);
+  // Let the list finish rising into view before clicking.
+  await second.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
   await second.locator('summary').click(); await p.waitForTimeout(450);
   ok('FAQ expands', await second.evaluate((d) => d.open));
   await second.locator('summary').click(); await p.waitForTimeout(450);
@@ -126,14 +128,9 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement.blur());
   await p.waitForFunction(() => document.querySelector('.studies').dataset.drifting === 'true', null, { timeout: 8000 });
   const d1 = await drift(); await p.waitForTimeout(700); const d2 = await drift();
-  ok('study cards drift slowly', d2 - d1 > 5 && d2 - d1 < 60, `${d1}→${d2}`);
-  await p.click('.studies [data-motion-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(700);
-  const d3 = await drift(); await p.waitForTimeout(500);
-  ok('study drift pause button holds', Math.abs(d3 - (await drift())) < 1);
+  ok('study cards drift', d2 - d1 > 15 && d2 - d1 < 120, `${d1}→${d2}`);
   await p.locator('.ingredients .facts').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   ok('leaves flap', await p.$eval('.leaf__half', (e) => getComputedStyle(e).animationPlayState === 'running'));
-  await p.click('.ingredients [data-motion-toggle]');
-  ok('leaves pause', await p.$eval('.leaf__half', (e) => getComputedStyle(e).animationPlayState === 'paused'));
   const clip = () => p.$eval('.athlete', (e) => parseFloat(e.style.getPropertyValue('--open')));
   const athleteAt = async (f) => { await p.evaluate((k) => { const r = document.querySelector('.athlete').getBoundingClientRect(); scrollTo({ top: scrollY + r.top + innerHeight * k, behavior: 'instant' }); }, f); await p.waitForTimeout(300); };
   await athleteAt(-0.4); const c1 = await clip(); await athleteAt(0.9); const c2 = await clip();
@@ -153,25 +150,20 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
     const wind = () => p.$eval('[data-grass]', (e) => e.dataset.windTime);
     const w1 = await wind(); await p.waitForTimeout(400);
     ok('footer grass moves', w1 !== (await wind()));
-    await p.click('[data-grass] [data-motion-toggle]'); await p.waitForTimeout(100);
-    const w2 = await wind(); await p.waitForTimeout(400);
-    ok('footer grass pauses', w2 === (await wind()));
   } else ok('footer grass falls back to the photo (no WebGL here)', await p.$eval('.fields__img', (e) => getComputedStyle(e).opacity === '1'));
   // marquee
+  await p.mouse.move(5, 5);
   await p.locator('#community').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   const tx = async () => p.$eval('#community [data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
   const m1 = await tx(); await p.waitForTimeout(1000); const m2 = await tx();
-  ok('marquee moves ~45px/s', Math.abs((m1 - m2) - 45) < 12, `${(m1 - m2).toFixed(1)}px in 1s`);
+  ok('marquee moves ~100px/s', Math.abs((m1 - m2) - 100) < 30, `${(m1 - m2).toFixed(1)}px in 1s`);
   ok('marquee clones aria-hidden + inert', await p.$$eval('#community [data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
   await (async()=>{const bb=await p.locator('#community [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); const h1 = await tx(); await p.waitForTimeout(600); const h2 = await tx();
   ok('marquee pauses on hover', Math.abs(h1 - h2) < 0.5);
   await p.mouse.move(5, 5); await p.waitForTimeout(400);
-  await p.click('#community [data-marquee-toggle]'); const q1 = await tx(); await p.waitForTimeout(600); const q2 = await tx();
-  ok('manual pause holds', Math.abs(q1 - q2) < 0.5 && (await p.textContent('#community [data-marquee-label]')) === 'Play');
-  await (async()=>{const bb=await p.locator('#community [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x+bb.width/2, bb.y+bb.height/2);})(); await p.mouse.move(5, 5); await p.waitForTimeout(500); const q3 = await tx();
-  ok('manual pause survives hover in/out', Math.abs(q2 - q3) < 0.5);
-  await p.click('#community [data-marquee-toggle]'); await p.mouse.move(5, 5); await p.waitForTimeout(600);
-  ok('play resumes', Math.abs((await tx()) - q3) > 5);
+  const q1 = await tx(); await p.waitForTimeout(500);
+  ok('marquee resumes after hover', q1 - (await tx()) > 5);
+  ok('no pause buttons', (await p.locator('[data-motion-toggle], [data-marquee-toggle], [data-hero-toggle]').count()) === 0);
   // Ritual cards reveal the actual Framer product panel, without zooming the athlete photo.
   const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
   const box1 = await card.boundingBox(); await card.hover(); await p.waitForTimeout(800);
@@ -200,9 +192,8 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('story keyboard focus zooms image', await story.locator('img').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).a > 1.05));
   await p.screenshot({ path: out + '/homepage-glass.jpg', type: 'jpeg', quality: 75 });
   ok('winning athlete sits on a cream card', await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor === 'rgb(247, 241, 223)' && getComputedStyle(e).borderRadius === '24px'));
-  // winning-side bg
-  await p.hover('.winning__visual'); await p.waitForTimeout(600);
-  ok('winning-side bg turns lime on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(184, 217, 78)');
+  await p.hover('.winning__visual'); await p.waitForTimeout(500);
+  ok('winning card stays cream on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(247, 241, 223)');
   // button hover scale
   await p.hover('.hero .btn'); await p.waitForTimeout(300);
   ok('button hover scale 1.04', Math.abs((await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) - 1.04) < 0.002);
@@ -289,27 +280,38 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   await p.waitForFunction(() => { const v = document.querySelector('[data-hero-video]'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 }).catch(() => {});
-  const film = await p.$eval('[data-hero]', (h) => { const v = h.querySelector('video'); return { playing: !v.paused, muted: v.muted, loop: v.loop, inline: v.playsInline, shown: h.querySelector('[data-hero-film]').classList.contains('is-playing'), toggle: !h.querySelector('[data-hero-toggle]').hidden }; });
-  ok('hero film plays muted, looped, inline, with a pause button', film.playing && film.muted && film.loop && film.inline && film.shown && film.toggle, JSON.stringify(film));
-  await p.click('[data-hero-toggle]');
-  const t1 = await p.$eval('[data-hero-video]', (v) => v.currentTime); await p.waitForTimeout(500);
-  const t2 = await p.$eval('[data-hero-video]', (v) => v.currentTime);
-  ok('hero film pause button pauses', t1 === t2 && (await p.getAttribute('[data-hero-toggle]', 'aria-pressed')) === 'true');
-  await p.click('[data-hero-toggle]'); await p.waitForTimeout(400);
-  ok('hero film play button resumes', await p.$eval('[data-hero-video]', (v) => !v.paused));
+  const film = await p.$eval('[data-hero]', (h) => { const v = h.querySelector('video'); return { playing: !v.paused, muted: v.muted, loop: v.loop, inline: v.playsInline, shown: h.querySelector('[data-hero-film]').classList.contains('is-playing') }; });
+  ok('hero film plays muted, looped, inline', film.playing && film.muted && film.loop && film.inline && film.shown, JSON.stringify(film));
 
   await p.locator('.press').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
   const px = () => p.$eval('.press [data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
   const a = await px(); await p.waitForTimeout(1000); const c = await px();
-  ok('press marquee drifts left ~55px/s', a - c > 35 && a - c < 75, `${(a - c).toFixed(1)}px in 1s`);
+  ok('press marquee drifts left ~110px/s', a - c > 75 && a - c < 145, `${(a - c).toFixed(1)}px in 1s`);
   ok('press marquee clones aria-hidden + inert', await p.$$eval('.press [data-marquee-group]', (g) => g.length > 1 && g.slice(1).every((x) => x.getAttribute('aria-hidden') === 'true' && x.inert)));
   const bb = await p.locator('.press [data-marquee-viewport]').boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
   const h1 = await px(); await p.waitForTimeout(500); const h2 = await px();
   ok('press marquee pauses on hover', Math.abs(h1 - h2) < 0.5);
-  await p.mouse.move(5, 5); await p.click('.press [data-marquee-toggle]');
-  const m1 = await px(); await p.waitForTimeout(500); const m2 = await px();
-  ok('press marquee pause button holds', Math.abs(m1 - m2) < 0.5 && (await p.getAttribute('.press [data-marquee-toggle]', 'aria-pressed')) === 'true');
   ok('film + press: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
+// ---------- Smooth scroll ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  await p.mouse.move(700, 500); await p.mouse.wheel(0, 900);
+  await p.waitForTimeout(90); const y1 = await p.evaluate(() => scrollY);
+  await p.waitForTimeout(1600); const y2 = await p.evaluate(() => scrollY);
+  ok('wheel scroll glides', y1 < 850 && Math.abs(y2 - 900) < 5, `${y1}→${y2}`);
+  for (let i = 0; i < 22; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(220); }
+  await p.waitForTimeout(1500);
+  const hidden = await p.evaluate(() => [...document.querySelectorAll('main *, .approach *')].filter((e) => e.style.opacity !== '' && Number(e.style.opacity) < 1).map((e) => e.className));
+  ok('every section has appeared after scrolling', hidden.length === 0, hidden.join(', '));
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(400);
+  await p.locator('a[href$="#find"]:visible').first().click(); await p.waitForTimeout(3000);
+  ok('header anchor glides to its target', await p.$eval('#find', (e) => e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().top > -5));
+  ok('smooth scroll: no errors', errors.length === 0, errors.join('; '));
   await ctx.close();
 }
 
@@ -320,14 +322,14 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
   await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
-  ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && h.querySelector('[data-hero-toggle]').hidden && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
+  ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
   const pr1 = await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(600);
   ok('RM: press marquee does not autoplay', pr1 === (await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform)));
   await p.locator('#community').scrollIntoViewIfNeeded();
   const t1 = await p.$eval('#community [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(800);
   const t2 = await p.$eval('#community [data-marquee-track]', (t) => getComputedStyle(t).transform);
-  ok('RM: marquee does not autoplay', t1 === t2 && (await p.textContent('#community [data-marquee-label]')) === 'Play');
-  ok('RM: new motion is off', await p.evaluate(() => !document.querySelector('.fields__wind') && getComputedStyle(document.querySelector('.leaf__half')).animationName === 'none' && getComputedStyle(document.querySelector('.athlete__img')).animationName === 'none' && document.querySelector('#study-track').children.length === 3 && [...document.querySelectorAll('[data-motion-toggle]')].every((e) => e.hidden)));
+  ok('RM: marquee does not autoplay', t1 === t2 && (await p.$eval('#community [data-marquee-viewport]', (e) => getComputedStyle(e).overflowX === 'auto')));
+  ok('RM: new motion is off', await p.evaluate(() => !document.querySelector('.fields__wind') && getComputedStyle(document.querySelector('.leaf__half')).animationName === 'none' && getComputedStyle(document.querySelector('.athlete__img')).animationName === 'none' && document.querySelector('#study-track').children.length === 3 && !document.documentElement.dataset.smooth && !document.documentElement.classList.contains('lenis')));
   ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
   await p.hover('.hero .btn'); await p.waitForTimeout(100);
   await p.hover('.bag');

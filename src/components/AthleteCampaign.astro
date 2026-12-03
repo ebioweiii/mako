@@ -1,6 +1,5 @@
 ---
 import { url } from '../lib/url';
-import MotionToggle from './MotionToggle.astro';
 import { Image } from 'astro:assets';
 import { photoWidths } from '../lib/images';
 import { athlete } from '../data/content';
@@ -23,7 +22,6 @@ import { img } from '../data/images';
         <p class="athlete__kicker">{athlete.kicker}</p>
         <p class="athlete__body">{athlete.body}</p>
       </div>
-      <MotionToggle label="background movement" class="athlete__toggle" />
     </div>
   </div>
 </section>
@@ -119,14 +117,6 @@ import { img } from '../data/images';
     opacity: 1;
   }
 
-  .athlete__card :global(.athlete__toggle) {
-    position: absolute;
-    z-index: 2;
-    right: 24px;
-    bottom: 24px;
-    background: rgb(2 61 61 / 0.35);
-  }
-
   /* Filmic drift on the still until footage exists: a slow push and pan. */
   @media (prefers-reduced-motion: no-preference) {
     .athlete__card :global(.athlete__img) {
@@ -172,12 +162,7 @@ import { img } from '../data/images';
   }
   :global(html.do-anim) .athlete__title {
     transform: translateY(calc((1 - var(--c)) * 14svh)) scale(calc(0.62 + 0.38 * var(--o)));
-  }
-  :global(html.do-anim) .athlete__card :global(.athlete__toggle) {
-    right: calc(24px + (1 - var(--o)) * 24vw);
-    bottom: calc(24px + (1 - var(--o)) * 22svh);
-  }
-  :global(html.do-anim) :is(.athlete__kicker, .athlete__body) {
+  }  :global(html.do-anim) :is(.athlete__kicker, .athlete__body) {
     opacity: var(--c);
     transform: translateY(calc((1 - var(--c)) * 40px));
   }
