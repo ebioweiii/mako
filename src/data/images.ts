@@ -1,4 +1,5 @@
 /** Local, optimisable image sources. See ASSETS.md for origin and intended use. */
+import athleteVideoPoster from '../assets/mako/athlete-video-poster.jpg';
 import hero from '../assets/mako/hero-athlete-blue-sky.png';
 import pressGoop from '../assets/mako/press-goop.png';
 import pressVogue from '../assets/mako/press-vogue.png';
@@ -38,6 +39,7 @@ export const img = {
   winningModel,
   studies: [studySprint, studyBall, studyCable],
   athleteCampaign,
+  athleteVideoPoster,
   community: { ashley: commAshley, leah: commLeah, scoop: commScoop, maddie: commMaddie, gym: commGym } as Record<string, ImageMetadata>,
   lifestyleCar,
   // Higher-resolution existing brand photograph replaces the 1024px car banner.

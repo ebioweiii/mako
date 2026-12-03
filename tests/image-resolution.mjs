@@ -4,8 +4,8 @@ import { readdir } from 'node:fs/promises';
 
 const originals = new Map();
 for (const file of await readdir('src/assets/mako')) {
-  if (!file.endsWith('.png')) continue;
-  originals.set(file.slice(0, -4), await sharp('src/assets/mako/' + file).metadata());
+  if (!/\.(png|jpe?g)$/.test(file)) continue;
+  originals.set(file.replace(/\.[^.]+$/, ''), await sharp('src/assets/mako/' + file).metadata());
 }
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 const base = process.env.TEST_BASE_URL ?? 'http://localhost:4330';

@@ -136,6 +136,18 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await athleteAt(-0.4); const c1 = await clip(); await athleteAt(0.9); const c2 = await clip();
   ok('athlete scene opens on scroll', c1 < 0.5 && c2 === 1, `${c1}→${c2}`);
   ok('header turns light over athlete scene', !(await p.$eval('.site-header', (e) => e.classList.contains('is-on-light'))));
+  await p.waitForFunction(() => !document.querySelector('.athlete__video').paused && document.querySelector('.athlete__video').readyState >= 2);
+  ok('athlete MP4 plays muted and loops at 1080p', await p.$eval('.athlete__video', v => v.muted && v.loop && v.videoWidth === 1920 && v.videoHeight === 1080));
+  await p.screenshot({ path: out + '/athlete-video.jpg', type: 'jpeg', quality: 75 });
+  await p.click('[data-athlete-toggle]');
+  ok('athlete pause control pauses video', await p.$eval('.athlete__video', v => v.paused) && (await p.textContent('[data-athlete-toggle]')) === 'Play video');
+  await p.locator('.pcamp__card').scrollIntoViewIfNeeded(); await athleteAt(0.9);
+  ok('athlete manual pause survives scrolling', await p.$eval('.athlete__video', v => v.paused));
+  await p.click('[data-athlete-toggle]');
+  await p.waitForFunction(() => !document.querySelector('.athlete__video').paused);
+  await p.locator('.pcamp__card').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('.athlete__video').paused);
+  ok('athlete video pauses off screen', await p.$eval('.athlete__video', v => v.paused));
   await p.locator('.pcamp__card').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
   const tone = () => p.$eval('.pcamp__card', (e) => e.dataset.tone);
   const t0 = await tone(); await p.waitForTimeout(4200);
@@ -163,7 +175,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await p.mouse.move(5, 5); await p.waitForTimeout(400);
   const q1 = await tx(); await p.waitForTimeout(500);
   ok('marquee resumes after hover', q1 - (await tx()) > 5);
-  ok('no pause buttons', (await p.locator('[data-motion-toggle], [data-marquee-toggle], [data-hero-toggle]').count()) === 0);
+  ok('no legacy ambient pause controls', (await p.locator('[data-motion-toggle], [data-marquee-toggle], [data-hero-toggle]').count()) === 0);
   // Ritual cards reveal the actual Framer product panel, without zooming the athlete photo.
   const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
   const box1 = await card.boundingBox(); await card.hover(); await p.waitForTimeout(800);
@@ -323,6 +335,8 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
   await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
   ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
+  await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
+  ok('RM: athlete stays a still without downloading video', await p.$eval('[data-athlete]', e => e.querySelector('video').paused && !e.querySelector('source').hasAttribute('src') && e.querySelector('[data-athlete-toggle]').hidden));
   const pr1 = await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(600);
   ok('RM: press marquee does not autoplay', pr1 === (await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform)));
   await p.locator('#community').scrollIntoViewIfNeeded();
@@ -363,6 +377,23 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   const r = await p.goto(base + '/shop/daily-5g-90', { waitUntil: 'networkidle' });
   ok('legacy /shop/:product → /shop', new URL(p.url()).pathname.replace(/\/$/, '') === '/shop', p.url());
   await p.close();
+}
+
+// ---------- Athlete still fallbacks ----------
+for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
+  if (mode === 'data-saver') await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
+  if (mode === 'autoplay-denied') await ctx.addInitScript(() => { HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('Autoplay denied', 'NotAllowedError')); }; });
+  const p = await ctx.newPage();
+  // A denied hero autoplay leaves its preload request open; test the
+  // athlete's actual media state rather than waiting for all page traffic.
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  if (mode !== 'no-js') await p.waitForFunction(() => document.querySelector('[data-athlete]').dataset.playing !== undefined);
+  await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
+  await p.locator('.athlete__img').evaluate(i => i.decode());
+  await p.waitForTimeout(400);
+  ok(`athlete fallback: ${mode}`, await p.$eval('[data-athlete]', e => e.querySelector('video').paused && !e.querySelector('video').classList.contains('is-playing') && e.querySelector('.athlete__img').naturalWidth > 0 && e.querySelector('[data-athlete-toggle]').hidden));
+  await ctx.close();
 }
 
 await b.close();

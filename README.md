@@ -171,3 +171,7 @@ The navigation stays visible while scrolling, with a transparent background thro
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
 
 Ritual cards now match the Framer product reveal: hover or keyboard focus replaces the athlete photo with a lime panel, local product image, product copy and Shop now link. Touch screens have a View product button. The image and other card rows keep their existing hover behavior; reduced motion disables the reveal transition.
+
+### Athlete section video
+
+The existing scroll-to-fullscreen scene now plays a local nine-second silent pan/zoom loop from the original athlete photograph. It loads only when the section is visible and motion/data preferences allow it. Playback pauses off screen and in a hidden tab; its pause/play control preserves a manual pause across scrolling. Reduced motion, data saver, disabled JS, media failure and denied autoplay retain the matching still frame.
