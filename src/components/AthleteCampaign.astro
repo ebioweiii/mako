@@ -9,7 +9,7 @@ import { img } from '../data/images';
   <div class="container athlete__stage">
     <div class="athlete__card" data-header-dark>
       <div class="athlete__media">
-        <Image src={img.athleteCampaign} alt={athlete.imageAlt} width={img.athleteCampaign.width} quality={90} widths={photoWidths(img.athleteCampaign)} sizes="100vw" loading="lazy" class="athlete__img" />
+        <Image src={img.athleteCampaign} alt={athlete.imageAlt} width={img.athleteCampaign.width} quality={90} widths={photoWidths(img.athleteCampaign)} sizes="max(100vw, calc(100svh * 0.75))" loading="lazy" class="athlete__img" />
       </div>
       <div class="athlete__copy">
         <h2 id="athlete-title" class="athlete__title">{athlete.title}</h2>
