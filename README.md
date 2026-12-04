@@ -76,7 +76,7 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Gallery:** arrows, thumbnails and the arrow keys share one active index, and slides crossfade over about 950ms. All stills load eagerly. Inactive slides are `aria-hidden` and ignore the pointer. Dragging nudges the current still, which springs back.
 - **Carousels:** the next and previous buttons move one card with a 650ms eased scroll. Scroll-snap is suspended during the animation, which always lands exactly on a snap point, so there is no final jump. Touch, trackpad and arrow keys all work. A user gesture cancels the animation.
 - **Community marquee:** scrolls at 100px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Without JavaScript or with reduced motion the row is simply scrollable.
-- **Offer modal:** the announcement link opens it, and falls back to a plain link to `/shop` without JS. It traps focus, closes on Escape, the ✕ button or the backdrop, and returns focus to the trigger.
+- **Offer modal:** first-time homepage visitors see the offer after eight seconds in a visible tab. Opening it records `mako-offer-seen-v1` in localStorage (sessionStorage fallback); returning visitors and customers with a completed demo order are not interrupted. Shop/cart/checkout never open it automatically. The announcement link always reopens it and falls back to `/shop` without JS. Products drop in once per opening, with no falling motion under reduced motion. The dialog makes the background inert, traps focus, closes with Escape, ✕, No thanks or the backdrop, and returns focus to the trigger. Clearing browser storage resets first-visit detection; this is browser-based, not an account system. The CTA opens the demo shop; it does not apply a real discount.
 - **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
 - **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, the footer marquee, grass wind, leaves, study drift, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
@@ -136,8 +136,8 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 
 - **Fonts:** Google Sans Flex and Mona Sans are self-hosted from the same Google Fonts files the live site uses. **Neurial Grotesk** (old cart UI) is commercial and only available as a Framer-hosted asset, so I did not copy it. The bag and checkout use Google Sans Flex instead. Supply a licensed web font if it should return.
 - **Hero image:** the live site serves a 1024px hero; I used the 4095px original from Figma.
+- **Offer artwork:** the discount badge is the exact vector exported from Figma node `1:1365`; existing local tubs and shaker are layered separately for the falling entrance.
 - **Offer shaker:** I used the transparent shaker cutout, rotated, instead of the Figma export, which had a backdrop baked in.
-- **Discount badge:** drawn inline, as the Figma export wasn't a usable vector.
 
 ## Copy flagged for approval
 
@@ -179,3 +179,5 @@ The Athlete obsessed section uses the original local high-resolution photograph 
 ### Shared footer and rotating contour
 
 The winning-side contour rotates on its own layer once every 180 seconds while on screen. It pauses off screen/in a hidden tab and stays still with reduced motion. Footer grass and marquee now initialize their own shared motion state on every route, including shop, bag and checkout. The shared Mako Approach section owns its scroll entrance, so inner pages get the same footer experience without enabling homepage smooth scrolling elsewhere.
+
+The product gallery now uses bounded image boxes and `object-fit: contain` for the shaker and lifestyle photograph so neither asset is cropped by the main stage. Thumbnails retain their compact crops.

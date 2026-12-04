@@ -28,6 +28,7 @@ import teaFields from '../assets/mako/footer-tea-fields.png';
 import tubsPair from '../assets/mako/product-tubs-pair.png';
 import shaker from '../assets/mako/product-shaker.png';
 import lifestyleDrinking from '../assets/mako/product-lifestyle-drinking.png';
+import offerBadge from '../assets/mako/offer/discount-badge.svg';
 import offerTubs from '../assets/mako/offer-tubs.png';
 import offerShaker from '../assets/mako/offer-shaker.png';
 
@@ -53,6 +54,7 @@ export const img = {
     { src: lifestyleDrinking, alt: 'Athlete drinking from a Mako shaker outdoors', bg: 'cream', cover: true },
   ],
   shaker,
+  offerBadge,
   offerTubs,
   offerShaker,
 };
