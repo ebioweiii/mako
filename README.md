@@ -90,7 +90,7 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. There are no pause buttons (owner's decision).
 - **Study cards** drift in an endless loop (`scripts/drift.ts`). Arrows and swipe still work; hover, keyboard focus and recent scrolling hold the drift. With reduced motion the row is a plain scroller.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
-- **Athlete section** opens from a small frame to full screen while scrolling. There is no footage yet, so the photo has a slow camera move. To use a film, put it in `public/video/` and set `athlete.video` in `content.ts`.
+- **Athlete section** opens from a small frame to full screen while scrolling, using the original stable photograph. There is no video or idle pan/zoom.
 - **Product card** changes product and colour every 3.6s. Only the first card has a price and stars (both placeholders).
 - **Mako Approach** cells fill with liquid on hover; on touch, the cell in the middle of the screen fills.
 
@@ -172,6 +172,6 @@ Browser checks default to Google Chrome. To use another installed Chromium execu
 
 Ritual cards now match the Framer product reveal: hover or keyboard focus replaces the athlete photo with a lime panel, local product image, product copy and Shop now link. Touch screens have a View product button. The image and other card rows keep their existing hover behavior; reduced motion disables the reveal transition.
 
-### Athlete section video
+### Stable athlete photograph
 
-The existing scroll-to-fullscreen scene now plays a local nine-second silent pan/zoom loop from the original athlete photograph. It loads only when the section is visible and motion/data preferences allow it. Playback pauses off screen and in a hidden tab; its pause/play control preserves a manual pause across scrolling. Reduced motion, data saver, disabled JS, media failure and denied autoplay retain the matching still frame.
+The Athlete obsessed section uses the original local high-resolution photograph again. The pan/zoom MP4 and video control have been removed. The frame still opens to full screen on scroll; the photo does not shake, pan or animate while idle. Reduced motion and no-JS visitors see the plain photo card.
