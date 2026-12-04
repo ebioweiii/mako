@@ -43,6 +43,7 @@ Origins:
 | product-lifestyle-drinking.png | 807×1024 | Live site | Product gallery still 3 |
 | offer-tubs.png | 946×924 | Figma node `1:1363` (Artboard 5 2) at 2× | Offer modal artwork |
 | offer-shaker.png | 879×384 | Derived: `product-shaker.png` rotated 90°. The Figma export of node `1:1364` had a baked-in backdrop and is kept in `assets-src/originals/` | Offer modal artwork |
+| offer/discount-badge.svg | 184×184 viewBox | Figma node `1:1365`, SVG export | Offer modal badge |
 
 ## Patterns (`src/assets/patterns/`, exported from Figma)
 
@@ -73,7 +74,7 @@ The grain on the product section is an inline SVG filter, not a file.
 | check-lime.svg | Purchase benefit bullets |
 | truck.svg, money-back.svg, pause.svg, community.svg | Membership list |
 
-When I imported the SVGs I normalised them: added a `viewBox`, `aria-hidden` and `focusable="false"`, and removed Framer's inline sizing. The offer discount badge is drawn inline in `OfferModal.astro`, because its Figma export was a full-frame render rather than a clean vector.
+When I imported the SVGs I normalised them: added a `viewBox`, `aria-hidden` and `focusable="false"`, and removed Framer's inline sizing. The offer discount badge now uses `src/assets/mako/offer/discount-badge.svg`, an exact read-only SVG export of Figma node `1:1365`, including its original lettering and stars. The Figma asset URLs returned HTTP 403 from this execution environment, so the SVG was exported through the Figma Plugin API. Existing local tubs and transparent shaker exports are reused for the falling animation.
 
 ## Fonts (`public/fonts/`)
 

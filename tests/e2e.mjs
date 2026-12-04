@@ -5,9 +5,16 @@ const results = [];
 const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  — ' + extra : ''}`);
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
+// Unrelated interaction checks model a returning visitor so the welcome offer cannot interrupt them.
+const context = async (options = {}) => {
+  const ctx = await b.newContext(options);
+  await ctx.addInitScript(() => { try { localStorage.setItem('mako-offer-seen-v1', '1'); } catch {} });
+  return ctx;
+};
+
 // ---------- Demo commerce flow ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/shop', { waitUntil: 'networkidle' });
@@ -63,7 +70,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Invalid stored data ----------
 {
-  const ctx = await b.newContext();
+  const ctx = await context();
   await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('mako-demo-cart-v1', JSON.stringify([{ slug: 'daily-5g-30', name: 'X', price: 'abc', quantity: 1000 }, { bogus: true }, 'str', { slug: 'unknown', name: 'U', price: -5, quantity: 1 }])); sessionStorage.setItem('seeded', '1'); } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
@@ -77,7 +84,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Storage unavailable ----------
 {
-  const ctx = await b.newContext();
+  const ctx = await context();
   await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/shop', { waitUntil: 'networkidle' });
@@ -91,7 +98,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Homepage interactions ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   for (const id of ['ritual', 'ingredients', 'community', 'faq']) ok(`anchor #${id} exists`, !!(await p.$('#' + id)));
@@ -214,7 +221,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Product page panel + gallery ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(base + '/shop', { waitUntil: 'networkidle' });
   const panel = await p.$eval('[data-panel]', (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, ov: getComputedStyle(e).overflowY }));
@@ -247,6 +254,10 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('thumb 2 pressed', (await p.getAttribute('[data-gallery-thumb="1"]', 'aria-pressed')) === 'true');
   await p.click('[data-gallery-thumb="2"]'); await p.waitForTimeout(1000);
   ok('thumb selects slide 3', await p.$eval('[data-gallery-slide]:nth-of-type(3)', (x) => x.classList.contains('is-active')));
+  ok('shaker and lifestyle fit completely inside the gallery', await p.$$eval('.gallery__img', images => images.slice(1).every(image => {
+    const r = image.getBoundingClientRect(), frame = image.closest('[data-gallery-stage]').getBoundingClientRect();
+    return getComputedStyle(image).objectFit === 'contain' && r.left >= frame.left && r.right <= frame.right && r.top >= frame.top && r.bottom <= frame.bottom;
+  })));
   ok('all gallery images loaded', await p.$$eval('.gallery__img', (i) => i.every((x) => x.complete && x.naturalWidth > 0)));
   await p.screenshot({ path: out + '/shop-desktop.jpg', type: 'jpeg', quality: 60 });
   await ctx.close();
@@ -260,7 +271,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Hero entrance ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   // Hold the hero photo back so the pre-reveal state can be observed.
   await p.route(/hero-athlete/, async (r) => { await new Promise((res) => setTimeout(res, 900)); await r.continue(); });
@@ -277,7 +288,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   await ctx.close();
 
   // If the photo fails, the hero still reveals.
-  const ctx2 = await b.newContext();
+  const ctx2 = await context();
   const p2 = await ctx2.newPage();
   await p2.route(/hero-athlete/, (r) => r.abort());
   await p2.goto(base + '/', { waitUntil: 'domcontentloaded' });
@@ -287,7 +298,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Hero film + press marquee ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   await p.waitForFunction(() => { const v = document.querySelector('[data-hero-video]'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 }).catch(() => {});
@@ -308,7 +319,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Smooth scroll ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   await p.mouse.move(700, 500); await p.mouse.wheel(0, 900);
@@ -328,7 +339,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Reduced motion ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const ctx = await context({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
@@ -358,7 +369,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Touch product reveal ----------
 {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  const ctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   const p = await ctx.newPage();
   await p.goto(base + '/', { waitUntil: 'networkidle' });
   await p.locator('[data-benefit-preview]').first().tap();
@@ -381,7 +392,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
 
 // ---------- Stable athlete photo works without video support ----------
 for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
+  const ctx = await context({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
   if (mode === 'data-saver') await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   if (mode === 'autoplay-denied') await ctx.addInitScript(() => { HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('Autoplay denied', 'NotAllowedError')); }; });
   const p = await ctx.newPage();
@@ -398,7 +409,7 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
 // ---------- The shared footer behaves like the homepage on every route ----------
 let footerReference;
 for (const route of ['/', '/shop', '/cart', '/checkout']) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await context({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(base + route, { waitUntil: 'domcontentloaded' });
   await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
@@ -422,6 +433,57 @@ for (const route of ['/', '/shop', '/cart', '/checkout']) {
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await p.waitForFunction(() => document.querySelector('.site-footer').dataset.playing === 'false');
   ok(`footer pauses off screen: ${route}`, await p.$eval('.site-footer .marquee__track', e => getComputedStyle(e).animationPlayState === 'paused'));
+  await ctx.close();
+}
+
+// ---------- First-visit offer ----------
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  ok('first visit: offer waits rather than opening immediately', !(await p.isVisible('[data-offer]')));
+  await p.waitForSelector('[data-offer].is-open', { timeout: 10000 });
+  ok('first visit: offer opens automatically and is remembered', await p.evaluate(() => localStorage.getItem('mako-offer-seen-v1') === '1'));
+  ok('modal background is inert', await p.$eval('main', e => e.inert));
+  ok('products fall into modal', await p.$eval('.offer__tubs', e => getComputedStyle(e).animationName === 'offer-drop') && await p.$eval('.offer__shaker', e => getComputedStyle(e).animationName === 'shaker-drop'));
+  await p.waitForTimeout(1800);
+  ok('falling products settle', await p.$eval('.offer__tubs', e => e.getAnimations().every(a => a.playState === 'finished')));
+  await p.click('.offer__x'); await p.waitForTimeout(300);
+  ok('close icon releases background', !(await p.isVisible('[data-offer]')) && !(await p.$eval('main', e => e.inert)));
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(8300);
+  ok('returning visit: offer stays closed', !(await p.isVisible('[data-offer]')));
+  await p.click('[data-offer-trigger]'); await p.waitForTimeout(100);
+  ok('returning visitor can reopen and replay animation', await p.isVisible('[data-offer]') && await p.$eval('.offer__tubs', e => e.getAnimations().some(a => a.playState === 'running')));
+  await p.click('.offer__dismiss'); await p.waitForTimeout(300);
+  await p.click('[data-offer-trigger]'); await p.waitForTimeout(300);
+  await p.mouse.click(20, 20); await p.waitForTimeout(300);
+  ok('backdrop dismisses offer', !(await p.isVisible('[data-offer]')));
+  ok('offer produces no page errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await ctx.addInitScript(() => localStorage.setItem('mako-first-demo-order-complete', '1'));
+  const p = await ctx.newPage();
+  await p.goto(base + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(8300);
+  ok('completed first order suppresses automatic offer', !(await p.isVisible('[data-offer]')));
+  await p.click('[data-offer-trigger]');
+  ok('reduced motion: products appear without falling', await p.$eval('.offer__tubs', e => getComputedStyle(e).animationName === 'none'));
+  ok('mobile modal fits the screen', await p.$eval('[role=dialog]', e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }));
+  await p.locator('.offer__dismiss').scrollIntoViewIfNeeded();
+  await p.click('.offer__dismiss');
+  ok('mobile dismiss remains reachable', !(await p.isVisible('[data-offer]')));
+  await ctx.close();
+}
+{
+  const ctx = await b.newContext();
+  await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' }); await p.waitForTimeout(8300);
+  ok('shop never auto-opens the welcome offer', !(await p.isVisible('[data-offer]')));
+  await p.click('[data-offer-trigger]');
+  ok('blocked localStorage: offer uses session fallback', await p.evaluate(() => sessionStorage.getItem('mako-offer-seen-v1') === '1'));
+  ok('blocked storage: modal has no page errors', errors.length === 0, errors.join('; '));
   await ctx.close();
 }
 

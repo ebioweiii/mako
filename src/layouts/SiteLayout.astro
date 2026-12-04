@@ -48,6 +48,6 @@ const {
       <slot />
     </main>
     <Footer approach={approach} />
-    <OfferModal />
+    <OfferModal autoOpen={headerVariant === 'overlay'} />
   </body>
 </html>
