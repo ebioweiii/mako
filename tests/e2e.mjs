@@ -192,7 +192,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('header controls adapt after hero', await p.$eval('.site-header', e => e.classList.contains('is-on-light')));
   ok('bag uses accessible icon', await p.locator('.bag svg[aria-hidden="true"]').count() === 1);
   ok('story glass footer', await p.$eval('.story__foot', e => getComputedStyle(e).backdropFilter.includes('blur')));
-  ok('winning section has green pattern', await p.$eval('.winning', e => getComputedStyle(e).backgroundColor === 'rgb(184, 217, 78)' && getComputedStyle(e).backgroundImage.includes('url(')));
+  ok('winning section has green pattern', await p.$eval('.winning', e => getComputedStyle(e).backgroundColor === 'rgb(184, 217, 78)' && getComputedStyle(e, '::before').backgroundImage.includes('url(')));
   const story = p.locator('.story').first();
   await story.locator('a').focus(); await p.waitForTimeout(700);
   ok('story keyboard focus zooms image', await story.locator('img').evaluate(e => new DOMMatrix(getComputedStyle(e).transform).a > 1.05));
@@ -200,6 +200,11 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('winning athlete sits on a cream card', await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor === 'rgb(247, 241, 223)' && getComputedStyle(e).borderRadius === '24px'));
   await p.hover('.winning__visual'); await p.waitForTimeout(500);
   ok('winning card stays cream on hover', (await p.$eval('.winning__visual', (e) => getComputedStyle(e).backgroundColor)) === 'rgb(247, 241, 223)');
+  await p.waitForFunction(() => document.querySelector('.winning').dataset.playing === 'true');
+  const doodleBefore = await p.$eval('.winning', e => getComputedStyle(e, '::before').transform);
+  const foregroundBefore = await p.$eval('.winning__row', e => getComputedStyle(e).transform);
+  await p.waitForTimeout(750);
+  ok('contour rotates slowly without rotating the content', await p.$eval('.winning', e => getComputedStyle(e, '::before').animationDuration === '180s' && getComputedStyle(e, '::before').animationPlayState === 'running') && doodleBefore !== await p.$eval('.winning', e => getComputedStyle(e, '::before').transform) && foregroundBefore === await p.$eval('.winning__row', e => getComputedStyle(e).transform));
   // button hover scale
   await p.hover('.hero .btn'); await p.waitForTimeout(300);
   ok('button hover scale 1.04', Math.abs((await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) - 1.04) < 0.002);
@@ -339,6 +344,7 @@ const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: proc
   ok('RM: marquee does not autoplay', t1 === t2 && (await p.$eval('#community [data-marquee-viewport]', (e) => getComputedStyle(e).overflowX === 'auto')));
   ok('RM: new motion is off', await p.evaluate(() => !document.querySelector('.fields__wind') && getComputedStyle(document.querySelector('.leaf__half')).animationName === 'none' && getComputedStyle(document.querySelector('.athlete__img')).animationName === 'none' && document.querySelector('#study-track').children.length === 3 && !document.documentElement.dataset.smooth && !document.documentElement.classList.contains('lenis')));
   ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
+  ok('RM: contour stays still', await p.$eval('.winning', e => getComputedStyle(e, '::before').animationName === 'none'));
   await p.hover('.hero .btn'); await p.waitForTimeout(100);
   await p.hover('.bag');
   ok('RM: bag motion disabled', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'none'));
@@ -386,6 +392,36 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
   await p.locator('.athlete__img').evaluate(i => i.decode());
   await p.waitForTimeout(400);
   ok(`stable athlete photo: ${mode}`, await p.$eval('[data-athlete]', e => !e.querySelector('video') && !e.querySelector('[data-athlete-toggle]') && e.querySelector('.athlete__img').naturalWidth > 0));
+  await ctx.close();
+}
+
+// ---------- The shared footer behaves like the homepage on every route ----------
+let footerReference;
+for (const route of ['/', '/shop', '/cart', '/checkout']) {
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(base + route, { waitUntil: 'domcontentloaded' });
+  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await p.waitForFunction(() => document.querySelector('.site-footer').dataset.playing === 'true');
+  await p.locator('.fields__img').evaluate(i => i.decode());
+  await p.waitForTimeout(1500);
+  const signature = await p.$eval('.site-footer', e => {
+    const c = e.querySelector('.cols');
+    return JSON.stringify({ links: [...e.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')]), columns: getComputedStyle(c).gridTemplateColumns, marquee: e.querySelector('.marquee').getAttribute('aria-label'), gate: e.querySelector('.torii img').getAttribute('src'), field: e.querySelector('.fields__img').getAttribute('src') });
+  });
+  footerReference ??= signature;
+  ok(`footer layout and links match home: ${route}`, signature === footerReference);
+  ok(`footer marquee runs: ${route}`, await p.$eval('.site-footer .marquee__track', e => getComputedStyle(e).animationPlayState === 'running'));
+  const windy = await p.$eval('[data-grass]', e => e.classList.contains('is-windy'));
+  if (windy) {
+    const t1 = await p.$eval('[data-grass]', e => e.dataset.windTime);
+    await p.waitForTimeout(350);
+    ok(`footer grass moves: ${route}`, t1 !== await p.$eval('[data-grass]', e => e.dataset.windTime));
+  } else ok(`footer photo fallback visible: ${route}`, await p.$eval('.fields__img', e => getComputedStyle(e).opacity === '1'));
+  await p.setViewportSize({ width: 1280, height: 450 });
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await p.waitForFunction(() => document.querySelector('.site-footer').dataset.playing === 'false');
+  ok(`footer pauses off screen: ${route}`, await p.$eval('.site-footer .marquee__track', e => getComputedStyle(e).animationPlayState === 'paused'));
   await ctx.close();
 }
 

@@ -8,11 +8,11 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 /** Sections that open from slightly inset and rounded to full width. */
-const BANDS = '.winning, .ingredients, .approach';
+const BANDS = '.winning, .ingredients';
 /** Panels that grow into place. */
 const PANELS = '.winning__visual, .pcamp__frame, .faqs__media';
 /** Content that rises in once. */
-const RISE = '.ritual .intro, .ritual .cards > li, .winning__copy, .studies__track, .facts, .detail, #community [data-marquee-viewport], .science__head, .science__track, .faqs__title, .faq-list, .approach .h2, .approach .grid';
+const RISE = '.ritual .intro, .ritual .cards > li, .winning__copy, .studies__track, .facts, .detail, #community [data-marquee-viewport], .science__head, .science__track, .faqs__title, .faq-list';
 
 gsap.registerPlugin(ScrollTrigger);
 

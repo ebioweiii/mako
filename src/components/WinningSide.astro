@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 import { winningSide } from '../data/content';
 import { img } from '../data/images';
 ---
-<section class="winning section" style={`--contour: url("${contour}")`} aria-labelledby="winning-tag">
+<section class="winning section" style={`--contour: url("${contour}")`} aria-labelledby="winning-tag" data-motion>
   <div class="winning__row container">
     <div class="winning__visual">
       <!-- Cutout on a cream card (Figma 1:911); the contour pattern shows around it. -->
@@ -23,15 +23,42 @@ import { img } from '../data/images';
   </div>
 </section>
 
+<script>
+  import { initMotion } from '../scripts/motion';
+  document.querySelectorAll<HTMLElement>('.winning[data-motion]').forEach(initMotion);
+</script>
+
 <style>
   .winning {
     background-color: var(--lime);
-    /* Brand contour from Figma (node 15:52), placed as in the 1440 frame. */
-    background-image: var(--contour);
-    background-repeat: no-repeat;
-    background-size: max(2028px, 141vw) auto;
-    background-position: calc(50% - 184px) calc(50% + 142px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     padding-block: clamp(40px, 5vw, 80px);
+  }
+
+  /* Rotate the original contour independently of the content. The oversized
+     layer covers the section throughout its slow three-minute revolution. */
+  .winning::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    left: calc(50% - 184px);
+    top: calc(50% + 142px);
+    width: max(2028px, 160vmax);
+    aspect-ratio: 2040 / 1486;
+    background: var(--contour) center / contain no-repeat;
+    transform: translate(-50%, -50%);
+    animation: contour-turn 180s linear infinite paused;
+  }
+  .winning[data-playing='true']::before { animation-play-state: running; }
+  @keyframes contour-turn {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .winning::before { animation: none; }
   }
 
   /* Fluid two-column row with a sensible upper width; the gap shrinks before
