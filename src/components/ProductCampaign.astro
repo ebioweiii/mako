@@ -32,7 +32,7 @@ const slides: { name: string; price?: string; note?: string; src: ImageMetadata;
         <div class="pcamp__dots" data-dots hidden>
           {slides.map((s, i) => <button type="button" data-dot aria-label={`Show ${s.name}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
         </div>
-        <a class="btn btn--white pcamp__cta" href={url('/shop')}>{productCampaign.cta}</a>
+        <a class="btn btn--white pcamp__cta" href={url('/shop/mako-daily-5g')}>{productCampaign.cta}</a>
       </article>
     </div>
   </div>

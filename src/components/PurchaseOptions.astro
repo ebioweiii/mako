@@ -55,13 +55,16 @@ const once = SUPPLIES.find((s) => s.kind === 'one-time')!;
     </button>
   </div>
   <p class="purchase__status" role="status" aria-live="polite" data-purchase-status></p>
-  <p class="purchase__note">Demo checkout. No payment, shipment, or recurring subscription is created.</p>
 </form>
 
 <script>
   import { cart, catalog } from '../lib/commerce';
 
   document.querySelectorAll<HTMLFormElement>('[data-purchase]').forEach((form) => {
+    // Coming from a shop-all card: start on that supply.
+    const chosen = new URLSearchParams(location.search).get('supply');
+    const radio = chosen ? form.querySelector<HTMLInputElement>(`input[name="add"][value="${CSS.escape(chosen)}"]`) : null;
+    if (radio) radio.checked = true;
     const status = form.querySelector<HTMLElement>('[data-purchase-status]')!;
     let clearTimer = 0;
 

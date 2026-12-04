@@ -1,6 +1,6 @@
 # Mako website: Astro rebuild
 
-This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, the product page at `/shop`, the bag at `/cart` and a demo checkout at `/checkout`. Commerce is **demo only**. Nothing calls a backend, no payment is taken and no account is created.
+This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, the shop-all grid at `/shop`, the product page at `/shop/mako-daily-5g`, the bag at `/cart` and the checkout at `/checkout`. Commerce is **demo only** behind the scenes: nothing calls a backend, no payment is taken and no account is created. The site no longer labels the bag and checkout as a demo (owner's decision, 2026-12-04).
 
 The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
@@ -38,8 +38,9 @@ npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every ro
 src/
   layouts/SiteLayout.astro      shared <head>, header, footer, offer modal
   pages/index.astro             homepage (section order follows the brief)
-  pages/shop/index.astro        product page: bounded gallery + scrollable panel
-  pages/shop/[product].astro    legacy product URLs → /shop
+  pages/shop/index.astro        shop all: one card per supply (ShopCard.astro), modelled on moremud.co/shop-all
+  pages/shop/mako-daily-5g.astro product page: bounded gallery + scrollable panel; ?supply=<slug> preselects a supply
+  pages/shop/[product].astro    legacy product URLs → /shop/mako-daily-5g
   pages/cart.astro, checkout.astro
   components/                   Header, Footer, Approach, OfferModal, Hero, PressStrip, Ritual,
                                 BenefitCard, WinningSide, StudyCarousel, CarouselControls,
@@ -112,7 +113,7 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 ## Verification run (2026‑11‑30)
 
 - `astro check`: 0 errors, 0 warnings. The static build completes: 12 pages, about 7 MB in total, including all responsive image variants.
-- No horizontal overflow on `/`, `/shop`, `/cart` or `/checkout` at 360, 390, 768, 1024, 1280, 1440, 1920, 2560 and 3440px.
+- No horizontal overflow on `/`, `/shop`, `/shop/mako-daily-5g`, `/cart` or `/checkout` at 360, 390, 768, 1024, 1280, 1440, 1920, 2560 and 3440px.
 - The e2e suite passes 89 of 89 checks, covering:
   - the full demo flow: 90-day add → bag image, quantity and subtotal → checkout → congratulations, confetti and toast → empty bag
   - the second order showing no celebration

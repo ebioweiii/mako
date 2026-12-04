@@ -3,7 +3,7 @@ import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import { img } from '../data/images';
 ---
-<!-- Rendered client-side from the demo bag. The template carries the
+<!-- Rendered client-side from the bag. The template carries the
      optimised product image so every line reuses the same asset. -->
 <template id="bag-line-tpl">
   <li class="line">
@@ -39,15 +39,15 @@ import { img } from '../data/images';
         <span>Subtotal</span>
         <strong data-subtotal aria-live="polite"></strong>
       </div>
-      <p class="summary__note">Sample prices for this demo. Shipping and taxes are not calculated, and no payment is taken.</p>
+      <p class="summary__note">Shipping and taxes are calculated at checkout.</p>
       <div class="summary__actions">
-        <a class="btn btn--forest btn--block" href={url('/checkout')}>Continue to Demo Checkout</a>
+        <a class="btn btn--forest btn--block" href={url('/checkout')}>Continue to checkout</a>
         <a class="btn btn--outline btn--block" href={url('/shop')}>Continue Shopping</a>
       </div>
     </aside>
   </div>
 
-  <noscript><p class="bag__noscript">The demo bag needs JavaScript to read items saved in this browser. <a href={url('/shop')}>Back to the shop</a>.</p></noscript>
+  <noscript><p class="bag__noscript">Your bag needs JavaScript to read items saved in this browser. <a href={url('/shop')}>Back to the shop</a>.</p></noscript>
 </div>
 
 <script>

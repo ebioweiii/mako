@@ -4,14 +4,9 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { img } from '../data/images';
 ---
-<SiteLayout title="Demo checkout — Mako">
+<SiteLayout title="Checkout — Mako">
   <section class="page container">
     <h1 id="checkout-title" class="page__title" tabindex="-1">One more step.</h1>
-
-    <div class="notice" role="note">
-      <strong>This is a demo checkout.</strong>
-      No card or personal details are required, no payment is taken, and nothing is shipped.
-    </div>
 
     <template id="checkout-line-tpl">
       <li class="cline">
@@ -37,10 +32,9 @@ import { img } from '../data/images';
           <h2 id="order-title" class="order__title">Order summary</h2>
           <ul class="clines" role="list" data-lines></ul>
           <div class="order__row"><span>Subtotal</span><strong data-subtotal></strong></div>
-          <p class="order__note">Sample prices. Shipping, taxes and payment are not processed in this demo.</p>
         </section>
         <div class="place">
-          <button class="btn btn--forest btn--block" type="button" data-place>Place demo order</button>
+          <button class="btn btn--forest btn--block" type="button" data-place>Place order</button>
           <a class="btn btn--outline btn--block" href={url('/cart')}>Back to bag</a>
         </div>
       </div>
@@ -48,16 +42,15 @@ import { img } from '../data/images';
       <div data-when="done" class="checkout__done" tabindex="-1" data-done>
         <h2 class="done__title" data-done-title></h2>
         <p class="done__body" data-done-body></p>
-        <p class="done__demo">Demo only: no payment was taken and nothing will be shipped.</p>
-        <ul class="clines clines--done" role="list" data-done-lines aria-label="Items in this demo order"></ul>
-        <div class="order__row"><span>Demo order total</span><strong data-done-total></strong></div>
+        <ul class="clines clines--done" role="list" data-done-lines aria-label="Items in this order"></ul>
+        <div class="order__row"><span>Order total</span><strong data-done-total></strong></div>
         <a class="btn btn--lime" href={url('/shop')}>Back to the shop</a>
       </div>
     </div>
   </section>
 
   <div class="toast" role="status" aria-live="polite" data-toast hidden>
-    <p><strong>Congratulations!</strong> Your first Mako demo order is complete.</p>
+    <p><strong>Congratulations!</strong> Your first Mako order is complete.</p>
     <button class="toast__close" type="button" data-toast-close aria-label="Dismiss message">
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
     </button>
@@ -123,12 +116,12 @@ import { img } from '../data/images';
     const body = root.querySelector<HTMLElement>('[data-done-body]')!;
     if (result.firstOrder) {
       title.textContent = 'Congratulations on your first Mako order!';
-      body.textContent = 'Welcome to the daily ritual. Your demo order is confirmed and your bag has been cleared.';
+      body.textContent = 'Welcome to the daily ritual. Your order is confirmed and your bag has been cleared.';
       stopConfetti = launchConfetti(CONFETTI_MS);
       showToast();
     } else {
       title.textContent = 'Thank you for your order.';
-      body.textContent = 'Your demo order is confirmed and your bag has been cleared.';
+      body.textContent = 'Your order is confirmed and your bag has been cleared.';
     }
     root.querySelector('[data-done-lines]')!.replaceChildren(...lines(result.items));
     root.querySelector('[data-done-total]')!.textContent = formatUSD(result.total);
@@ -165,14 +158,6 @@ import { img } from '../data/images';
     outline: none;
   }
 
-  .notice {
-    padding: 16px 20px;
-    border: 1px solid var(--forest);
-    border-left-width: 6px;
-    border-radius: 10px;
-    background: var(--cream);
-    margin-bottom: 32px;
-  }
 
   [data-when] {
     display: none;
@@ -267,11 +252,6 @@ import { img } from '../data/images';
     font-size: 20px;
   }
 
-  .order__note {
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--ink-muted);
-  }
 
   .place {
     display: grid;
@@ -294,10 +274,6 @@ import { img } from '../data/images';
     line-height: 1.15;
   }
 
-  .done__demo {
-    font-size: 14px;
-    font-weight: 600;
-  }
 
   .clines--done {
     width: 100%;
