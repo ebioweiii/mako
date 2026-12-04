@@ -1,288 +1,125 @@
 ---
-import { url } from '../../lib/url';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import ProductGallery from '../../components/ProductGallery.astro';
-import PurchaseOptions from '../../components/PurchaseOptions.astro';
-import FAQ from '../../components/FAQ.astro';
-import Icon from '../../components/Icon.astro';
-import { PRODUCT } from '../../data/products';
+import ShopCard from '../../components/ShopCard.astro';
+import { SUPPLIES } from '../../data/products';
+import { shopAll } from '../../data/content';
+import { img } from '../../data/images';
 
-const membership = [
-  { icon: 'truck', label: 'Free shipping' },
-  { icon: 'money-back', label: '90-day money back guarantee' },
-  { icon: 'pause', label: 'Pause or cancel anytime' },
-  { icon: 'community', label: 'Access to Mako Fitness Club programs' },
-];
+// One card per supply; each opens the product page with that supply chosen.
+const looks = {
+  'daily-5g-90': { tone: 'lime', images: [{ src: img.gallery[0]!.src, cover: false }, { src: img.gallery[2]!.src, cover: true }] },
+  'daily-5g-30': { tone: 'cream', images: [{ src: img.tubCutout, cover: false }, { src: img.shaker, cover: false }] },
+  'daily-5g-once': { tone: 'sand', images: [{ src: img.tubCutout, cover: false }, { src: img.community.scoop!, cover: true }] },
+} as const;
 ---
-<SiteLayout title={`${PRODUCT.name} — Mako`} description={PRODUCT.tagline}>
-  <div class="shop container">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <ol role="list">
-        <li><a href={url('/')}><span aria-hidden="true">← </span>Home</a></li>
-        <li><a href={url('/shop')}>Shop</a></li>
-        <li><span aria-current="page">{PRODUCT.name}</span></li>
-      </ol>
-    </nav>
-
-    <!--
-      Desktop: a bounded row. The gallery stays in place while the purchase
-      panel scrolls inside its own region. Phones/tablets: stacked, normal
-      document scrolling, no nested scroll.
-    -->
-    <div class="product">
-      <section class="product__gallery" aria-label="Product photos">
-        <ProductGallery />
-      </section>
-
-      <section class="product__panel" tabindex="0" aria-labelledby="product-title" data-panel>
-        <div class="panel__inner">
-          <p class="reviews">
-            <Icon name="stars-lime" class="reviews__stars" />
-            <span>{PRODUCT.reviewsLabel}</span>
-          </p>
-          <h1 id="product-title" class="product__title">{PRODUCT.name}</h1>
-          <p class="product__tagline">{PRODUCT.tagline}</p>
-
-          <PurchaseOptions />
-
-          <div class="trust">
-            <p class="trust__kicker">Trusted by</p>
-            <p class="trust__num">16,000+</p>
-            <p class="trust__label">Athletes</p>
-          </div>
-
-          <div class="membership">
-            <h2 class="membership__title">Your membership includes:</h2>
-            <ul role="list">
-              {membership.map((m) => <li><Icon name={m.icon} class="membership__icon" />{m.label}</li>)}
-            </ul>
-          </div>
-
-          <FAQ compact id="product-faq" />
-        </div>
-        <span class="panel__hint" aria-hidden="true">Scroll for more ↓</span>
-      </section>
-    </div>
-  </div>
+<SiteLayout title="Shop all — Mako" description={shopAll.intro}>
+  <section class="shopall container" aria-labelledby="shopall-title">
+    <header class="shopall__head">
+      <h1 id="shopall-title" class="shopall__title">{shopAll.title}</h1>
+      <p class="shopall__intro">{shopAll.intro}</p>
+    </header>
+    <ul class="shopall__grid" role="list">
+      {SUPPLIES.map((s) => {
+        const look = looks[s.slug as keyof typeof looks];
+        return <ShopCard supply={s} blurb={shopAll.blurbs[s.slug as keyof typeof shopAll.blurbs] ?? s.billingNote} tone={look.tone} images={look.images as never} />;
+      })}
+    </ul>
+    <p class="shopall__status" role="status" aria-live="polite" data-shop-status></p>
+  </section>
 </SiteLayout>
 
 <script>
-  // Show the scroll hint and edge fades only while the panel has more to show.
-  document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
-    const update = () => {
-      const scrollable = panel.scrollHeight > panel.clientHeight + 4;
-      panel.classList.toggle('is-scrollable', scrollable);
-      panel.classList.toggle('at-top', panel.scrollTop < 8);
-      panel.classList.toggle('at-end', panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 8);
-    };
-    panel.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(panel);
-    update();
-  });
+  import { cart, catalog } from '../../lib/commerce';
+
+  const status = document.querySelector<HTMLElement>('[data-shop-status]')!;
+  let timer = 0;
+  document.querySelectorAll<HTMLButtonElement>('[data-shop-add]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const supply = catalog.getSupply(button.dataset.shopAdd!);
+      if (!supply) return;
+      const qty = cart.add(supply.slug, 1).find((i) => i.slug === supply.slug)?.quantity ?? 1;
+      const link = document.createElement('a');
+      link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/cart`;
+      link.textContent = 'View bag →';
+      status.replaceChildren(`Added ${supply.supplyLabel} to your bag${qty > 1 ? ` (×${qty})` : ''}. `, link);
+      status.classList.add('is-visible');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => status.classList.remove('is-visible'), 6000);
+    }),
+  );
 </script>
 
 <style>
-  .shop {
-    padding-top: 40px;
-    padding-bottom: clamp(48px, 6vw, 80px);
+  .shopall {
+    padding-block: clamp(48px, 5vw, 80px) clamp(64px, 7vw, 120px);
   }
 
-  .crumbs ol {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 15px;
+  .shopall__head {
+    max-width: 760px;
+    margin: 0 auto clamp(40px, 5vw, 72px);
+    text-align: center;
   }
 
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 6px;
+  .shopall__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(44px, 5.4vw, 96px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
   }
 
-  .crumbs a {
-    text-decoration: none;
+  .shopall__intro {
+    font-size: clamp(16px, 0.4vw + 13px, 19px);
+    line-height: 1.5;
+    color: var(--ink-muted);
   }
 
-  .crumbs a:hover {
-    text-decoration: underline;
-  }
-
-  .product {
+  .shopall__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 64px);
-    margin-top: 24px;
-    /* Fits the viewport below the header, leaving the thumbnail strip intact. */
-    height: clamp(600px, calc(100svh - 64px), 940px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 2.4vw, 40px) clamp(16px, 1.6vw, 24px);
+    max-width: var(--max-wide);
+    margin-inline: auto;
   }
 
-  .product__gallery {
-    min-height: 0;
-    height: 100%;
-  }
-
-  .product__panel {
-    position: relative;
-    min-height: 0;
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(36 58 41 / 0.35) transparent;
-    border-radius: 8px;
-    /* fade edges hint that the region scrolls */
-    --fade-top: 0px;
-    --fade-bottom: 0px;
-    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
-  }
-
-  .product__panel.is-scrollable:not(.at-top) {
-    --fade-top: 28px;
-  }
-
-  .product__panel.is-scrollable:not(.at-end) {
-    --fade-bottom: 48px;
-  }
-
-  .product__panel:focus-visible {
-    outline: 3px solid var(--forest);
-    outline-offset: 4px;
-  }
-
-  /* Internal padding gives scaled buttons and focus rings room inside the clip. */
-  .panel__inner {
-    padding: 10px clamp(8px, 1vw, 16px) 48px;
-  }
-
-  .panel__hint {
-    position: sticky;
-    bottom: 10px;
-    display: none;
-    width: max-content;
-    margin: -38px auto 0;
-    padding: 6px 12px;
+  .shopall__status {
+    position: fixed;
+    z-index: 30;
+    left: 50%;
+    bottom: 24px;
+    padding: 12px 20px;
     border-radius: 999px;
     background: var(--forest);
     color: var(--paper);
-    font-size: 12px;
-    pointer-events: none;
-    transition: opacity 250ms ease;
-  }
-
-  .product__panel.is-scrollable .panel__hint {
-    display: block;
-  }
-
-  .product__panel.is-scrollable:not(.at-top) .panel__hint,
-  .product__panel.at-end .panel__hint {
-    opacity: 0;
-  }
-
-  .reviews {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--cream);
-    font-family: var(--font-display);
-    font-size: 16px;
-  }
-
-  .reviews :global(.reviews__stars) {
-    width: 76px;
-    height: 14px;
-  }
-
-  .product__title {
-    margin-top: 18px;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(36px, 2vw + 18px, 52px);
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-
-  .product__tagline {
-    margin: 14px 0 34px;
-    font-family: var(--font-display);
-    font-size: 19px;
-  }
-
-  .trust {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    margin-top: 32px;
-    padding: 34px 24px;
-    border-radius: 24px;
-    background: var(--linen);
-    font-family: var(--font-display);
-    text-transform: uppercase;
-  }
-
-  .trust__kicker,
-  .trust__label {
     font-size: 15px;
+    translate: -50% 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease, translate 250ms var(--ease-out);
+  }
+  .shopall__status.is-visible {
+    opacity: 1;
+    translate: -50% 0;
+    pointer-events: auto;
+  }
+  .shopall__status :global(a) {
+    color: var(--lime);
   }
 
-  .trust__num {
-    font-size: 40px;
-    font-weight: 600;
-    line-height: 1.2;
+  @media (max-width: 1080px) {
+    .shopall__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-
-  .membership {
-    margin-top: 40px;
-    font-family: var(--font-display);
-  }
-
-  .membership__title {
-    font-size: 19px;
-    font-weight: 400;
-    margin-bottom: 14px;
-  }
-
-  .membership ul {
-    display: grid;
-    gap: 14px;
-    font-size: 16px;
-  }
-
-  .membership li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .membership :global(.membership__icon) {
-    width: 20px;
-    height: 20px;
-  }
-
-  .product__panel :global(.faq-list) {
-    margin-top: 36px;
-  }
-
-  /* Tablets and phones: stack and use normal page scrolling. */
-  @media (max-width: 1023px) {
-    .product {
+  @media (max-width: 640px) {
+    .shopall__grid {
       grid-template-columns: 1fr;
-      height: auto;
     }
-    .product__panel {
-      height: auto;
-      overflow: visible;
-      mask-image: none;
-    }
-    .product__panel:focus-visible {
-      outline: none;
-    }
-    .panel__hint {
-      display: none !important;
-    }
-    .panel__inner {
-      padding-inline: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shopall__status {
+      transition: none;
     }
   }
 </style>

@@ -14,7 +14,7 @@ const cache = new Map();
 try {
   for (const width of [390, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
-    for (const route of ['/', '/shop']) {
+    for (const route of ['/', '/shop/mako-daily-5g']) {
       await page.goto(base + route, { waitUntil: 'networkidle' });
       const photos = page.locator('.zoom-card img, .benefit > .zoom-card__media img, .winning__img, .athlete__img, .pcamp__img, .faqs__media img, .gallery__slide.is-active img');
       for (const photo of await photos.all()) {

@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import { url } from '../lib/url';
+import { PRODUCT_PATH, type Supply } from '../data/products';
+
+interface Props {
+  supply: Supply;
+  blurb: string;
+  tone: 'lime' | 'cream' | 'sand';
+  images: [{ src: ImageMetadata; cover: boolean }, { src: ImageMetadata; cover: boolean }];
+}
+const { supply, blurb, tone, images } = Astro.props;
+const href = url(`${PRODUCT_PATH}?supply=${supply.slug}`);
+const sizes = '(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 31vw';
+---
+<li class="scard">
+  <a class:list={['scard__media', `scard__media--${tone}`]} href={href} tabindex="-1" aria-hidden="true">
+    {supply.badge && <span class="scard__badge">{supply.badge}</span>}
+    {images.map((im, i) => (
+      <Image src={im.src} alt="" width={Math.min(900, im.src.width)} widths={[360, 600, 900].filter((w) => w <= im.src.width)} sizes={sizes} loading={i ? 'lazy' : 'eager'} class:list={['scard__img', { 'scard__img--alt': i === 1, 'scard__img--cover': im.cover }]} />
+    ))}
+  </a>
+  <div class="scard__body">
+    <h2 class="scard__name"><a href={href}>{supply.name} <span>{supply.title}</span></a></h2>
+    <p class="scard__price">
+      <strong>{supply.displayPrice}{supply.displayPriceSuffix}</strong>
+      {supply.compareAt && <s><span class="visually-hidden">was </span>${supply.compareAt}</s>}
+    </p>
+    <p class="scard__blurb">{blurb}</p>
+    <div class="scard__actions">
+      <button class="btn btn--forest btn--sm" type="button" data-shop-add={supply.slug}>Add to cart<span class="visually-hidden">: {supply.title}</span></button>
+      <a class="btn btn--outline btn--sm" href={href}>View<span class="visually-hidden"> {supply.title}</span></a>
+    </div>
+  </div>
+</li>
+
+<style>
+  .scard {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 18px;
+  }
+
+  .scard__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .scard__media--lime { background: var(--lime); }
+  .scard__media--cream { background: var(--cream); }
+  .scard__media--sand { background: var(--sand); }
+
+  .scard__media :global(.scard__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 17%;
+  }
+  /* Lifestyle photos fill the card instead of floating on its colour. */
+  .scard__media :global(.scard__img--cover) {
+    object-fit: cover;
+    padding: 0;
+    transition:
+      opacity 450ms var(--ease-soft),
+      transform var(--zoom-dur) var(--ease-soft);
+  }
+  .scard__media :global(.scard__img--alt) {
+    opacity: 0;
+  }
+  /* Second photo crossfades in; only the image layer zooms. */
+  .scard:hover :global(.scard__img),
+  .scard:focus-within :global(.scard__img) {
+    transform: scale(var(--zoom-scale));
+  }
+  .scard:hover :global(.scard__img--alt),
+  .scard:focus-within :global(.scard__img--alt) {
+    opacity: 1;
+  }
+  .scard:hover :global(.scard__img:not(.scard__img--alt)),
+  .scard:focus-within :global(.scard__img:not(.scard__img--alt)) {
+    opacity: 0;
+  }
+
+  .scard__badge {
+    position: absolute;
+    z-index: 1;
+    top: 16px;
+    left: 16px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .scard__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scard__name {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 0.6vw + 12px, 22px);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  .scard__name a {
+    text-decoration: none;
+  }
+  .scard__name a:hover {
+    text-decoration: underline;
+  }
+  .scard__name span {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .scard__price {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+  .scard__price s {
+    color: var(--ink-muted);
+  }
+
+  .scard__blurb {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .scard__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scard__media :global(.scard__img) {
+      transition: none;
+    }
+  }
+</style>

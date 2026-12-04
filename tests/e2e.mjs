@@ -17,7 +17,7 @@ const context = async (options = {}) => {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   ok('90-day selected by default', await p.isChecked('input[value="daily-5g-90"]'));
   await p.click('.purchase__add');
   ok('add confirmation shown', (await p.textContent('[data-purchase-status]')).includes('90-day supply'));
@@ -36,11 +36,11 @@ const context = async (options = {}) => {
   ok('qty clamps to 99', (await p.inputValue('[data-qty]')) === '99');
   await p.fill('[data-qty]', '1'); await p.press('[data-qty]', 'Tab');
   await p.screenshot({ path: out + '/flow-cart.jpg', type: 'jpeg', quality: 60 });
-  await p.click('text=Continue to Demo Checkout');
+  await p.click('text=Continue to checkout');
   await p.waitForLoadState('networkidle');
   ok('checkout shows item', (await p.getAttribute('[data-checkout]', 'data-state')) === 'ready' && (await p.textContent('[data-subtotal]')) === '$267');
   ok('checkout image loaded', await p.$eval('.cline__thumb img', (i) => i.complete && i.naturalWidth > 0));
-  ok('demo notice present', (await p.textContent('.notice')).includes('no payment is taken'));
+  ok('no demo wording at checkout', !/demo/i.test(await p.innerText('main')));
   await p.click('[data-place]');
   await p.waitForTimeout(600);
   ok('first-order congratulations', (await p.textContent('[data-done-title]')).includes('Congratulations'));
@@ -55,7 +55,7 @@ const context = async (options = {}) => {
   await p.waitForTimeout(1700);
   ok('toast auto-dismissed by ~6.9s', !(await p.isVisible('[data-toast]')));
   // second order
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   await p.click('[data-once]');
   await p.goto(base + '/checkout', { waitUntil: 'networkidle' });
   ok('one-time adds $124', (await p.textContent('[data-subtotal]')) === '$124');
@@ -87,7 +87,7 @@ const context = async (options = {}) => {
   const ctx = await context();
   await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   await p.click('.purchase__add');
   ok('storage blocked: add still works in-memory', (await p.textContent('[data-bag-count]')) === '1');
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
@@ -187,7 +187,7 @@ const context = async (options = {}) => {
   ok('product reveal stays over its text', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).opacity === '1'));
   await p.mouse.move(5, 5); await card.focus(); await p.waitForTimeout(500);
   ok('keyboard focus reveals product and Shop now', await card.locator('.benefit__cta').isVisible());
-  ok('ritual shop links use base path', (await card.locator('.benefit__cta').getAttribute('href')).endsWith('/shop'));
+  ok('ritual shop links use base path', (await card.locator('.benefit__cta').getAttribute('href')).endsWith('/shop/mako-daily-5g'));
   // Homepage styling and keyboard-accessible card interactions.
   ok('hero tighter leading', await p.$eval('#hero-title', e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize) < 1.08));
   ok('hero forest tint is 15%', await p.$eval('.hero__media', e => /(?:0\.15|15%)/.test(getComputedStyle(e, '::before').backgroundColor)));
@@ -223,7 +223,7 @@ const context = async (options = {}) => {
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage();
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   const panel = await p.$eval('[data-panel]', (e) => ({ sh: e.scrollHeight, ch: e.clientHeight, ov: getComputedStyle(e).overflowY }));
   ok('desktop panel is an inner scroll region', panel.sh > panel.ch && panel.ov === 'auto', JSON.stringify(panel));
   await p.hover('[data-panel]'); await p.waitForTimeout(200);
@@ -263,7 +263,7 @@ const context = async (options = {}) => {
   await ctx.close();
   // phone: no nested scroll
   const m = await b.newPage({ viewport: { width: 390, height: 844 } });
-  await m.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await m.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   const mp = await m.$eval('[data-panel]', (e) => ({ ov: getComputedStyle(e).overflowY, eq: e.scrollHeight <= e.clientHeight + 1 }));
   ok('phone: panel not a nested scroller', mp.ov === 'visible' && mp.eq, JSON.stringify(mp));
   await m.close();
@@ -377,8 +377,8 @@ const context = async (options = {}) => {
   ok('touch button reveals product', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).opacity === '1'));
   ok('RM: product reveal has no transition', await card.locator('.benefit__product').evaluate(e => getComputedStyle(e).transitionDuration === '0s'));
   await card.locator('.benefit__cta').tap();
-  await p.waitForURL('**/shop');
-  ok('touch Shop now opens product page', new URL(p.url()).pathname.endsWith('/shop'));
+  await p.waitForURL('**/shop/mako-daily-5g');
+  ok('touch Shop now opens product page', new URL(p.url()).pathname.endsWith('/shop/mako-daily-5g'));
   await ctx.close();
 }
 
@@ -386,7 +386,33 @@ const context = async (options = {}) => {
 {
   const p = await b.newPage();
   const r = await p.goto(base + '/shop/daily-5g-90', { waitUntil: 'networkidle' });
-  ok('legacy /shop/:product → /shop', new URL(p.url()).pathname.replace(/\/$/, '') === '/shop', p.url());
+  ok('legacy /shop/:product → product page', new URL(p.url()).pathname.replace(/\/$/, '') === '/shop/mako-daily-5g', p.url());
+  await p.close();
+}
+
+// ---------- Shop all ----------
+{
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  ok('shop all lists every supply', (await p.locator('.scard').count()) === 3);
+  ok('shop all images loaded', await p.$$eval('.scard__img:not(.scard__img--alt)', (i) => i.every((x) => x.complete && x.naturalWidth > 0)));
+  await p.hover('.scard >> nth=1'); await p.waitForTimeout(700);
+  ok('card hover swaps photo', await p.$eval('.scard:nth-child(2) .scard__img--alt', (e) => getComputedStyle(e).opacity === '1'));
+  await p.click('[data-shop-add="daily-5g-30"]');
+  ok('add from shop all', (await p.textContent('[data-bag-count]')) === '1' && (await p.textContent('[data-shop-status]')).includes('30-day supply'));
+  ok('no demo wording on shop pages', !/demo/i.test(await p.innerText('body')));
+  await p.click('.scard:nth-child(2) .scard__name a');
+  await p.waitForURL('**/shop/mako-daily-5g?supply=daily-5g-30');
+  ok('card opens the product page on its supply', await p.isChecked('input[value="daily-5g-30"]'));
+  ok('no demo wording on product page', !/demo/i.test(await p.innerText('main')));
+  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
+  await p.screenshot({ path: out + '/shop-all.jpg', type: 'jpeg', quality: 60 });
+  ok('shop all: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+{
+  const p = await b.newPage();
   await p.close();
 }
 
@@ -408,7 +434,7 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
 
 // ---------- The shared footer behaves like the homepage on every route ----------
 let footerReference;
-for (const route of ['/', '/shop', '/cart', '/checkout']) {
+for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout']) {
   const ctx = await context({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(base + route, { waitUntil: 'domcontentloaded' });

@@ -18,9 +18,20 @@ export const announcement = {
 export const nav = [
   { label: 'Shop', href: url('/shop') },
   { label: 'Why Mako?', href: url('/#ritual') },
-  { label: 'Subscribe & Save 10%', href: url('/shop') },
+  { label: 'Subscribe & Save 10%', href: url('/shop/mako-daily-5g') },
   { label: 'Science', href: url('/#science') },
 ] as const;
+
+export const shopAll = {
+  title: 'Your daily ritual',
+  // PLACEHOLDER — needs approval: shop intro built from the ritual copy.
+  intro: 'Matcha for the energy and 5g of creatine for strength support, in one simple daily ritual.',
+  blurbs: {
+    'daily-5g-90': 'Lowest cost per serving, with a free Mako shaker on your first order.',
+    'daily-5g-30': 'A month of Mako Daily 5G, delivered every 30 days.',
+    'daily-5g-once': 'Try one tub of Mako Daily 5G, no subscription.',
+  },
+};
 
 export const hero = {
   title: ['It’s Mako macha,', 'now with creatine.'],
@@ -152,8 +163,8 @@ export const approach = {
 export const footer = {
   marquee: 'Top Macha sourced from Kagoshima, Japan',
   columns: [
-    { title: 'Shop', links: [{ label: 'Mako Daily 5G', href: url('/shop') }, { label: 'Reviews', href: url('/shop') }, { label: 'Store Locator', href: url('/#find') }] },
-    { title: 'Account', links: [{ label: 'Your Bag', href: url('/cart') }, { label: 'Demo Checkout', href: url('/checkout') }] },
+    { title: 'Shop', links: [{ label: 'Shop all', href: url('/shop') }, { label: 'Mako Daily 5G', href: url('/shop/mako-daily-5g') }, { label: 'Reviews', href: url('/shop/mako-daily-5g') }, { label: 'Store Locator', href: url('/#find') }] },
+    { title: 'Account', links: [{ label: 'Your Bag', href: url('/cart') }, { label: 'Checkout', href: url('/checkout') }] },
     { title: 'Support', links: [{ label: 'FAQ', href: url('/#faq') }, { label: 'Shipping & Returns', href: url('/#faq') }, { label: 'Support Center', href: url('/#faq') }] },
     { title: 'Company', links: [{ label: 'About Us', href: url('/#ritual') }, { label: 'Science', href: url('/#science') }, { label: 'Contact Us', href: url('/#faq') }] },
   ],

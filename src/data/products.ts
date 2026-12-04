@@ -32,6 +32,9 @@ export interface Supply {
   defaultSelected?: boolean;
 }
 
+/** The product page. /shop is the shop-all grid. */
+export const PRODUCT_PATH = '/shop/mako-daily-5g';
+
 export const PRODUCT = {
   id: 'mako-daily-5g',
   name: 'Mako Daily 5G',

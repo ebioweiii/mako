@@ -56,7 +56,7 @@ If your environment has no Chrome, still run `npm run build` and leave the brows
 
 **Commerce**
 
-- Commerce stays a demo. Do not add real payments, a checkout provider, accounts or Shopify credentials.
+- Commerce stays a demo. Do not add real payments, a checkout provider, accounts or Shopify credentials. The owner asked for the visible "demo" labels to be removed (2026-12-04), so don't add them back.
 
 **Content honesty**
 
