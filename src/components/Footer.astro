@@ -13,7 +13,7 @@ const copies = [0, 1, 2, 3];
 ---
 {approach && <Approach />}
 
-<footer class="site-footer" data-offscreen-pause data-motion>
+<footer class="site-footer" data-motion>
   <div class="marquee" aria-label={footer.marquee} role="img">
     <div class="marquee__track" aria-hidden="true">
       {copies.map(() => <span class="marquee__item">{footer.marquee}</span>)}
@@ -58,15 +58,12 @@ const copies = [0, 1, 2, 3];
 
 <script>
   import { initGrass } from '../scripts/grass';
-  document.querySelectorAll<HTMLElement>('.site-footer').forEach(initGrass);
-  // Pause the footer's CSS animations while it is off screen.
-  const els = document.querySelectorAll<HTMLElement>('[data-offscreen-pause]');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) e.target.classList.toggle('is-offscreen', !e.isIntersecting);
-    });
-    els.forEach((el) => io.observe(el));
-  }
+  import { initMotion } from '../scripts/motion';
+  // Footer motion must not depend on a homepage-only component importing it.
+  document.querySelectorAll<HTMLElement>('.site-footer').forEach((root) => {
+    initMotion(root);
+    initGrass(root);
+  });
 </script>
 
 <style>
@@ -84,7 +81,7 @@ const copies = [0, 1, 2, 3];
   .marquee__track {
     display: flex;
     width: max-content;
-    animation: footer-marquee 20s linear infinite;
+    animation: footer-marquee 20s linear infinite paused;
   }
 
   .marquee__item {
@@ -214,8 +211,8 @@ const copies = [0, 1, 2, 3];
     opacity: 0;
   }
 
-  .site-footer:global(.is-offscreen) .marquee__track {
-    animation-play-state: paused;
+  .site-footer[data-playing='true'] .marquee__track {
+    animation-play-state: running;
   }
 
   @media (prefers-reduced-motion: reduce) {

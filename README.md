@@ -175,3 +175,7 @@ Ritual cards now match the Framer product reveal: hover or keyboard focus replac
 ### Stable athlete photograph
 
 The Athlete obsessed section uses the original local high-resolution photograph again. The pan/zoom MP4 and video control have been removed. The frame still opens to full screen on scroll; the photo does not shake, pan or animate while idle. Reduced motion and no-JS visitors see the plain photo card.
+
+### Shared footer and rotating contour
+
+The winning-side contour rotates on its own layer once every 180 seconds while on screen. It pauses off screen/in a hidden tab and stays still with reduced motion. Footer grass and marquee now initialize their own shared motion state on every route, including shop, bag and checkout. The shared Mako Approach section owns its scroll entrance, so inner pages get the same footer experience without enabling homepage smooth scrolling elsewhere.

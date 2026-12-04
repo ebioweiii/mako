@@ -18,6 +18,29 @@ import { approach } from '../data/content';
 </section>
 
 <script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  // This section belongs to the shared footer, including on inner pages.
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    document.querySelectorAll<HTMLElement>('.approach').forEach((section) => {
+      gsap.fromTo(section, { clipPath: 'inset(0% 3% round 32px)' }, {
+        clipPath: 'inset(0% 0% round 0px)', ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 25%', scrub: 0.8 },
+      });
+      const below = [...section.querySelectorAll<HTMLElement>('.h2, .grid')].filter(el => el.getBoundingClientRect().top > innerHeight);
+      if (!below.length) return;
+      gsap.set(below, { y: 48, opacity: 0 });
+      ScrollTrigger.batch(below, {
+        start: 'top 92%', once: true,
+        onEnter: batch => gsap.to(batch, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.08, overwrite: true, clearProps: 'transform,opacity' }),
+      });
+    });
+  });
+  document.addEventListener('focusin', event => {
+    const section = (event.target as Element).closest?.('.approach');
+    if (section) gsap.set(section.querySelectorAll('.h2, .grid'), { clearProps: 'transform,opacity' });
+  });
   // Touch screens have no hover: the cell nearest the middle of the screen fills.
   if (window.matchMedia('(hover: none)').matches) {
     const io = new IntersectionObserver(
