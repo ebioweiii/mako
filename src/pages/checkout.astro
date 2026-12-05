@@ -2,12 +2,14 @@
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import ProductImageTemplates from '../components/ProductImageTemplates.astro';
 import { img } from '../data/images';
 ---
 <SiteLayout title="Checkout — Mako">
   <section class="page container">
     <h1 id="checkout-title" class="page__title" tabindex="-1">One more step.</h1>
 
+    <ProductImageTemplates />
     <template id="checkout-line-tpl">
       <li class="cline">
         <span class="cline__thumb"><Image src={img.tubCutout} alt="" width={160} widths={[80, 160]} sizes="64px" /></span>
@@ -58,6 +60,7 @@ import { img } from '../data/images';
 </SiteLayout>
 
 <script>
+  import { setLineImage } from '../lib/line-image';
   import { cart, catalog, checkout } from '../lib/commerce';
   import type { CartItem } from '../lib/cart';
   import { formatUSD } from '../data/products';
@@ -76,6 +79,7 @@ import { img } from '../data/images';
     return items.map((item) => {
       const frag = tpl.content.cloneNode(true) as DocumentFragment;
       const supply = catalog.getSupply(item.slug);
+      setLineImage(frag.querySelector('.cline__thumb'), item.slug);
       frag.querySelector('[data-name]')!.textContent = item.name;
       frag.querySelector('[data-meta]')!.textContent = `${supply?.supplyLabel ?? ''} · Qty ${item.quantity} · ${formatUSD(item.price)} each`;
       frag.querySelector('[data-total]')!.textContent = formatUSD(item.price * item.quantity);

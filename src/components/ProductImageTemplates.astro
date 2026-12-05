@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets';
+import { SHOP_PRODUCTS } from '../data/products';
+import { shopImages } from '../data/images';
+---
+{SHOP_PRODUCTS.map(product => <template data-line-image={product.id}>
+  <Image src={shopImages[product.imageKey]} alt={product.name} width={192} widths={[96,192]} sizes="88px" />
+</template>)}

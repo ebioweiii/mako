@@ -23,14 +23,27 @@ export const nav = [
 ] as const;
 
 export const shopAll = {
-  title: 'Your daily ritual',
-  // PLACEHOLDER — needs approval: shop intro built from the ritual copy.
-  intro: 'Matcha for the energy and 5g of creatine for strength support, in one simple daily ritual.',
-  blurbs: {
-    'daily-5g-90': 'Lowest cost per serving, with a free Mako shaker on your first order.',
-    'daily-5g-30': 'A month of Mako Daily 5G, delivered every 30 days.',
-    'daily-5g-once': 'Try one tub of Mako Daily 5G, no subscription.',
-  },
+  title: 'Find your daily ritual.',
+  eyebrow: 'The Mako collection',
+  // PLACEHOLDER — approved demo concepts; names and prices are not live merchant inventory.
+  intro: 'From your first sip to your everyday essentials. Explore matcha, shakers and a kit to bring it all together.',
+  preview: 'Demo collection · Sample products and prices',
+  searchLabel: 'Search products',
+  searchPlaceholder: 'Try matcha, vanilla or shaker',
+  emptyTitle: 'No rituals found.',
+  emptyBody: 'Try another name or explore the full collection.',
+  reset: 'Clear search',
+};
+
+export const shopProductCopy = {
+  concept: 'Demo product',
+  original: 'The daily ritual',
+  add: 'Add to bag',
+  added: 'Added to your bag.',
+  back: 'Explore all products',
+  notice: 'Demo collection. Sample products and prices; no payment or shipment is created.',
+  description: 'A closer look',
+  more: 'Keep exploring',
 };
 
 export const hero = {

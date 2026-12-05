@@ -1,157 +1,52 @@
 ---
+import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
-import { PRODUCT_PATH, type Supply } from '../data/products';
-
-interface Props {
-  supply: Supply;
-  blurb: string;
-  tone: 'lime' | 'cream' | 'sand';
-  images: [{ src: ImageMetadata; cover: boolean }, { src: ImageMetadata; cover: boolean }];
-}
-const { supply, blurb, tone, images } = Astro.props;
-const href = url(`${PRODUCT_PATH}?supply=${supply.slug}`);
-const sizes = '(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 31vw';
+import { productHref, formatUSD, type ShopProduct } from '../data/products';
+import { shopImages } from '../data/images';
+import { photoWidths } from '../lib/images';
+interface Props { product: ShopProduct }
+const { product } = Astro.props;
+const image = shopImages[product.imageKey];
+const href = url(productHref(product));
+const cutout = ['daily', 'shaker'].includes(product.imageKey);
 ---
-<li class="scard">
-  <a class:list={['scard__media', `scard__media--${tone}`]} href={href} tabindex="-1" aria-hidden="true">
-    {supply.badge && <span class="scard__badge">{supply.badge}</span>}
-    {images.map((im, i) => (
-      <Image src={im.src} alt="" width={Math.min(900, im.src.width)} widths={[360, 600, 900].filter((w) => w <= im.src.width)} sizes={sizes} loading={i ? 'lazy' : 'eager'} class:list={['scard__img', { 'scard__img--alt': i === 1, 'scard__img--cover': im.cover }]} />
-    ))}
+<li class="scard" data-shop-card data-search={`${product.name} ${product.category} ${product.description}`}>
+  <a class:list={['scard__media', { 'scard__media--lime': product.imageKey === 'daily', 'scard__media--cutout': cutout }]} href={href} tabindex="-1" aria-hidden="true">
+    <span class="scard__badge">{product.category}</span>
+    <Image src={image} alt={product.imageAlt} width={image.width} widths={photoWidths(image)} quality={90} sizes="(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 31vw" loading="eager" class="scard__img" />
+    <span class="scard__explore">Find your ritual <Icon name="arrow-right" class="scard__arrow" /></span>
   </a>
   <div class="scard__body">
-    <h2 class="scard__name"><a href={href}>{supply.name} <span>{supply.title}</span></a></h2>
-    <p class="scard__price">
-      <strong>{supply.displayPrice}{supply.displayPriceSuffix}</strong>
-      {supply.compareAt && <s><span class="visually-hidden">was </span>${supply.compareAt}</s>}
-    </p>
-    <p class="scard__blurb">{blurb}</p>
+    <div class="scard__heading"><h2 class="scard__name"><a href={href}>{product.name}</a></h2><p class="scard__price">{formatUSD(product.price)}{product.id === 'mako-daily-5g' && <span>/mo</span>}</p></div>
+    <p class="scard__blurb">{product.description}</p>
     <div class="scard__actions">
-      <button class="btn btn--forest btn--sm" type="button" data-shop-add={supply.slug}>Add to cart<span class="visually-hidden">: {supply.title}</span></button>
-      <a class="btn btn--outline btn--sm" href={href}>View<span class="visually-hidden"> {supply.title}</span></a>
+      <button class="btn btn--forest btn--sm" type="button" data-shop-add={product.supplySlug}>Add to cart<span class="visually-hidden">: {product.name}</span></button>
+      <a class="scard__view" href={href}>View product <Icon name="arrow-right" class="scard__arrow" /><span class="visually-hidden">: {product.name}</span></a>
     </div>
   </div>
 </li>
-
 <style>
-  .scard {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 18px;
-  }
-
-  .scard__media {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .scard__media--lime { background: var(--lime); }
-  .scard__media--cream { background: var(--cream); }
-  .scard__media--sand { background: var(--sand); }
-
-  .scard__media :global(.scard__img) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 17%;
-  }
-  /* Lifestyle photos fill the card instead of floating on its colour. */
-  .scard__media :global(.scard__img--cover) {
-    object-fit: cover;
-    padding: 0;
-    transition:
-      opacity 450ms var(--ease-soft),
-      transform var(--zoom-dur) var(--ease-soft);
-  }
-  .scard__media :global(.scard__img--alt) {
-    opacity: 0;
-  }
-  /* Second photo crossfades in; only the image layer zooms. */
-  .scard:hover :global(.scard__img),
-  .scard:focus-within :global(.scard__img) {
-    transform: scale(var(--zoom-scale));
-  }
-  .scard:hover :global(.scard__img--alt),
-  .scard:focus-within :global(.scard__img--alt) {
-    opacity: 1;
-  }
-  .scard:hover :global(.scard__img:not(.scard__img--alt)),
-  .scard:focus-within :global(.scard__img:not(.scard__img--alt)) {
-    opacity: 0;
-  }
-
-  .scard__badge {
-    position: absolute;
-    z-index: 1;
-    top: 16px;
-    left: 16px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--forest);
-    color: var(--paper);
-    font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .scard__body {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .scard__name {
-    font-family: var(--font-display);
-    font-size: clamp(18px, 0.6vw + 12px, 22px);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-  .scard__name a {
-    text-decoration: none;
-  }
-  .scard__name a:hover {
-    text-decoration: underline;
-  }
-  .scard__name span {
-    display: block;
-    font-weight: 400;
-    color: var(--ink-muted);
-  }
-
-  .scard__price {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    font-family: var(--font-display);
-    font-size: 18px;
-  }
-  .scard__price s {
-    color: var(--ink-muted);
-  }
-
-  .scard__blurb {
-    font-size: 15px;
-    line-height: 1.45;
-    color: var(--ink-muted);
-  }
-
-  .scard__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 10px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .scard__media :global(.scard__img) {
-      transition: none;
-    }
-  }
+  .scard { display:grid; grid-template-rows:auto 1fr; gap:20px; min-width:0; }
+  .scard[hidden] { display:none; }
+  .scard__media { position:relative; display:block; aspect-ratio:4/5; border-radius:var(--radius-lg); overflow:hidden; isolation:isolate; background:var(--cream); }
+  .scard__media--lime { background:var(--lime); }
+  .scard__media :global(.scard__img) { width:100%; height:100%; object-fit:cover; transition:transform var(--zoom-dur) var(--ease-soft); }
+  .scard__media--cutout :global(.scard__img) { object-fit:contain; padding:17%; }
+  .scard:hover :global(.scard__img), .scard:focus-within :global(.scard__img) { transform:scale(var(--zoom-scale)); }
+  .scard__badge { position:absolute; z-index:1; top:18px; left:18px; padding:7px 13px; border:1px solid rgb(36 58 41/.12); border-radius:999px; background:rgb(255 254 249/.8); backdrop-filter:blur(12px); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .scard__explore { position:absolute; left:18px; right:18px; bottom:18px; display:flex; justify-content:space-between; padding:15px 18px; border-radius:999px; background:rgb(255 254 249/.65); backdrop-filter:blur(18px); opacity:0; transform:translateY(8px); transition:opacity 350ms var(--ease-out),transform 350ms var(--ease-out); }
+  .scard:hover .scard__explore, .scard:focus-within .scard__explore { opacity:1; transform:none; }
+  .scard__body { display:flex; flex-direction:column; gap:12px; }
+  .scard__heading { display:flex; justify-content:space-between; align-items:baseline; gap:14px; font-family:var(--font-display); }
+  .scard__name { font-size:clamp(20px,1.5vw,26px); font-weight:500; line-height:1.15; }
+  .scard__name a { text-decoration:none; }
+  .scard__name a:hover { text-decoration:underline; }
+  .scard__price { flex-shrink:0; font-size:20px; }
+  .scard__price span { font-size:13px; color:var(--ink-muted); }
+  .scard__blurb { font-size:15px; line-height:1.5; color:var(--ink-muted); }
+  .scard__actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:auto; padding:10px 3px 3px; }
+  :global(.scard__arrow) { width:16px; height:16px; display:inline-block; vertical-align:middle; }
+  .scard__view { font-size:14px; text-underline-offset:4px; }
+  @media(prefers-reduced-motion:reduce) { .scard__explore { transition:none; transform:none; } }
 </style>

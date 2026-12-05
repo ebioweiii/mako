@@ -38,9 +38,9 @@ npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every ro
 src/
   layouts/SiteLayout.astro      shared <head>, header, footer, offer modal
   pages/index.astro             homepage (section order follows the brief)
-  pages/shop/index.astro        shop all: one card per supply (ShopCard.astro), modelled on moremud.co/shop-all
+  pages/shop/index.astro        six distinct demo products with search and pagination (ShopCard.astro)
   pages/shop/mako-daily-5g.astro product page: bounded gallery + scrollable panel; ?supply=<slug> preselects a supply
-  pages/shop/[product].astro    legacy product URLs → /shop/mako-daily-5g
+  pages/shop/[product].astro    five additional product pages plus original legacy redirects
   pages/cart.astro, checkout.astro
   components/                   Header, Footer, Approach, OfferModal, Hero, PressStrip, Ritual,
                                 BenefitCard, WinningSide, StudyCarousel, CarouselControls,
@@ -182,3 +182,9 @@ The Athlete obsessed section uses the original local high-resolution photograph 
 The winning-side contour rotates on its own layer once every 180 seconds while on screen. It pauses off screen/in a hidden tab and stays still with reduced motion. Footer grass and marquee now initialize their own shared motion state on every route, including shop, bag and checkout. The shared Mako Approach section owns its scroll entrance, so inner pages get the same footer experience without enabling homepage smooth scrolling elsewhere.
 
 The product gallery now uses bounded image boxes and `object-fit: contain` for the shaker and lifestyle photograph so neither asset is cropped by the main stage. Thumbnails retain their compact crops.
+
+### Six-product shop
+
+The catalogue now contains Mako Daily 5G, Iced Matcha Latte, Vanilla Matcha, Strawberry Matcha, Steel Shaker and Daily Ritual Kit. The owner approved these demo names on 2026-12-05. Sample catalogue pricing and concepts are marked on the collection and new details; the existing bag and checkout wording is preserved. The original Daily 5G still has its three supply options, represented by one catalogue card. Other products use separate one-time supply identifiers and retain distinct thumbnails through bag, checkout and completion.
+
+Search matches product names, categories and short descriptions across the entire collection, ignoring case and accents. Three products appear per page by default; Show 6 reveals all products and hides unnecessary pagination. Search and page-size changes reset the page. Query, page and page size are stored in the URL (`q`, `page`, `perPage`) for refreshes and shared links; invalid pages are clamped. Empty results have a clear-search action. Without JavaScript all six cards remain visible, details remain navigable and product forms retain the bag fallback.

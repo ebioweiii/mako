@@ -10,7 +10,7 @@
  * never create recurring billing.
  */
 
-import { SUPPLIES, findSupply, type Supply } from '../data/products';
+import { SUPPLIES, EXTRA_SUPPLIES, findSupply, type Supply } from '../data/products';
 import * as demoCart from './cart';
 import type { CartItem } from './cart';
 
@@ -37,7 +37,7 @@ export interface CheckoutAdapter {
 }
 
 export const catalog: CatalogAdapter = {
-  listSupplies: () => SUPPLIES,
+  listSupplies: () => [...SUPPLIES, ...EXTRA_SUPPLIES],
   getSupply: findSupply,
 };
 

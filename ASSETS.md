@@ -92,3 +92,7 @@ The purchase campaign now reuses the existing 3058×4096 `community-leah-track.p
 ## Athlete photograph restored (2026-12-04)
 
 The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The nine-second pan/zoom MP4 and extracted poster were removed from the site at the owner's request; the original photo stays still while idle. Its scroll-to-fullscreen frame opening is retained.
+
+## Demo shop imagery (2026-12-05)
+
+`src/assets/mako/shop/{latte,vanilla,strawberry,kit}.webp` are locally stored AI-generated concept photographs created for the approved demo catalogue. Originals remain in `/workspace/generated_images/`; WebP copies are quality-92 conversions without visual edits. The three drink images use the established warm cream background, green palette and studio lighting. The kit image was generated using the existing original tub and steel-shaker references. Existing `product-tub-cutout.png` and `product-shaker.png` are used for the remaining two products. These are concept visuals, not verified merchant photography. Every card and detail page uses its own registered asset, and cart/checkout clone optimised product-specific thumbnails.
