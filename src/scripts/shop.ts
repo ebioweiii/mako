@@ -54,6 +54,7 @@ function render(scroll = false) {
 }
 readURL(); render();
 document.querySelector<HTMLElement>('[data-shop-controls]')!.hidden = false;
+document.querySelector<HTMLElement>('[data-shop-footer]')!.hidden = false;
 search.addEventListener('input', () => { page = 1; render(); });
 size.addEventListener('change', () => { page = 1; render(); });
 prev.addEventListener('click', () => { page--; render(true); if (prev.disabled) pages.querySelector<HTMLButtonElement>('[aria-current]')?.focus({ preventScroll: true }); });

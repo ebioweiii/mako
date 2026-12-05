@@ -398,7 +398,8 @@ const context = async (options = {}) => {
   ok('catalogue contains six distinct products', await p.locator('.scard').count() === 6 && new Set(await p.locator('.scard__name').allTextContents()).size === 6);
   ok('first page shows three of six products', await p.locator('.scard:visible').count() === 3 && (await p.textContent('[data-shop-count]')).includes('1–3 of 6'));
   ok('six distinct product images loaded', await p.$$eval('.scard__img', images => images.every(i => i.complete && i.naturalWidth > 0) && new Set(images.map(i => i.currentSrc)).size === 6));
-  ok('demo catalogue labelled honestly', (await p.innerText('main')).includes('Sample products and prices'));
+  ok('shop heading omits removed demo line', !(await p.innerText('.shopall__head')).includes('Demo collection'));
+  ok('product count accompanies pagination below the grid', await p.locator('[data-shop-count]').evaluate(e => e.parentElement.matches('[data-shop-footer]') && e.getBoundingClientRect().top >= document.querySelector('#shop-products').getBoundingClientRect().bottom));
   await p.hover('.scard:nth-child(2)'); await p.waitForTimeout(750);
   ok('shop image hover zoom stays inside card', await p.$eval('.scard:nth-child(2) .scard__img', e => Math.abs(new DOMMatrix(getComputedStyle(e).transform).a - 1.06) < .002));
   await p.screenshot({ path: out + '/shop-all.jpg', type:'jpeg', quality:80 });
@@ -413,6 +414,7 @@ const context = async (options = {}) => {
   await p.click('[data-shop-reset]');
   ok('clear search restores first page and input focus', await p.locator('.scard:visible').count() === 3 && await p.locator('[data-shop-search]').evaluate(e => e === document.activeElement));
   await p.selectOption('[data-shop-size]','6');
+  ok('show six retains its product count', await p.locator('[data-shop-count]').isVisible() && (await p.textContent('[data-shop-count]')).includes('1–6 of 6'));
   ok('show six displays full collection without redundant pagination', await p.locator('.scard:visible').count() === 6 && !(await p.locator('[data-shop-pagination]').isVisible()));
   await p.click('[data-shop-add="daily-5g-30"]');
   ok('original Daily 5G still adds from catalogue', await p.textContent('[data-bag-count]') === '1');
