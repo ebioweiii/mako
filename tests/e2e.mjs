@@ -390,30 +390,75 @@ const context = async (options = {}) => {
   await p.close();
 }
 
-// ---------- Shop all ----------
+// ---------- Distinct catalogue, search, pagination and mixed-product order ----------
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });
-  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.goto(base + '/shop', { waitUntil: 'networkidle' });
-  ok('shop all lists every supply', (await p.locator('.scard').count()) === 3);
-  ok('shop all images loaded', await p.$$eval('.scard__img:not(.scard__img--alt)', (i) => i.every((x) => x.complete && x.naturalWidth > 0)));
-  await p.hover('.scard >> nth=1'); await p.waitForTimeout(700);
-  ok('card hover swaps photo', await p.$eval('.scard:nth-child(2) .scard__img--alt', (e) => getComputedStyle(e).opacity === '1'));
+  ok('catalogue contains six distinct products', await p.locator('.scard').count() === 6 && new Set(await p.locator('.scard__name').allTextContents()).size === 6);
+  ok('first page shows three of six products', await p.locator('.scard:visible').count() === 3 && (await p.textContent('[data-shop-count]')).includes('1–3 of 6'));
+  ok('six distinct product images loaded', await p.$$eval('.scard__img', images => images.every(i => i.complete && i.naturalWidth > 0) && new Set(images.map(i => i.currentSrc)).size === 6));
+  ok('demo catalogue labelled honestly', (await p.innerText('main')).includes('Sample products and prices'));
+  await p.hover('.scard:nth-child(2)'); await p.waitForTimeout(750);
+  ok('shop image hover zoom stays inside card', await p.$eval('.scard:nth-child(2) .scard__img', e => Math.abs(new DOMMatrix(getComputedStyle(e).transform).a - 1.06) < .002));
+  await p.screenshot({ path: out + '/shop-all.jpg', type:'jpeg', quality:80 });
+  await p.click('[data-shop-next]');
+  ok('pagination shows remaining products', await p.locator('.scard:visible').first().innerText().then(t => t.includes('Strawberry Matcha')) && (await p.textContent('[data-shop-count]')).includes('4–6 of 6') && new URL(p.url()).searchParams.get('page') === '2');
+  await p.reload({ waitUntil:'networkidle' });
+  ok('page selection survives refresh', await p.locator('.scard:visible').count() === 3 && await p.locator('[data-shop-page="2"]').getAttribute('aria-current') === 'page');
+  await p.locator('[data-shop-search]').fill('  VANILLA  ');
+  ok('search is case-insensitive and covers all pages', await p.locator('.scard:visible').count() === 1 && (await p.locator('.scard:visible').innerText()).includes('Vanilla Matcha') && !new URL(p.url()).searchParams.has('page'));
+  await p.locator('[data-shop-search]').fill('<script>missing</script>');
+  ok('unmatched search shows safe empty state', await p.locator('.scard:visible').count() === 0 && await p.locator('[data-shop-empty]').isVisible());
+  await p.click('[data-shop-reset]');
+  ok('clear search restores first page and input focus', await p.locator('.scard:visible').count() === 3 && await p.locator('[data-shop-search]').evaluate(e => e === document.activeElement));
+  await p.selectOption('[data-shop-size]','6');
+  ok('show six displays full collection without redundant pagination', await p.locator('.scard:visible').count() === 6 && !(await p.locator('[data-shop-pagination]').isVisible()));
   await p.click('[data-shop-add="daily-5g-30"]');
-  ok('add from shop all', (await p.textContent('[data-bag-count]')) === '1' && (await p.textContent('[data-shop-status]')).includes('30-day supply'));
-  ok('no demo wording on shop pages', !/demo/i.test(await p.innerText('body')));
-  await p.click('.scard:nth-child(2) .scard__name a');
+  ok('original Daily 5G still adds from catalogue', await p.textContent('[data-bag-count]') === '1');
+  await p.click('[data-shop-add="strawberry-matcha-once"]');
+  await p.getByRole('heading', {name:'Steel Shaker',exact:true}).getByRole('link').click();
+  await p.waitForURL('**/shop/steel-shaker');
+  ok('distinct product opens its own detail page', (await p.locator('h1').innerText()) === 'Steel Shaker' && (await p.locator('.detail__price').innerText()).includes('$22'));
+  await p.locator('[data-single-product] button').click();
+  ok('new product detail adds correct item', await p.textContent('[data-bag-count]') === '3' && (await p.textContent('[data-product-status]')).includes('Added'));
+  await p.goto(base + '/cart',{waitUntil:'networkidle'});
+  ok('mixed bag keeps distinct products and prices', await p.locator('.line').count() === 3 && await p.textContent('[data-subtotal]') === '$130');
+  ok('mixed bag uses matching product photos', await p.$$eval('.line__thumb img', images => images.every(i => i.complete && i.naturalWidth > 0) && new Set(images.map(i => i.currentSrc)).size === 3));
+  await p.goto(base + '/checkout',{waitUntil:'networkidle'});
+  ok('checkout keeps mixed products and thumbnails', await p.locator('.cline').count() === 3 && await p.textContent('[data-subtotal]') === '$130' && await p.$$eval('.cline__thumb img', images => new Set(images.map(i => i.currentSrc)).size === 3));
+  await p.click('[data-place]');
+  ok('mixed-product demo order completes and clears bag', await p.locator('[data-done]').isVisible() && await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1') === null));
+  await p.goto(base + '/shop',{waitUntil:'networkidle'});
+  await p.locator('.scard').first().locator('.scard__name a').click();
   await p.waitForURL('**/shop/mako-daily-5g?supply=daily-5g-30');
-  ok('card opens the product page on its supply', await p.isChecked('input[value="daily-5g-30"]'));
-  ok('no demo wording on product page', !/demo/i.test(await p.innerText('main')));
-  await p.goto(base + '/shop', { waitUntil: 'networkidle' });
-  await p.screenshot({ path: out + '/shop-all.jpg', type: 'jpeg', quality: 60 });
-  ok('shop all: no errors', errors.length === 0, errors.join('; '));
+  ok('original product still opens on selected supply', await p.isChecked('input[value="daily-5g-30"]'));
+  ok('catalogue and new details have no page errors', errors.length === 0, errors.join('; '));
   await ctx.close();
 }
 {
-  const p = await b.newPage();
-  await p.close();
+  const ctx=await context({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const p=await ctx.newPage(); await p.goto(base+'/shop?q=strawberry&page=999',{waitUntil:'networkidle'});
+  ok('mobile deep-link search clamps invalid page', await p.locator('.scard:visible').count() === 1 && !new URL(p.url()).searchParams.has('page'));
+  await p.locator('.scard:visible .scard__name a').click();
+  ok('mobile product page image loaded', await p.locator('.detail__media img').evaluate(i=>i.complete && i.naturalWidth>0));
+  await p.screenshot({path:out+'/shop-product-mobile.jpg',type:'jpeg',quality:80});
+  for (const width of [768,900]) {
+    await p.setViewportSize({width,height:1000});
+    ok(`tablet ${width}: drink photograph is not cropped`, await p.locator('.detail__media img').evaluate(image => {
+      const r=image.getBoundingClientRect(); return Math.abs(r.width/r.height-image.naturalWidth/image.naturalHeight)<.02;
+    }));
+  }
+
+  await ctx.close();
+}
+{
+  const ctx=await b.newContext({javaScriptEnabled:false});const p=await ctx.newPage();
+  await p.goto(base+'/shop',{waitUntil:'networkidle'});
+  ok('no JS: all six products and detail links remain available',await p.locator('.scard:visible').count() === 6 && !(await p.locator('[data-shop-controls]').isVisible()));
+  await p.goto(base+'/shop/vanilla-matcha',{waitUntil:'networkidle'});
+  ok('no JS: detail form retains cart fallback', await p.locator('[data-single-product]').getAttribute('action') === '/cart' && await p.locator('input[name="add"]').inputValue() === 'vanilla-matcha-once');
+  await ctx.close();
 }
 
 // ---------- Stable athlete photo works without video support ----------

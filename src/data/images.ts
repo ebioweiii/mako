@@ -32,6 +32,13 @@ import offerBadge from '../assets/mako/offer/discount-badge.svg';
 import offerTubs from '../assets/mako/offer-tubs.png';
 import offerShaker from '../assets/mako/offer-shaker.png';
 
+import shopLatte from '../assets/mako/shop/latte.webp';
+import shopVanilla from '../assets/mako/shop/vanilla.webp';
+import shopStrawberry from '../assets/mako/shop/strawberry.webp';
+import shopKit from '../assets/mako/shop/kit.webp';
+
+export const shopImages = { daily: tubCutout, latte: shopLatte, vanilla: shopVanilla, strawberry: shopStrawberry, shaker, kit: shopKit };
+
 export const img = {
   hero,
   press: { goop: pressGoop, Vogue: pressVogue, 'The New Yorker': pressNewYorker } as Record<string, ImageMetadata>,

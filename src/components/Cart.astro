@@ -1,10 +1,12 @@
 ---
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
+import ProductImageTemplates from './ProductImageTemplates.astro';
 import { img } from '../data/images';
 ---
 <!-- Rendered client-side from the bag. The template carries the
-     optimised product image so every line reuses the same asset. -->
+     fallback product image; matching local artwork is cloned per product. -->
+<ProductImageTemplates />
 <template id="bag-line-tpl">
   <li class="line">
     <span class="line__thumb"><Image src={img.tubCutout} alt="" width={192} widths={[96, 192]} sizes="88px" /></span>
@@ -51,6 +53,7 @@ import { img } from '../data/images';
 </div>
 
 <script>
+  import { setLineImage } from '../lib/line-image';
   import { cart, catalog } from '../lib/commerce';
   import { CART_EVENT, clampQty } from '../lib/cart';
   import { formatUSD } from '../data/products';
@@ -81,6 +84,7 @@ import { img } from '../data/images';
           const li = frag.querySelector<HTMLElement>('.line')!;
           const supply = catalog.getSupply(item.slug);
           li.dataset.slug = item.slug;
+          setLineImage(li.querySelector('.line__thumb'), item.slug);
           li.querySelector('[data-name]')!.textContent = item.name;
           li.querySelector('[data-supply]')!.textContent = supply?.supplyLabel ?? '';
           li.querySelector('[data-unit]')!.textContent = formatUSD(item.price);
