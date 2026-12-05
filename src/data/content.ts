@@ -27,7 +27,6 @@ export const shopAll = {
   eyebrow: 'The Mako collection',
   // PLACEHOLDER — approved demo concepts; names and prices are not live merchant inventory.
   intro: 'From your first sip to your everyday essentials. Explore matcha, shakers and a kit to bring it all together.',
-  preview: 'Demo collection · Sample products and prices',
   searchLabel: 'Search products',
   searchPlaceholder: 'Try matcha, vanilla or shaker',
   emptyTitle: 'No rituals found.',
