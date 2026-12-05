@@ -1,54 +1,44 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ShopCard from '../../components/ShopCard.astro';
-import { SUPPLIES } from '../../data/products';
+import { SHOP_PRODUCTS } from '../../data/products';
 import { shopAll } from '../../data/content';
-import { img } from '../../data/images';
-
-// One card per supply; each opens the product page with that supply chosen.
-const looks = {
-  'daily-5g-90': { tone: 'lime', images: [{ src: img.gallery[0]!.src, cover: false }, { src: img.gallery[2]!.src, cover: true }] },
-  'daily-5g-30': { tone: 'cream', images: [{ src: img.tubCutout, cover: false }, { src: img.shaker, cover: false }] },
-  'daily-5g-once': { tone: 'sand', images: [{ src: img.tubCutout, cover: false }, { src: img.community.scoop!, cover: true }] },
-} as const;
 ---
 <SiteLayout title="Shop all — Mako" description={shopAll.intro}>
   <section class="shopall container" aria-labelledby="shopall-title">
     <header class="shopall__head">
+      <p class="shopall__eyebrow">{shopAll.eyebrow}</p>
       <h1 id="shopall-title" class="shopall__title">{shopAll.title}</h1>
       <p class="shopall__intro">{shopAll.intro}</p>
+      <p class="shopall__preview">{shopAll.preview}</p>
     </header>
-    <ul class="shopall__grid" role="list">
-      {SUPPLIES.map((s) => {
-        const look = looks[s.slug as keyof typeof looks];
-        return <ShopCard supply={s} blurb={shopAll.blurbs[s.slug as keyof typeof shopAll.blurbs] ?? s.billingNote} tone={look.tone} images={look.images as never} />;
-      })}
+    <div class="shopall__toolbar" data-shop-controls hidden>
+      <p class="shopall__count" data-shop-count role="status" aria-live="polite"></p>
+      <div class="shopall__tools">
+        <label class="shopall__search"><span class="visually-hidden">{shopAll.searchLabel}</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="search" placeholder={shopAll.searchPlaceholder} aria-controls="shop-products" data-shop-search autocomplete="off" />
+        </label>
+        <label class="shopall__size">Show <select data-shop-size aria-label="Products per page"><option value="3">3</option><option value="6">6</option></select></label>
+      </div>
+    </div>
+    <ul class="shopall__grid" id="shop-products" role="list">
+      {SHOP_PRODUCTS.map(product => <ShopCard product={product} />)}
     </ul>
+    <div class="shopall__empty" data-shop-empty hidden>
+      <h2>{shopAll.emptyTitle}</h2><p>{shopAll.emptyBody}</p><button type="button" class="btn btn--forest" data-shop-reset>{shopAll.reset}</button>
+    </div>
+    <nav class="shopall__pagination" aria-label="Product pages" data-shop-pagination hidden>
+      <button type="button" data-shop-prev aria-label="Previous product page">← <span>Previous</span></button>
+      <div class="shopall__pages" data-shop-pages></div>
+      <button type="button" data-shop-next aria-label="Next product page"><span>Next</span> →</button>
+    </nav>
     <p class="shopall__status" role="status" aria-live="polite" data-shop-status></p>
   </section>
 </SiteLayout>
-
 <script>
-  import { cart, catalog } from '../../lib/commerce';
-
-  const status = document.querySelector<HTMLElement>('[data-shop-status]')!;
-  let timer = 0;
-  document.querySelectorAll<HTMLButtonElement>('[data-shop-add]').forEach((button) =>
-    button.addEventListener('click', () => {
-      const supply = catalog.getSupply(button.dataset.shopAdd!);
-      if (!supply) return;
-      const qty = cart.add(supply.slug, 1).find((i) => i.slug === supply.slug)?.quantity ?? 1;
-      const link = document.createElement('a');
-      link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/cart`;
-      link.textContent = 'View bag →';
-      status.replaceChildren(`Added ${supply.supplyLabel} to your bag${qty > 1 ? ` (×${qty})` : ''}. `, link);
-      status.classList.add('is-visible');
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => status.classList.remove('is-visible'), 6000);
-    }),
-  );
+  import '../../scripts/shop';
 </script>
-
 <style>
   .shopall {
     padding-block: clamp(48px, 5vw, 80px) clamp(64px, 7vw, 120px);
@@ -56,7 +46,7 @@ const looks = {
 
   .shopall__head {
     max-width: 760px;
-    margin: 0 auto clamp(40px, 5vw, 72px);
+    margin: 0 auto 36px;
     text-align: center;
   }
 
@@ -107,6 +97,37 @@ const looks = {
     color: var(--lime);
   }
 
+
+  .shopall__eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.12em; margin-bottom:20px; }
+  .shopall__preview { margin-top:20px; font-size:12px; color:var(--ink-muted); }
+  .shopall__toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; padding:22px 0; margin-bottom:22px; border-block:1px solid var(--line); scroll-margin-top:140px; }
+  .shopall__toolbar[hidden], .shopall__pagination[hidden], .shopall__empty[hidden] { display:none; }
+  .shopall__count { font-size:14px; }
+  .shopall__tools { display:flex; gap:18px; align-items:center; }
+  .shopall__search { display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--linen); border-radius:999px; padding:13px 18px; }
+  .shopall__search:focus-within { outline:2px solid var(--forest); outline-offset:3px; }
+  .shopall__search input { border:0; outline:0; background:none; color:var(--forest); width:245px; max-width:100%; min-width:0; font:inherit; font-size:14px; }
+  .shopall__search input::placeholder { color:var(--ink-muted); }
+  .shopall__size { display:flex; gap:8px; align-items:center; font-size:14px; }
+  .shopall__size select { font:inherit; color:var(--forest); border:1px solid var(--line); padding:12px 8px; border-radius:10px; background:var(--paper); }
+  .shopall__pagination { display:flex; align-items:center; justify-content:center; gap:30px; margin-top:56px; }
+  .shopall__pages { display:flex; gap:8px; }
+  .shopall__pagination :global(button) { min-width:44px; min-height:44px; border:1px solid var(--line); background:none; border-radius:999px; color:var(--forest); font:inherit; padding:10px 15px; transition:transform var(--btn-dur) var(--ease-out); }
+  .shopall__pagination :global(button:hover:not(:disabled)) { transform:scale(var(--btn-scale)); }
+  .shopall__pagination :global(button[aria-current]) { background:var(--forest); color:var(--paper); border-color:var(--forest); }
+  .shopall__pagination button:disabled { opacity:.35; cursor:default; }
+  .shopall__empty { text-align:center; padding:65px 20px; }
+  .shopall__empty h2 { font-family:var(--font-display); font-size:36px; font-weight:500; margin-bottom:12px; }
+  .shopall__empty p { margin-bottom:24px; }
+  @media(max-width:640px) {
+    .shopall__toolbar { align-items:stretch; }
+    .shopall__tools { width:100%; gap:12px; }
+    .shopall__search { flex:1; min-width:0; padding-inline:14px; }
+    .shopall__search input { width:100%; }
+    .shopall__pagination { gap:12px; }
+    .shopall__pagination > button span { display:none; }
+    .shopall__status { max-width:calc(100vw - 30px); width:max-content; border-radius:18px; }
+  }
   @media (max-width: 1080px) {
     .shopall__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

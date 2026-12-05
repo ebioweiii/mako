@@ -1,16 +1,18 @@
 ---
-/**
- * Legacy /shop/:product URLs redirect to the product page (/shop/mako-daily-5g). Static
- * builds need known params; public/_redirects covers any other slug on hosts
- * that support it.
- */
-import { SUPPLIES, PRODUCT_PATH } from '../../data/products';
+import { SUPPLIES, PRODUCT_PATH, SHOP_PRODUCTS, type ShopProduct } from '../../data/products';
 import { url } from '../../lib/url';
-
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ShopProductDetail from '../../components/ShopProductDetail.astro';
 export function getStaticPaths() {
-  const legacy = ['daily-5g', 'mako-daily', 'matcha', 'original', ...SUPPLIES.map((s) => s.slug)];
-  return legacy.map((product) => ({ params: { product } }));
+  const legacy = ['daily-5g', 'mako-daily', 'matcha', 'original', ...SUPPLIES.map(s => s.slug)];
+  return [
+    ...legacy.map(product => ({ params: { product }, props: {} })),
+    ...SHOP_PRODUCTS.filter(p => p.id !== 'mako-daily-5g').map(product => ({ params: { product: product.id }, props: { product } })),
+  ];
 }
-
-return Astro.redirect(url(PRODUCT_PATH), 301);
+const { product } = Astro.props as { product?: ShopProduct };
+if (!product) return Astro.redirect(url(PRODUCT_PATH), 301);
 ---
+<SiteLayout title={`${product.name} — Mako`} description={product.description}>
+  <ShopProductDetail product={product} />
+</SiteLayout>
