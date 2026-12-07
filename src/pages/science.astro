@@ -73,7 +73,7 @@ import '../styles/brand-pages.css';
   .evidence-grid { margin-top:44px; }
   .science-reading { background:var(--sand); }
   .science-reading__grid { margin-top:40px; }
-  .science-guide { display:block; aspect-ratio:4/5; text-decoration:none; color:white; isolation:isolate; }
+  .science-guide { min-width:0; width:100%; display:block; aspect-ratio:4/5; text-decoration:none; color:white; isolation:isolate; }
   .science-guide::after { content:''; position:absolute; inset:0; background:linear-gradient(rgb(0 0 0/.16),transparent 40%,rgb(0 0 0/.35)); z-index:-1; }
   .science-guide :global(img) { position:absolute; inset:0; z-index:-2; }
   .science-guide__tag { position:absolute; top:24px; left:24px; max-width:calc(100% - 48px); padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:rgb(255 254 249/.88); color:var(--forest); backdrop-filter:blur(12px); text-transform:uppercase; font-size:11px; letter-spacing:.05em; }
@@ -84,6 +84,7 @@ import '../styles/brand-pages.css';
   .science-guide__cta :global(.icon) { width:18px; height:18px; }
   .science-sources a { display:flex; align-items:center; gap:24px; padding:26px 0; border-top:1px solid var(--line); text-decoration:none; }
   .science-sources li:last-child a { border-bottom:1px solid var(--line); }
+  .science-sources a > span:not(.science-sources__n) { min-width:0; overflow-wrap:anywhere; }
   .science-sources__n { font-size:13px; flex-shrink:0; }
   .science-sources strong { display:block; font-family:var(--font-display); font-size:20px; font-weight:500; line-height:1.3; }
   .science-sources strong + span { display:block; color:var(--ink-muted); font-size:13px; margin-top:8px; }
@@ -95,5 +96,5 @@ import '../styles/brand-pages.css';
   @media(max-width:1000px) { .science-reading__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:900px) { .science-hero { grid-template-columns:1fr; } .science-hero__photo { max-width:720px; width:100%; margin-inline:auto; } }
   @media(max-width:800px) { .science-faq__row { grid-template-columns:1fr; } .science-faq__row h2 { max-width:100%; } }
-  @media(max-width:640px) { .science-reading__grid { grid-template-columns:1fr; } .formula__grid { grid-template-columns:1fr; } .science-guide { min-height:440px; } .science-sources a { gap:16px; } }
+  @media(max-width:640px) { .science-reading__grid { grid-template-columns:minmax(0,1fr); } .formula__grid { grid-template-columns:1fr; } .science-guide { min-height:440px; } .science-sources a { gap:16px; } }
 </style>

@@ -501,6 +501,12 @@ for(const mode of ['no-js','reduced-motion']){
     ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').getAttribute('href')!==null);
     ok(`${mode}: ${route} contour stays still`,await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationName==='none'));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
+    if(route==='/science') {
+      await p.setViewportSize({width:360,height:844});
+      ok(`${mode}: Science cards fit at 360px`,await p.locator('.science-guide').evaluateAll(cards=>cards.every(card=>{const r=card.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;})));
+      await p.setViewportSize({width:390,height:844});
+    }
+
   }
   await ctx.close();
 }
