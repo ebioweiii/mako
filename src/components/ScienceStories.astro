@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import { photoWidths, coverSizes } from '../lib/images';
 import CarouselControls from './CarouselControls.astro';
@@ -8,7 +9,7 @@ import { img } from '../data/images';
 <section id="science" class="science section" aria-labelledby="science-title" data-carousel>
   <div class="science__head container">
     <h2 id="science-title" class="science__title">{science.title}</h2>
-    <a class="btn btn--forest btn--sm science__all" href="#science">View all</a>
+    <a class="btn btn--forest btn--sm science__all" href={url('/science')}>View all</a>
   </div>
   <ul id="science-track" class="scroller science__track" role="list" data-carousel-track tabindex="0" aria-label="Science stories, scrollable">
     {science.posts.map((p) => (
@@ -19,7 +20,7 @@ import { img } from '../data/images';
         <p class="story__tag">{p.tag}</p>
         <div class="story__foot">
           <h3 class="story__title">{p.title}</h3>
-          <a class="btn btn--outline btn--sm story__cta" href="#science">Read Blog Post <span aria-hidden="true">→</span><span class="visually-hidden">: {p.title}</span></a>
+          <a class="btn btn--outline btn--sm story__cta" href={url(p.href)}>Read guide <span aria-hidden="true">→</span><span class="visually-hidden">: {p.title}</span></a>
         </div>
       </li>
     ))}

@@ -59,8 +59,8 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     });
   }
   const header = document.querySelector<HTMLElement>('.site-header');
-  // True while a full-screen dark scene sits under the header.
-  const overDark = () => [...document.querySelectorAll('.is-full[data-header-dark]')].some((el) => {
+  // True while an expanded dark scene or a dedicated dark section sits under the header.
+  const overDark = () => [...document.querySelectorAll('.is-full[data-header-dark], [data-header-dark="always"]')].some((el) => {
     const r = el.getBoundingClientRect();
     return r.top <= 24 && r.bottom >= header!.offsetHeight;
   });
@@ -99,6 +99,10 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   /* Keep the entire navigation surface clear even after scrolling. Only
      individual controls change contrast once the hero has passed. */
   .site-header--overlay.is-over-dark .logo { filter: brightness(0) invert(1) !important; }
+  .site-header.is-over-dark { color:var(--cream); }
+  .site-header.is-over-dark .logo { filter:brightness(0) invert(1); }
+  .site-header.is-over-dark .nav__link, .site-header.is-over-dark .find { background:rgb(247 241 223/.12); }
+  .site-header.is-over-dark .nav__link[aria-current='page'] { background:var(--lime); color:var(--forest); }
   .site-header--overlay.is-on-light { color: var(--forest); }
   .site-header--overlay.is-on-light .logo { filter: brightness(0); }
   .site-header--overlay.is-on-light .nav__link,

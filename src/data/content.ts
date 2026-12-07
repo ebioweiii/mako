@@ -17,9 +17,9 @@ export const announcement = {
 
 export const nav = [
   { label: 'Shop', href: url('/shop') },
-  { label: 'Why Mako?', href: url('/#ritual') },
+  { label: 'Why Mako?', href: url('/why-mako') },
   { label: 'Subscribe & Save 10%', href: url('/shop/mako-daily-5g') },
-  { label: 'Science', href: url('/#science') },
+  { label: 'Science', href: url('/science') },
 ] as const;
 
 export const shopAll = {
@@ -143,12 +143,12 @@ export const productCampaign = {
 
 export const science = {
   title: 'Get the scoop on the science',
-  // Blog posts do not exist yet; links point to /#science until they do.
+  // Homepage story cards lead to the relevant guide on the Science or Why Mako page.
   posts: [
-    { tag: 'Sports & Fitness', title: 'Why Your Routine May Need a Reset', img: 'reset' },
-    { tag: 'Wellness & Lifestyle', title: 'Matcha Meets Muscle', img: 'matcha' },
-    { tag: 'Sports & Fitness', title: '5G: The Secret Explained', img: '5g' },
-    { tag: 'Wellness & Lifestyle', title: 'Rituals: Choosing What’s Best', img: 'rituals' },
+    { tag: 'Sports & Fitness', title: 'Why Your Routine May Need a Reset', img: 'reset', href: '/why-mako#daily-ritual' },
+    { tag: 'Wellness & Lifestyle', title: 'Matcha Meets Muscle', img: 'matcha', href: '/science#matcha' },
+    { tag: 'Sports & Fitness', title: '5G: The Secret Explained', img: '5g', href: '/science#creatine' },
+    { tag: 'Wellness & Lifestyle', title: 'Rituals: Choosing What’s Best', img: 'rituals', href: '/why-mako#daily-ritual' },
   ],
 };
 
@@ -178,7 +178,7 @@ export const footer = {
     { title: 'Shop', links: [{ label: 'Shop all', href: url('/shop') }, { label: 'Mako Daily 5G', href: url('/shop/mako-daily-5g') }, { label: 'Reviews', href: url('/shop/mako-daily-5g') }, { label: 'Store Locator', href: url('/#find') }] },
     { title: 'Account', links: [{ label: 'Your Bag', href: url('/cart') }, { label: 'Checkout', href: url('/checkout') }] },
     { title: 'Support', links: [{ label: 'FAQ', href: url('/#faq') }, { label: 'Shipping & Returns', href: url('/#faq') }, { label: 'Support Center', href: url('/#faq') }] },
-    { title: 'Company', links: [{ label: 'About Us', href: url('/#ritual') }, { label: 'Science', href: url('/#science') }, { label: 'Contact Us', href: url('/#faq') }] },
+    { title: 'Company', links: [{ label: 'About Us', href: url('/why-mako') }, { label: 'Science', href: url('/science') }, { label: 'Contact Us', href: url('/#faq') }] },
   ],
   legal: '© 2026 Mako All Rights Reserved',
   legalLinks: ['Accessibility', 'Terms of Use', 'Privacy Policy'],
@@ -191,4 +191,72 @@ export const offer = {
   body: 'and up to $100 worth of vouchers and Mako shaker cups. Save up to $30!',
   cta: 'Claim your offer',
   dismiss: 'No thanks',
+};
+
+// Draft editorial copy for the new brand pages. Ingredient amounts come from
+// the existing label data; no Mako-specific clinical trial is implied.
+export const whyMako = {
+  eyebrow: 'Why Mako',
+  title: ['Made for the way', 'you show up.'],
+  intro: 'Early starts. Fresh air. One more rep. Or simply a moment to yourself. Mako brings matcha and creatine into one daily ritual, made to fit the life you actually live.',
+  primary: 'Find your ritual', secondary: 'Explore the science',
+  imageAlt: 'Athlete holding a Mako Daily 5G tub towards the camera',
+  formula: 'Matcha + creatine. One daily ritual.',
+  principlesTitle: 'Small habits. Your kind of progress.',
+  principlesIntro: 'A daily ritual can be simple. Start with a familiar moment, and make it your own.',
+  principles: [
+    { n: '01', title: 'Keep it simple.', body: 'Matcha and creatine together, without another complicated step in your day.' },
+    { n: '02', title: 'Make room for you.', body: 'A morning pause, a pre-training moment or a familiar habit in a busy week.' },
+    { n: '03', title: 'Go at your pace.', body: 'Your ritual belongs to you. Consistency can look different from one person to the next.' },
+  ],
+  momentsTitle: 'For the everyday in every athlete.',
+  moments: [
+    { title: 'On the move.', alt: 'Runner crossing a blue track', icon: 'bolt' },
+    { title: 'In your element.', alt: 'Tennis player at the net in daylight', icon: 'focus' },
+    { title: 'At your own pace.', alt: 'Athlete stretching against a blue sky', icon: 'flex' },
+  ],
+  storyTag: 'The winning side', storyTitle: 'The habit behind the highlights.',
+  storyBody: 'Some days you chase a personal best. Other days, showing up is the win. We believe the moments in between matter too: the preparation, the pause and the small routines you come back to.',
+  storyAfter: 'That’s the space Mako is made for: a simple ritual within the life you already live.',
+  storyAlt: 'Athlete walking on grass with a steel Mako shaker',
+  stepsTag: 'Make it a ritual', stepsTitle: 'A little moment. Every day.',
+  steps: [
+    { title: 'Start with your scoop.', body: 'Use the serving directions on your Mako product label.' },
+    { title: 'Mix it your way.', body: 'Make your drink according to the pack instructions, and take a moment to enjoy it.' },
+    { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.' },
+  ],
+  nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
+};
+
+export const sciencePage = {
+  eyebrow: 'The science', title: ['Get to know', 'your daily scoop.'],
+  intro: 'Two ingredients at the heart of Mako Daily 5G. A closer look at what they are, why they’re paired, and how to read the research.',
+  heroAlt: 'Green matcha powder and white creatine powder in bowls',
+  formulaTag: 'Inside Mako Daily 5G', formulaTitle: 'Two key ingredients. One simple ritual.',
+  formulaIntro: 'The current Mako Daily 5G formula lists 1.5g of matcha and 5g of creatine monohydrate per scoop. Always check your pack for the full ingredient list and serving directions.',
+  ingredients: [
+    { id: 'matcha', n: '01', title: 'Matcha', amount: '1.5g', subtitle: 'Ceremonial-grade matcha', body: 'Matcha is powdered green tea from Camellia sinensis. It contains caffeine, so your personal caffeine intake and sensitivity are worth considering when choosing your daily routine.', note: 'The green-tea ingredient', source: 'NCCIH · Green tea', href: 'https://www.nccih.nih.gov/health/green-tea' },
+    { id: 'creatine', n: '02', title: 'Creatine monohydrate', amount: '5g', subtitle: 'Creatine monohydrate', body: 'Creatine is a compound involved in the body’s energy system. Research on supplementation often looks at repeated, short bursts of high-intensity exercise, alongside training.', note: 'The creatine ingredient', source: 'ISSN · Creatine position stand', href: 'https://doi.org/10.1186/s12970-017-0173-z' },
+  ],
+  amountLabel: 'Per scoop · current formula',
+  contextTag: 'Evidence, in context', contextTitle: 'Good questions belong in a good routine.',
+  context: [
+    { n: '01', title: 'Start with the ingredient.', body: 'Ingredient research helps explain how a compound is studied. It is not the same as a clinical trial of the finished Mako formula.' },
+    { n: '02', title: 'Read beyond the headline.', body: 'Who took part? What dose was used? For how long? Training, study design and the outcome measured all affect what a result means.' },
+    { n: '03', title: 'Leave room for the individual.', body: 'Experience varies. Follow your product label, consider your caffeine intake, and get personal guidance if you are unsure what suits you.' },
+  ],
+  readingTag: 'Keep learning', readingTitle: 'A little more behind the scoop.',
+  reading: [
+    { tag: 'Ingredient guide', title: 'Matcha, a closer look.', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/science#matcha', cta: 'Explore matcha' },
+    { tag: 'Ingredient guide', title: 'What’s in the 5g?', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/science#creatine', cta: 'Explore creatine' },
+    { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/why-mako#daily-ritual', cta: 'Find your rhythm' },
+  ],
+  sourcesTitle: 'Read the sources.',
+  sourcesIntro: 'These resources discuss the ingredients, not a clinical evaluation of Mako Daily 5G.',
+  sources: [
+    { title: 'Green Tea', publisher: 'National Center for Complementary and Integrative Health', href: 'https://www.nccih.nih.gov/health/green-tea' },
+    { title: 'Safety and efficacy of creatine supplementation in exercise, sport, and medicine', publisher: 'International Society of Sports Nutrition position stand · 2017', href: 'https://doi.org/10.1186/s12970-017-0173-z' },
+  ],
+  faqTitle: 'Your questions, answered.',
+  nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako',
 };

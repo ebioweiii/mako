@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BrandPageCTA from '../components/BrandPageCTA.astro';
+import FAQ from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import { sciencePage as copy } from '../data/content';
+import { img } from '../data/images';
+import { photoWidths, coverSizes } from '../lib/images';
+import { url } from '../lib/url';
+import '../styles/brand-pages.css';
+---
+<SiteLayout title="The Science — Matcha + creatine — Mako" description={copy.intro}>
+  <section class="science-hero container brand-section" aria-labelledby="science-page-title">
+    <div><p class="brand-kicker">{copy.eyebrow}</p><h1 id="science-page-title" class="brand-title">{copy.title[0]}<br />{copy.title[1]}</h1><p class="brand-intro">{copy.intro}</p>
+      <nav class="science-jumps" aria-label="Explore the science">
+        <a href="#matcha">01 <span>Matcha</span></a><a href="#creatine">02 <span>Creatine</span></a><a href="#sources">03 <span>Sources</span></a>
+      </nav>
+    </div>
+    <div class="brand-photo science-hero__photo"><Image src={img.science.matcha!} alt={copy.heroAlt} width={img.science.matcha!.width} widths={photoWidths(img.science.matcha!)} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" quality={90} /></div>
+  </section>
+  <section class="formula brand-section" aria-labelledby="formula-title">
+    <div class="container">
+      <div class="brand-section-head"><div><p class="brand-kicker">{copy.formulaTag}</p><h2 id="formula-title" class="brand-heading">{copy.formulaTitle}</h2></div><p>{copy.formulaIntro}</p></div>
+      <div class="formula__grid">{copy.ingredients.map(item => <article id={item.id} class:list={['ingredient-guide','brand-anchor',{'ingredient-guide--lime':item.id==='creatine'}]}>
+        <div class="ingredient-guide__top"><span>{item.n} / {item.note}</span><a href="#sources" aria-label={`Sources for ${item.title}`}><Icon name="arrow-right" /></a></div>
+        <h3>{item.title}</h3><p class="ingredient-guide__amount">{item.amount}</p><p class="ingredient-guide__label">{copy.amountLabel}</p>
+        <p class="ingredient-guide__body">{item.body}</p>
+        <a class="brand-link" href={item.href} target="_blank" rel="noopener noreferrer">{item.source}<Icon name="arrow-right" /></a>
+      </article>)}</div>
+    </div>
+  </section>
+  <section class="container brand-section" aria-labelledby="evidence-title">
+    <p class="brand-kicker">{copy.contextTag}</p><h2 id="evidence-title" class="brand-heading evidence-title">{copy.contextTitle}</h2>
+    <div class="brand-grid evidence-grid">{copy.context.map(item => <article class="brand-note-card"><span class="brand-note-card__n">{item.n}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
+  </section>
+  <section class="science-reading brand-section" aria-labelledby="reading-title">
+    <div class="container"><p class="brand-kicker">{copy.readingTag}</p><h2 id="reading-title" class="brand-heading">{copy.readingTitle}</h2>
+      <div class="brand-grid science-reading__grid">{copy.reading.map(item => <a class="brand-photo science-guide" href={url(item.href)}>
+        <Image src={img.science[item.image]!} alt="" width={img.science[item.image]!.width} widths={photoWidths(img.science[item.image]!)} sizes={coverSizes(img.science[item.image]!,[{media:'(max-width: 640px)',width:'92vw',ratio:.8},{width:'32vw',ratio:.8}])} quality={90} loading="lazy" />
+        <span class="science-guide__tag">{item.tag}</span><div class="science-guide__glass"><h3>{item.title}</h3><p>{item.body}</p><span class="science-guide__cta">{item.cta}<Icon name="arrow-right" /></span></div>
+      </a>)}</div>
+    </div>
+  </section>
+  <section id="sources" class="container brand-section brand-anchor" aria-labelledby="sources-title">
+    <div class="brand-section-head"><h2 id="sources-title" class="brand-heading">{copy.sourcesTitle}</h2><p>{copy.sourcesIntro}</p></div>
+    <ol class="science-sources" role="list">{copy.sources.map((item,i) => <li><a href={item.href} target="_blank" rel="noopener noreferrer"><span class="science-sources__n">0{i+1}</span><span><strong>{item.title}</strong><span>{item.publisher}</span></span><Icon name="arrow-right" /></a></li>)}</ol>
+  </section>
+  <section class="science-faq brand-section" aria-labelledby="science-faq-title"><div class="container science-faq__row"><h2 id="science-faq-title" class="brand-heading">{copy.faqTitle}</h2><FAQ compact id="science-questions" /></div></section>
+  <BrandPageCTA title={copy.nextTitle} body={copy.nextBody} label={copy.shopCta} href="/shop" />
+</SiteLayout>
+<style>
+  .science-hero { display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(32px,5vw,80px); align-items:center; padding-top:48px; }
+  .science-hero .brand-intro { margin-top:30px; }
+  .science-hero__photo { aspect-ratio:6/5; background:var(--cream); }
+  .science-jumps { display:flex; flex-wrap:wrap; gap:10px; margin-top:32px; padding:3px; }
+  .science-jumps a { display:inline-flex; gap:12px; align-items:center; border:1px solid var(--line); padding:11px 17px; border-radius:999px; font-size:12px; text-decoration:none; transition:background 220ms ease,transform var(--btn-dur) var(--ease-out); }
+  .science-jumps a span { font-size:14px; }
+  .science-jumps a:hover, .science-jumps a:focus-visible { background:var(--lime); transform:scale(var(--btn-scale)); }
+  .formula { background:var(--linen); }
+  .formula__grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .ingredient-guide { border-radius:24px; padding:clamp(24px,3.5vw,52px); background:var(--cream); display:flex; flex-direction:column; align-items:flex-start; }
+  .ingredient-guide--lime { background:var(--lime); }
+  .ingredient-guide__top { display:flex; justify-content:space-between; align-items:center; width:100%; font-size:12px; gap:16px; margin-bottom:38px; }
+  .ingredient-guide__top a { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; }
+  .ingredient-guide__top :global(.icon) { width:16px; height:16px; transform:rotate(-45deg); }
+  .ingredient-guide h3 { font-family:var(--font-display); font-size:clamp(25px,2.8vw,38px); font-weight:500; line-height:1.12; letter-spacing:-.025em; }
+  .ingredient-guide__amount { font-family:var(--font-display); font-size:clamp(72px,8vw,124px); letter-spacing:-.06em; line-height:1; margin-block:22px 8px; }
+  .ingredient-guide__label { text-transform:uppercase; font-size:11px; letter-spacing:.08em; }
+  .ingredient-guide__body { margin-block:32px; line-height:1.7; max-width:47ch; }
+  .ingredient-guide .brand-link { margin-top:auto; font-size:14px; }
+  .evidence-title { max-width:760px; }
+  .evidence-grid { margin-top:44px; }
+  .science-reading { background:var(--sand); }
+  .science-reading__grid { margin-top:40px; }
+  .science-guide { min-width:0; width:100%; display:block; aspect-ratio:4/5; text-decoration:none; color:white; isolation:isolate; }
+  .science-guide::after { content:''; position:absolute; inset:0; background:linear-gradient(rgb(0 0 0/.16),transparent 40%,rgb(0 0 0/.35)); z-index:-1; }
+  .science-guide :global(img) { position:absolute; inset:0; z-index:-2; }
+  .science-guide__tag { position:absolute; top:24px; left:24px; max-width:calc(100% - 48px); padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:rgb(255 254 249/.88); color:var(--forest); backdrop-filter:blur(12px); text-transform:uppercase; font-size:11px; letter-spacing:.05em; }
+  .science-guide__glass { position:absolute; inset:auto 0 0; padding:24px; background:rgb(36 58 41/.45); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-top:1px solid rgb(255 255 255/.25); }
+  .science-guide h3 { font-family:var(--font-display); font-size:clamp(24px,2.5vw,36px); font-weight:500; line-height:1.07; letter-spacing:-.025em; margin-bottom:14px; }
+  .science-guide p { font-size:14px; color:rgb(255 255 255/.85); line-height:1.45; margin-bottom:22px; }
+  .science-guide__cta { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 15px; border:1px solid rgb(255 255 255/.65); border-radius:999px; font-size:13px; }
+  .science-guide__cta :global(.icon) { width:18px; height:18px; }
+  .science-sources a { display:flex; align-items:center; gap:24px; padding:26px 0; border-top:1px solid var(--line); text-decoration:none; }
+  .science-sources li:last-child a { border-bottom:1px solid var(--line); }
+  .science-sources a > span:not(.science-sources__n) { min-width:0; overflow-wrap:anywhere; }
+  .science-sources__n { font-size:13px; flex-shrink:0; }
+  .science-sources strong { display:block; font-family:var(--font-display); font-size:20px; font-weight:500; line-height:1.3; }
+  .science-sources strong + span { display:block; color:var(--ink-muted); font-size:13px; margin-top:8px; }
+  .science-sources :global(.icon) { width:22px; height:22px; margin-left:auto; flex-shrink:0; transform:rotate(-45deg); }
+  .science-sources a:hover strong { text-decoration:underline; text-underline-offset:5px; }
+  .science-faq { background:var(--linen); }
+  .science-faq__row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,7vw,110px); }
+  .science-faq__row h2 { max-width:10ch; }
+  @media(max-width:1000px) { .science-reading__grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:900px) { .science-hero { grid-template-columns:1fr; } .science-hero__photo { max-width:720px; width:100%; margin-inline:auto; } }
+  @media(max-width:800px) { .science-faq__row { grid-template-columns:1fr; } .science-faq__row h2 { max-width:100%; } }
+  @media(max-width:640px) { .science-reading__grid { grid-template-columns:minmax(0,1fr); } .formula__grid { grid-template-columns:1fr; } .science-guide { min-height:440px; } .science-sources a { gap:16px; } }
+</style>
