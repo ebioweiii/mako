@@ -1,6 +1,6 @@
 # Mako website: Astro rebuild
 
-This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, the shop-all grid at `/shop`, the product page at `/shop/mako-daily-5g`, the bag at `/cart` and the checkout at `/checkout`. Commerce is **demo only** behind the scenes: nothing calls a backend, no payment is taken and no account is created. The site no longer labels the bag and checkout as a demo (owner's decision, 2026-12-04).
+This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, Why Mako at `/why-mako`, Science at `/science`, the shop-all grid at `/shop`, the product page at `/shop/mako-daily-5g`, the bag at `/cart` and the checkout at `/checkout`. Commerce is **demo only** behind the scenes: nothing calls a backend, no payment is taken and no account is created. The site no longer labels the bag and checkout as a demo (owner's decision, 2026-12-04).
 
 The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
@@ -38,6 +38,8 @@ npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every ro
 src/
   layouts/SiteLayout.astro      shared <head>, header, footer, offer modal
   pages/index.astro             homepage (section order follows the brief)
+  pages/why-mako.astro          daily-ritual brand story
+  pages/science.astro           ingredient guides, sources and FAQ
   pages/shop/index.astro        six distinct demo products with search and pagination (ShopCard.astro)
   pages/shop/mako-daily-5g.astro product page: bounded gallery + scrollable panel; ?supply=<slug> preselects a supply
   pages/shop/[product].astro    five additional product pages plus original legacy redirects
@@ -190,3 +192,9 @@ The catalogue now contains Mako Daily 5G, Iced Matcha Latte, Vanilla Matcha, Str
 Search matches product names, categories and short descriptions across the entire collection, ignoring case and accents. Three products appear per page by default; Show 6 reveals all products and hides unnecessary pagination. Search and page-size changes reset the page. Query, page and page size are stored in the URL (`q`, `page`, `perPage`) for refreshes and shared links; invalid pages are clamped. Empty results have a clear-search action. Without JavaScript all six cards remain visible, details remain navigable and product forms retain the bag fallback.
 
 The shop product count sits below the grid beside pagination, and remains visible when showing all six products or zero matches. The top toolbar contains search and a padded page-size selector. The collection heading no longer shows the sample-products line, per owner feedback on 2026-12-05; product data and demo checkout behavior are unchanged.
+
+### Why Mako and Science (2026-12-07)
+
+`/why-mako` tells the daily-ritual story through the existing athlete photography, brand principles and a three-step routine. `/science` introduces matcha and creatine, identifies the existing label amounts, explains the limits of ingredient evidence, links to NCCIH and the 2017 ISSN creatine position stand, and reuses the native FAQ. No new trial outcomes, endorsements or performance percentages were added. New editorial copy is centralised in `content.ts` and should receive the normal merchant copy review before public launch.
+
+Header and Company footer links now open these pages. Homepage science cards link to the relevant ingredient/ritual guide rather than their own carousel; their labels say “Read guide” to match those destinations. The original homepage sections and anchors remain. Both pages reuse the shared footer, buttons, image zoom, cream/forest/lime tokens and local imagery. The CTA contour uses the same 180-second, visibility-gated rotation and remains static without JavaScript or with reduced motion. Content, ingredient anchors and FAQ remain usable without JavaScript.

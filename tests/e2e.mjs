@@ -463,6 +463,48 @@ const context = async (options = {}) => {
   await ctx.close();
 }
 
+// ---------- Why Mako and Science editorial pages ----------
+{
+  const ctx=await context({viewport:{width:1440,height:1000}});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(base+'/shop',{waitUntil:'networkidle'});
+  await p.locator('.nav').getByRole('link',{name:'Why Mako?',exact:true}).click();
+  await p.waitForURL('**/why-mako');
+  ok('Why Mako navigation opens a dedicated page',await p.locator('h1').count()===1 && (await p.locator('h1').innerText()).includes('show up'));
+  ok('Why Mako navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/why-mako');
+  ok('Why Mako keeps the original full athlete image',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
+  ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
+  await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
+  await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-over-dark'));
+  ok('Why Mako navigation stays legible over the forest section',await p.locator('.site-header').evaluate(e=>getComputedStyle(e).color==='rgb(247, 241, 223)'));
+
+  await p.locator('.nav').getByRole('link',{name:'Science',exact:true}).click();await p.waitForURL('**/science');
+  ok('Science navigation opens its own page',await p.locator('h1').count()===1 && await p.locator('#matcha, #creatine, #sources').count()===3);
+  ok('Science navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/science');
+  ok('Science source links reference the ingredient resources',await p.locator('.science-sources a').evaluateAll(links=>links.length===2 && links.every(a=>/^https:\/\//.test(a.href) && a.rel.includes('noopener'))));
+  ok('new Science copy excludes old unsupported statistics and unrelated copy',!/10–20%|11\.35|AG1|gummy|cycle support/i.test(await p.locator('main').innerText()));
+  await p.locator('.science-jumps a[href="#creatine"]').click();
+  await p.waitForFunction(()=>{const y=document.querySelector('#creatine').getBoundingClientRect().top;return y>0&&y<250;});
+  ok('ingredient jump lands below sticky navigation',await p.locator('#creatine').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().height));
+  const faq=p.locator('[data-faq] details').nth(1);await faq.locator('summary').focus();await p.keyboard.press('Enter');await p.waitForTimeout(350);
+  ok('Science FAQ opens with keyboard',await faq.getAttribute('open')!==null);
+  await p.locator('.brand-cta').scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('.brand-cta').dataset.playing==='true');
+  ok('shared brand contour moves only while on screen',await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationDuration==='180s' && getComputedStyle(e,'::before').animationPlayState==='running'));
+  ok('Science shop CTA uses the shop route',await p.locator('.brand-cta a').getAttribute('href')==='/shop');
+  await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.screenshot({path:out+'/science-desktop.jpg',type:'jpeg',quality:80});
+  ok('new brand pages have no page errors',errors.length===0,errors.join('; '));await ctx.close();
+}
+for(const mode of ['no-js','reduced-motion']){
+  const ctx=await b.newContext({viewport:{width:390,height:844},javaScriptEnabled:mode!=='no-js',reducedMotion:'reduce'});const p=await ctx.newPage();
+  for(const route of ['/why-mako','/science']){
+    await p.goto(base+route,{waitUntil:'networkidle'});
+    ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').getAttribute('href')!==null);
+    ok(`${mode}: ${route} contour stays still`,await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationName==='none'));
+    await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
+  }
+  await ctx.close();
+}
+
 // ---------- Stable athlete photo works without video support ----------
 for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
   const ctx = await context({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
@@ -481,7 +523,7 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
 
 // ---------- The shared footer behaves like the homepage on every route ----------
 let footerReference;
-for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout']) {
+for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', '/why-mako', '/science']) {
   const ctx = await context({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(base + route, { waitUntil: 'domcontentloaded' });

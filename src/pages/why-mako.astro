@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import BrandPageCTA from '../components/BrandPageCTA.astro';
+import Icon from '../components/Icon.astro';
+import { whyMako as copy } from '../data/content';
+import { img } from '../data/images';
+import { photoWidths } from '../lib/images';
+import { url } from '../lib/url';
+import contour from '../assets/patterns/brand-contour.svg?url';
+import '../styles/brand-pages.css';
+---
+<SiteLayout title="Why Mako — Your daily ritual" description={copy.intro}>
+  <section class="why-hero container brand-section" aria-labelledby="why-title">
+    <div class="why-hero__copy">
+      <p class="brand-kicker">{copy.eyebrow}</p>
+      <h1 id="why-title" class="brand-title">{copy.title[0]}<br />{copy.title[1]}</h1>
+      <p class="brand-intro">{copy.intro}</p>
+      <div class="why-hero__actions"><a class="btn btn--forest" href={url('/shop')}>{copy.primary}<Icon name="arrow-right" /></a><a class="brand-link" href={url('/science')}>{copy.secondary}</a></div>
+    </div>
+    <div class="why-hero__visual" style={`--contour: url("${contour}")`}>
+      <Image src={img.winningModel} alt={copy.imageAlt} width={img.winningModel.width} widths={photoWidths(img.winningModel)} sizes="(max-width: 900px) 90vw, 46vw" loading="eager" quality={90} />
+      <p>{copy.formula}</p>
+    </div>
+  </section>
+  <section class="container brand-section" aria-labelledby="why-principles">
+    <div class="brand-section-head"><h2 id="why-principles" class="brand-heading">{copy.principlesTitle}</h2><p>{copy.principlesIntro}</p></div>
+    <div class="brand-grid">{copy.principles.map(item => <article class="brand-note-card"><span class="brand-note-card__n">{item.n}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
+  </section>
+  <section class="why-moments brand-section" aria-labelledby="why-moments">
+    <div class="container"><h2 id="why-moments" class="brand-heading">{copy.momentsTitle}</h2>
+      <div class="brand-grid">{copy.moments.map((item,i) => <article class="brand-photo why-moment">
+        <Image src={img.ritual[i]!} alt={item.alt} width={img.ritual[i]!.width} widths={photoWidths(img.ritual[i]!)} sizes="(max-width: 640px) 92vw, 32vw" loading="lazy" quality={90} />
+        <span class="why-moment__icon"><Icon name={item.icon} /></span><h3>{item.title}</h3>
+      </article>)}</div>
+    </div>
+  </section>
+  <section data-header-dark="always" class="why-story brand-section" aria-labelledby="why-story">
+    <div class="container why-story__row"><div class="brand-photo why-story__photo"><Image src={img.athleteCampaign} alt={copy.storyAlt} width={img.athleteCampaign.width} widths={photoWidths(img.athleteCampaign)} sizes="(max-width: 800px) 92vw, 44vw" loading="lazy" quality={90} /></div>
+      <div class="why-story__copy"><p class="brand-kicker">{copy.storyTag}</p><h2 id="why-story" class="brand-heading">{copy.storyTitle}</h2><p>{copy.storyBody}</p><p>{copy.storyAfter}</p></div>
+    </div>
+  </section>
+  <section id="daily-ritual" class="container brand-section brand-anchor" aria-labelledby="why-steps">
+    <p class="brand-kicker">{copy.stepsTag}</p><h2 id="why-steps" class="brand-heading">{copy.stepsTitle}</h2>
+    <ol class="brand-grid why-steps" role="list">{copy.steps.map((item,i) => <li class="brand-note-card"><span class="brand-note-card__n">0{i+1}</span><h3>{item.title}</h3><p>{item.body}</p></li>)}</ol>
+  </section>
+  <BrandPageCTA title={copy.nextTitle} body={copy.nextBody} label={copy.secondary} href="/science" />
+</SiteLayout>
+<style>
+  .why-hero { display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(32px,4vw,64px); align-items:center; padding-top:48px; }
+  .why-hero .brand-intro { margin-top:30px; }
+  .why-hero__actions { display:flex; align-items:center; flex-wrap:wrap; gap:24px; margin-top:34px; padding:3px; }
+  .why-hero__actions .btn { gap:24px; }
+  .why-hero__actions :global(.icon) { width:20px; height:20px; }
+  .why-hero__visual { position:relative; isolation:isolate; overflow:hidden; border-radius:24px; background:var(--lime); aspect-ratio:1; padding:38px 20px 0; }
+  .why-hero__visual::before { content:''; position:absolute; inset:-20%; z-index:-1; background:var(--contour) center/contain no-repeat; opacity:.17; }
+  .why-hero__visual :global(img) { width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+  .why-hero__visual p { position:absolute; left:20px; right:20px; bottom:20px; padding:14px 18px; border:1px solid rgb(255 254 249/.5); border-radius:999px; text-align:center; font-size:14px; background:rgb(247 241 223/.75); backdrop-filter:blur(18px); }
+  .why-moments { background:var(--linen); }
+  .why-moments h2 { max-width:760px; margin-bottom:42px; }
+  .why-moment { aspect-ratio:4/5; }
+  .why-moment :global(img) { object-position:center; }
+  .why-moment__icon { position:absolute; top:20px; left:20px; width:50px; height:50px; display:grid; place-items:center; border-radius:50%; background:var(--lime); }
+  .why-moment__icon :global(.icon) { width:24px; height:24px; }
+  .why-moment h3 { position:absolute; inset:auto 0 0; padding:32px 24px 24px; color:white; background:linear-gradient(transparent,rgb(0 0 0/.45)); font-family:var(--font-display); font-size:26px; line-height:1.15; font-weight:500; }
+  .why-story { background:var(--forest); color:var(--cream); }
+  .why-story__row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,7vw,110px); align-items:center; }
+  .why-story__photo { aspect-ratio:5/6; }
+  .why-story__copy > p:not(.brand-kicker) { max-width:43ch; margin-top:26px; font-size:18px; color:rgb(247 241 223/.82); }
+  .why-steps { margin-top:44px; }
+  @media(max-width:900px) { .why-hero { grid-template-columns:1fr; } .why-hero__visual { width:100%; max-width:620px; margin-inline:auto; } }
+  @media(max-width:800px) { .why-story__row { grid-template-columns:1fr; } .why-story__photo { max-height:650px; } }
+</style>
