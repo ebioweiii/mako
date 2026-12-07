@@ -447,9 +447,16 @@ const context = async (options = {}) => {
   await p.screenshot({path:out+'/shop-product-mobile.jpg',type:'jpeg',quality:80});
   for (const width of [768,900]) {
     await p.setViewportSize({width,height:1000});
-    ok(`tablet ${width}: drink photograph is not cropped`, await p.locator('.detail__media img').evaluate(image => {
-      const r=image.getBoundingClientRect(); return Math.abs(r.width/r.height-image.naturalWidth/image.naturalHeight)<.02;
-    }));
+    // A new srcset candidate can briefly clear natural dimensions after a resize.
+    await p.waitForFunction(() => {
+      const image=document.querySelector('.detail__media img');
+      return image?.complete && image.naturalWidth>0 && image.naturalHeight>0;
+    });
+    const photograph=await p.locator('.detail__media img').evaluate(image => {
+      const r=image.getBoundingClientRect();
+      return { width:r.width, height:r.height, naturalWidth:image.naturalWidth, naturalHeight:image.naturalHeight };
+    });
+    ok(`tablet ${width}: drink photograph is not cropped`, Math.abs(photograph.width/photograph.height-photograph.naturalWidth/photograph.naturalHeight)<.02, JSON.stringify(photograph));
   }
 
   await ctx.close();
