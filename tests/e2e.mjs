@@ -342,6 +342,30 @@ const context = async (options = {}) => {
   await p.close();
 }
 
+// ---------- Section entrances (reveal.ts) ----------
+{
+  const ctx = await context({ viewport: { width: 1440, height: 900 } });
+  const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  await p.goto(base + '/why-mako', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(1500);
+  const top = await p.evaluate(() => ({ onScreen: [...document.querySelectorAll('.rv')].filter((e) => e.getBoundingClientRect().top < innerHeight * 0.85).length, below: document.querySelectorAll('.rv').length }));
+  ok('entrances: content on screen at load has arrived', top.onScreen === 0 && top.below > 5, JSON.stringify(top));
+  const target = p.locator('.brand-cta__inner > *').first();
+  ok('entrances: content below the fold waits, hidden and lowered', await target.evaluate((e) => e.classList.contains('rv') && getComputedStyle(e).opacity === '0' && new DOMMatrix(getComputedStyle(e).transform).m42 === 48));
+  await target.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
+  await p.waitForTimeout(400);
+  const mid = await target.evaluate((e) => [+getComputedStyle(e).opacity, new DOMMatrix(getComputedStyle(e).transform).m42]);
+  ok('entrances: it rises and fades in', mid[0] > 0.3 && mid[1] < 30, JSON.stringify(mid));
+  await p.waitForTimeout(1200);
+  ok('entrances: classes clear once arrived', await target.evaluate((e) => !e.classList.contains('rv') && !e.classList.contains('rv-in') && getComputedStyle(e).transform === 'none'));
+  await p.keyboard.press('End');
+  ok('entrances: whole page has arrived after scrolling', await p.waitForFunction(() => document.querySelectorAll('.rv').length === 0, null, { timeout: 4000 }).then(() => true, () => false));
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  ok('entrances: study section enters with the page', await p.evaluate(() => ['.studies__track', '.studies .carousel-controls'].every((s) => document.querySelector(s).classList.contains('rv'))));
+  ok('entrances: no errors', errors.length === 0, errors.join('; '));
+  await ctx.close();
+}
+
 // ---------- Smooth scroll ----------
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });
@@ -353,7 +377,7 @@ const context = async (options = {}) => {
   ok('wheel scroll glides', y1 < 850 && Math.abs(y2 - 900) < 5, `${y1}→${y2}`);
   for (let i = 0; i < 22; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(220); }
   await p.waitForTimeout(1500);
-  const hidden = await p.evaluate(() => [...document.querySelectorAll('main *, .approach *')].filter((e) => e.style.opacity !== '' && Number(e.style.opacity) < 1).map((e) => e.className));
+  const hidden = await p.evaluate(() => [...document.querySelectorAll('main *, .approach *')].filter((e) => (e.style.opacity !== '' && Number(e.style.opacity) < 1) || e.classList.contains('rv')).map((e) => e.className));
   ok('every section has appeared after scrolling', hidden.length === 0, hidden.join(', '));
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(400);
   await p.locator('a[href$="#find"]:visible').first().click(); await p.waitForTimeout(3000);
@@ -390,6 +414,7 @@ const context = async (options = {}) => {
   await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(80);
   ok('RM: study carousel steps instantly, cards stay flat', await p.evaluate((b) => { const t = document.querySelector('#study-track'); const a = t.querySelector('.is-active'); const r = a.getBoundingClientRect(); return a.querySelector('.study__stat').textContent !== b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2 && [...t.children].every((c) => getComputedStyle(c).transform === 'none'); }, rmBefore));
   ok('RM: study carousel does not autoplay', await p.$eval('.studies', (e) => e.dataset.autoplay === 'false'));
+  ok('RM: no section entrances', await p.evaluate(() => !document.querySelector('.rv')));
   ok('RM: no errors', errors.length === 0, errors.join('; '));
   await ctx.close();
 }
@@ -430,6 +455,9 @@ const context = async (options = {}) => {
   await p.hover('.scard:nth-child(2)'); await p.waitForTimeout(750);
   ok('shop image hover zoom stays inside card', await p.$eval('.scard:nth-child(2) .scard__img', e => Math.abs(new DOMMatrix(getComputedStyle(e).transform).a - 1.06) < .002));
   await p.screenshot({ path: out + '/shop-all.jpg', type:'jpeg', quality:80 });
+  // let the pagination row finish its entrance before clicking it
+  await p.$eval('[data-shop-footer]', (e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
+  await p.waitForFunction(() => !document.querySelector('[data-shop-footer]').classList.contains('rv'), null, { timeout: 4000 });
   await p.click('[data-shop-next]');
   ok('pagination shows remaining products', await p.locator('.scard:visible').first().innerText().then(t => t.includes('Strawberry Matcha')) && (await p.textContent('[data-shop-count]')).includes('4–6 of 6') && new URL(p.url()).searchParams.get('page') === '2');
   await p.reload({ waitUntil:'networkidle' });
@@ -490,6 +518,8 @@ const context = async (options = {}) => {
 }
 {
   const ctx=await b.newContext({javaScriptEnabled:false});const p=await ctx.newPage();
+  await p.goto(base+'/why-mako',{waitUntil:'networkidle'});
+  ok('no JS: nothing waits on an entrance', await p.evaluate(() => !document.querySelector('.rv') && [...document.querySelectorAll('main h2')].every((h) => getComputedStyle(h).opacity === '1')));
   await p.goto(base+'/',{waitUntil:'networkidle'});
   ok('no JS: study row scrolls and the featured card keeps Get started', await p.$eval('#study-track', (t) => getComputedStyle(t).overflowX === 'auto' && [...t.querySelectorAll('.study__cta')].filter((c) => getComputedStyle(c).visibility === 'visible').length === 1 && t.children.length === 3));
   await p.goto(base+'/shop',{waitUntil:'networkidle'});

@@ -81,12 +81,16 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Community marquee:** scrolls at 100px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Without JavaScript or with reduced motion the row is simply scrollable.
 - **Offer modal:** first-time homepage visitors see the offer after eight seconds in a visible tab. Opening it records `mako-offer-seen-v1` in localStorage (sessionStorage fallback); returning visitors and customers with a completed demo order are not interrupted. Shop/cart/checkout never open it automatically. The announcement link always reopens it and falls back to `/shop` without JS. Products drop in once per opening, with no falling motion under reduced motion. The dialog makes the background inert, traps focus, closes with Escape, ✕, No thanks or the backdrop, and returns focus to the trigger. Clearing browser storage resets first-visit detection; this is browser-based, not an account system. The CTA opens the demo shop; it does not apply a real discount.
 - **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
-- **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
+- **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
+
+### Section entrances (every page)
+
+`scripts/reveal.ts`, loaded by `SiteLayout`, gives every section an Episode-style entrance: headings, copy, cards and controls fade in while rising 48px over 1.1s (`cubic-bezier(0.16, 1, 0.3, 1)`, expo out), 80ms apart when several arrive together (capped at 6 steps, so a fast scroll never queues a long wait). Content on screen at load plays it straight away; the home hero keeps its own entrance. The list of what rises is `REVEAL` at the top of the script; add a selector there for new sections. Classes are removed once an element has arrived, so hover scaling and the study tilt are untouched. Keyboard focus shows an element at once. Without JS or with reduced motion nothing is hidden.
 
 ### Smooth scroll (home page)
 
-`scripts/smooth.ts` uses Lenis (`lerp` 0.09) with GSAP ScrollTrigger, set up like the Episode site. Bands open to full width, panels grow in and content rises in once. It is off with reduced motion. Touch screens keep native scrolling.
+`scripts/smooth.ts` uses Lenis (`lerp` 0.09) with GSAP ScrollTrigger, set up like the Episode site. Bands open to full width and panels grow in. It is off with reduced motion. Touch screens keep native scrolling.
 
 ### Ambient motion (Figma round 2)
 

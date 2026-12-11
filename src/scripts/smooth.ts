@@ -1,6 +1,7 @@
 /**
  * Home page scrolling, set up like the Episode site: Lenis glides the wheel
- * scroll and GSAP ScrollTrigger eases each section in. Nothing here runs with
+ * scroll and GSAP ScrollTrigger opens the bands and panels. Content entrances
+ * for every page live in reveal.ts. Nothing here runs with
  * reduced motion; touch screens keep their own native scroll.
  */
 import Lenis from 'lenis';
@@ -11,8 +12,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const BANDS = '.winning, .ingredients';
 /** Panels that grow into place. */
 const PANELS = '.winning__visual, .pcamp__frame, .faqs__media';
-/** Content that rises in once. */
-const RISE = '.ritual .intro, .ritual .cards > li, .winning__copy, .studies__track, .facts, .detail, #community [data-marquee-viewport], .science__head, .science__track, .faqs__title, .faq-list';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,20 +55,7 @@ function start(): () => void {
         scale: 1, y: 0, ease: 'power2.out',
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: 0.8 },
       }));
-    // Only what is still below the screen, so nothing visible blinks out.
-    const below = gsap.utils.toArray<HTMLElement>(RISE).filter((el) => el.getBoundingClientRect().top > innerHeight);
-    gsap.set(below, { y: 48, opacity: 0 });
-    ScrollTrigger.batch(below, {
-      start: 'top 92%', once: true,
-      onEnter: (batch) => gsap.to(batch, { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.08, overwrite: true, clearProps: 'transform,opacity' }),
-    });
   });
-  // Keyboard focus must never land on something still waiting to appear.
-  const onFocus = (e: FocusEvent) => {
-    const el = (e.target as Element).closest?.(RISE);
-    if (el) gsap.set(el, { clearProps: 'transform,opacity' });
-  };
-  document.addEventListener('focusin', onFocus);
   const refresh = () => ScrollTrigger.refresh();
   window.addEventListener('load', refresh);
   document.documentElement.dataset.smooth = 'true';
@@ -77,7 +63,6 @@ function start(): () => void {
   return () => {
     delete document.documentElement.dataset.smooth;
     document.removeEventListener('click', onClick);
-    document.removeEventListener('focusin', onFocus);
     window.removeEventListener('load', refresh);
     gsap.ticker.remove(tick);
     ctx.revert();
