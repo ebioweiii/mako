@@ -317,6 +317,20 @@ const context = async (options = {}) => {
   await ctx.close();
 }
 
+// ---------- Science row on wide screens ----------
+{
+  const p = await b.newPage({ viewport: { width: 2560, height: 1100 } });
+  await p.goto(base + '/', { waitUntil: 'networkidle' });
+  const row = await p.evaluate(() => {
+    const head = document.querySelector('.science__head').getBoundingClientRect();
+    const cards = [...document.querySelectorAll('#science-track > li')].map((c) => c.getBoundingClientRect());
+    const last = cards.at(-1);
+    return { aligned: Math.abs(cards[0].left - head.left) < 30 && Math.abs(last.right - head.right) < 30, even: cards.every((c) => Math.abs(c.width - cards[0].width) < 1), arrows: getComputedStyle(document.querySelector('.science .carousel-controls')).display };
+  });
+  ok('wide screens: science cards fill the row under the heading', row.aligned && row.even && row.arrows === 'none', JSON.stringify(row));
+  await p.close();
+}
+
 // ---------- Smooth scroll ----------
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });

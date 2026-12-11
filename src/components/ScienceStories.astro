@@ -121,6 +121,32 @@ import { img } from '../data/images';
     transform-origin: left center;
   }
 
+  /*
+   * Wide screens: all four cards fit, so the row stops being a carousel. The
+   * heading and cards share one centred width, the cards share it equally and
+   * the arrows are hidden.
+   */
+  @media (min-width: 1600px) {
+    .science__head,
+    .science__track {
+      max-width: calc(var(--max-wide) + 2 * var(--gutter));
+      margin-inline: auto;
+    }
+    .science__head {
+      padding-right: var(--gutter);
+    }
+    .science__track {
+      overflow-x: visible;
+    }
+    .story {
+      flex: 1 1 0;
+      width: auto;
+    }
+    .science :global(.carousel-controls) {
+      display: none;
+    }
+  }
+
   @media (max-width: 720px) {
     .story {
       width: 74vw;
