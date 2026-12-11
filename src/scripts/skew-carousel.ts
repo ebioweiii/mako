@@ -1,22 +1,24 @@
 /**
- * Centred, looping study carousel whose cards lean as they slide.
+ * Centred, looping study carousel with a 3D tilt.
  *
  * The row stays a native scroller (swipe, trackpad and keyboard still work).
  * With JS it is centred on one card at a time: that card is marked
  * `.is-active` and is the only one showing its button. Copies of the cards
  * sit before and after the real set, so the row loops without an end.
  *
- * While the row moves, every card leans (skewX) in proportion to its speed
- * and settles upright when it stops. It steps to the next card on its own
+ * The centred card faces forward; the cards either side turn in towards it
+ * (rotateY) and sit further back, and the tilt follows the scroll position, so
+ * cards swing round as they slide. It steps to the next card on its own
  * every few seconds, waiting while the pointer or keyboard focus is inside and
- * for a moment after the visitor scrolls. With reduced motion there is no
- * lean, no autoplay and arrow steps are instant.
+ * for a moment after the visitor scrolls. With reduced motion the cards stay
+ * flat, there is no autoplay and arrow steps are instant.
  */
 import { initMotion } from './motion';
 
 const DURATION = 900; // ms per step
 const AUTOPLAY = 4500; // ms between automatic steps
-const MAX_SKEW = 9; // degrees
+const MAX_TILT = 45; // degrees a neighbouring card turns in
+const DEPTH = 420; // px a neighbouring card sits back
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -118,30 +120,27 @@ export function initSkewCarousel(root: HTMLElement): void {
   track.addEventListener('pointerdown', stop, { passive: true });
   track.addEventListener('wheel', stop, { passive: true });
 
-  // ---- lean while moving ----
-  let lastX = track.scrollLeft;
-  let skew = 0;
-  let leanRaf = 0;
-  const lean = () => {
+  // ---- 3D tilt: the centred card faces forward, neighbours turn in towards it ----
+  let tiltRaf = 0;
+  const tilt = () => {
+    tiltRaf = 0;
+    const list = cards();
+    const step = list[1]!.offsetLeft - list[0]!.offsetLeft;
     const x = track.scrollLeft;
-    const v = x - lastX;
-    lastX = x;
-    const target = Math.max(-MAX_SKEW, Math.min(MAX_SKEW, -v * 0.35));
-    skew += (target - skew) * 0.18;
-    if (Math.abs(skew) < 0.02 && Math.abs(v) < 0.1) {
-      skew = 0;
-      track.style.removeProperty('--skew');
-      leanRaf = 0;
-      return;
-    }
-    track.style.setProperty('--skew', `${skew.toFixed(3)}deg`);
-    leanRaf = requestAnimationFrame(lean);
+    list.forEach((el) => {
+      const d = (centreOf(el) - x) / step; // 0 = centred, ±1 = next card along
+      if (Math.abs(d) > 2.5) return;
+      const k = Math.max(-1, Math.min(1, d));
+      el.style.setProperty('--ry', `${(-k * MAX_TILT).toFixed(2)}deg`);
+      el.style.setProperty('--tz', `${(-Math.abs(k) * DEPTH).toFixed(1)}px`);
+    });
   };
+  const queueTilt = () => { if (!reduce.matches && !tiltRaf) tiltRaf = requestAnimationFrame(tilt); };
 
   let settle = 0;
   track.addEventListener('scroll', () => {
     markActive();
-    if (!reduce.matches && !leanRaf) { lastX = track.scrollLeft; leanRaf = requestAnimationFrame(lean); }
+    queueTilt();
     // once a swipe or trackpad scroll settles, step back onto the real set
     clearTimeout(settle);
     settle = window.setTimeout(() => { if (!raf) recentre(); }, 160);
@@ -177,6 +176,7 @@ export function initSkewCarousel(root: HTMLElement): void {
     track.scrollLeft = centreOf(cards()[n + (active >= 0 ? ((active % n) + n) % n : startAt)]!);
     requestAnimationFrame(() => track.classList.remove('is-animating'));
     markActive();
+    queueTilt();
   };
   place();
   let width = track.clientWidth;

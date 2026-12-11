@@ -120,25 +120,26 @@ const context = async (options = {}) => {
   ok('FAQ expands', await second.evaluate((d) => d.open));
   await second.locator('summary').click(); await p.waitForTimeout(450);
   ok('FAQ collapses', !(await second.evaluate((d) => d.open)));
-  // study carousel: centred, looping, cards lean while moving, only the centred card shows its button
+  // study carousel: centred, looping, 3D tilt (centre flat, neighbours turned in), only the centred card shows its button
   await p.locator('#study-track').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   const study = () => p.evaluate(() => {
     const t = document.querySelector('#study-track'); const a = t.querySelector('.study.is-active'); const r = a.getBoundingClientRect(); const tr = t.getBoundingClientRect();
     return { x: t.scrollLeft, stat: a.querySelector('.study__stat').textContent, real: !a.inert, off: Math.abs(r.left + r.width / 2 - (tr.left + tr.width / 2)),
       ctas: [...t.querySelectorAll('.study__cta')].filter((c) => getComputedStyle(c).visibility === 'visible').map((c) => c.closest('.study') === a),
-      skew: parseFloat(t.style.getPropertyValue('--skew')) || 0 };
+      ry: parseFloat(a.style.getPropertyValue('--ry')) || 0, nextRy: parseFloat(a.nextElementSibling.style.getPropertyValue('--ry')) || 0, prevRy: parseFloat(a.previousElementSibling.style.getPropertyValue('--ry')) || 0 };
   });
   const s0 = await study();
   ok('study carousel starts centred on the featured card', s0.stat === '+11.35 kg' && s0.real && s0.off < 2, JSON.stringify(s0));
   ok('only the centred study card shows Get started', s0.ctas.length === 1 && s0.ctas[0], JSON.stringify(s0.ctas));
+  ok('study cards either side turn in towards the centred one', Math.abs(s0.ry) < 0.5 && s0.prevRy > 30 && s0.nextRy < -30, JSON.stringify(s0));
   await p.click('.studies [data-carousel-next]');
   await p.waitForTimeout(350);
   const s1 = await study();
-  ok('study carousel animates and cards lean while moving', s1.x > s0.x && Math.abs(s1.skew) > 0.5, JSON.stringify(s1));
-  // wait for the step to finish and the lean to settle (slower on CI)
-  await p.waitForFunction(() => { const t = document.querySelector('#study-track'); return !t.classList.contains('is-animating') && !t.style.getPropertyValue('--skew'); }, null, { timeout: 4000 }).catch(() => {});
+  ok('study carousel animates and cards swing round while moving', s1.x > s0.x && Math.abs(s1.ry) > 5, JSON.stringify(s1));
+  // wait for the step to finish (slower on CI)
+  await p.waitForFunction(() => !document.querySelector('#study-track').classList.contains('is-animating'), null, { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(100);
   const s2 = await study();
-  ok('study carousel lands centred on the next card, upright', s2.stat === '2–4 lb' && s2.real && s2.off < 2 && s2.skew === 0 && s2.ctas.length === 1 && s2.ctas[0], JSON.stringify(s2));
+  ok('study carousel lands centred on the next card, facing forward', s2.stat === '2–4 lb' && s2.real && s2.off < 2 && Math.abs(s2.ry) < 0.5 && s2.ctas.length === 1 && s2.ctas[0], JSON.stringify(s2));
   for (let i = 0; i < 3; i++) { await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(1200); }
   const s3 = await study();
   ok('study carousel loops past the last card', s3.stat === '2–4 lb' && s3.real && s3.off < 2, JSON.stringify(s3));
@@ -387,7 +388,7 @@ const context = async (options = {}) => {
   ok('RM: no button scaling', (await p.$eval('.hero .btn', (e) => new DOMMatrix(getComputedStyle(e).transform).a)) === 1);
   const rmBefore = await p.$eval('#study-track .is-active .study__stat', (e) => e.textContent);
   await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(80);
-  ok('RM: study carousel steps instantly, without leaning', await p.evaluate((b) => { const t = document.querySelector('#study-track'); const a = t.querySelector('.is-active'); const r = a.getBoundingClientRect(); return a.querySelector('.study__stat').textContent !== b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2 && !t.style.getPropertyValue('--skew'); }, rmBefore));
+  ok('RM: study carousel steps instantly, cards stay flat', await p.evaluate((b) => { const t = document.querySelector('#study-track'); const a = t.querySelector('.is-active'); const r = a.getBoundingClientRect(); return a.querySelector('.study__stat').textContent !== b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2 && [...t.children].every((c) => getComputedStyle(c).transform === 'none'); }, rmBefore));
   ok('RM: study carousel does not autoplay', await p.$eval('.studies', (e) => e.dataset.autoplay === 'false'));
   ok('RM: no errors', errors.length === 0, errors.join('; '));
   await ctx.close();

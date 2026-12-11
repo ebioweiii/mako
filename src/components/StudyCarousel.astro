@@ -63,18 +63,27 @@ import { img } from '../data/images';
   }
 
   /*
-   * With JS (skew-carousel.ts) the row centres one card at a time. Cards lean
-   * by --skew while the row moves; the lean is set per frame, so no transition.
+   * With JS (skew-carousel.ts) the row centres one card at a time. The centred
+   * card faces forward; the others turn in (--ry) and sit back (--tz). Both
+   * follow the scroll position per frame, so there is no transition.
    */
   .studies[data-enhanced] .studies__track {
     --side: calc((100% - var(--study-w)) / 2);
     padding-inline: var(--side);
+    padding-block: 12px;
     scroll-padding-inline: 0;
   }
 
   .studies[data-enhanced] .study {
     scroll-snap-align: center;
-    transform: skewX(var(--skew, 0deg));
+    transform: perspective(1600px) translateZ(var(--tz, 0px)) rotateY(var(--ry, 0deg));
+    backface-visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studies[data-enhanced] .study {
+      transform: none;
+    }
   }
 
   /*
