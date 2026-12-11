@@ -6,18 +6,18 @@ import CarouselControls from './CarouselControls.astro';
 import { studies } from '../data/content';
 import { img } from '../data/images';
 ---
-<section class="studies" aria-labelledby="studies-title" data-carousel data-motion data-drift>
+<section class="studies" aria-labelledby="studies-title" data-skew-carousel data-motion>
   <h2 id="studies-title" class="visually-hidden">What creatine research reports</h2>
-  <ul id="study-track" class="scroller studies__track" role="list" data-carousel-track tabindex="0" aria-label="Study highlights, scrollable">
+  <ul id="study-track" class="scroller studies__track" role="list" data-skew-track tabindex="0" aria-label="Study highlights, scrollable">
     {studies.map((s, i) => (
-      <li class="study zoom-card">
+      <li class="study zoom-card" data-featured={s.cta ? '' : undefined}>
         <div class="zoom-card__media">
           <Image src={img.studies[i]!} alt={s.alt} width={img.studies[i]!.width} quality={90} widths={photoWidths(img.studies[i]!)} sizes={coverSizes(img.studies[i]!, [{ media: '(max-width: 720px)', width: '86vw', ratio: 4 / 4.6 }, { width: 'clamp(280px, 45.8vw, 820px)', ratio: 660 / 641 }])} loading="lazy" />
         </div>
         <p class="study__stat">{s.stat}</p>
         <div class="study__foot">
           <p class="study__body">{s.body}</p>
-          {s.cta && <a class="btn btn--lime btn--sm" href={url('/shop')}>Get started</a>}
+          <a class="btn btn--lime btn--sm study__cta" href={url('/shop')}>Get started</a>
         </div>
       </li>
     ))}
@@ -26,18 +26,18 @@ import { img } from '../data/images';
 </section>
 
 <script>
-  import '../scripts/carousel';
-  import '../scripts/drift';
+  import '../scripts/skew-carousel';
 </script>
 
 <style>
   .studies {
     background: linear-gradient(to bottom, #fffdfb, var(--stone));
     padding-block: clamp(56px, 6vw, 88px) clamp(48px, 5vw, 72px);
+    --study-w: clamp(280px, 45.8vw, 820px);
   }
 
   .study {
-    width: clamp(280px, 45.8vw, 820px);
+    width: var(--study-w);
     aspect-ratio: 660 / 641;
     display: flex;
     flex-direction: column;
@@ -62,9 +62,43 @@ import { img } from '../data/images';
     pointer-events: none;
   }
 
-  /* The drift moves the row by hand, so snapping waits until it stops. */
-  .studies[data-drifting='true'] .studies__track {
-    scroll-snap-type: none;
+  /*
+   * With JS (skew-carousel.ts) the row centres one card at a time. Cards lean
+   * by --skew while the row moves; the lean is set per frame, so no transition.
+   */
+  .studies[data-enhanced] .studies__track {
+    --side: calc((100% - var(--study-w)) / 2);
+    padding-inline: var(--side);
+    scroll-padding-inline: 0;
+  }
+
+  .studies[data-enhanced] .study {
+    scroll-snap-align: center;
+    transform: skewX(var(--skew, 0deg));
+  }
+
+  /*
+   * Only the centred card shows its button. Hidden buttons keep their space,
+   * so every card stays the same, and visibility keeps them out of the tab
+   * order. Without JS the featured card shows its button, as before.
+   */
+  .study__cta {
+    visibility: hidden;
+    opacity: 0;
+    transition: transform var(--btn-dur) var(--ease-soft), opacity 320ms var(--ease-soft), visibility 0s linear 320ms;
+  }
+
+  .studies:not([data-enhanced]) .study[data-featured] .study__cta,
+  .study.is-active .study__cta {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .study__cta {
+      transition: none;
+    }
   }
 
   .study__stat {
@@ -89,8 +123,10 @@ import { img } from '../data/images';
   }
 
   @media (max-width: 720px) {
+    .studies {
+      --study-w: 86vw;
+    }
     .study {
-      width: 86vw;
       aspect-ratio: 4 / 4.6;
     }
   }
