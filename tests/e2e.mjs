@@ -353,7 +353,10 @@ const context = async (options = {}) => {
   const target = p.locator('.brand-cta__inner > *').first();
   ok('entrances: content below the fold waits, hidden and lowered', await target.evaluate((e) => e.classList.contains('rv') && getComputedStyle(e).opacity === '0' && new DOMMatrix(getComputedStyle(e).transform).m42 === 48));
   await target.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
-  await p.waitForTimeout(400);
+  await p.waitForFunction((e) => e.classList.contains('rv-in'), await target.elementHandle(), { timeout: 4000 });
+  // The observer staggers a batch by up to 480ms; sample 400ms into this element’s animation.
+  const entranceDelay = await target.evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue('--rv-delay')) || 0);
+  await p.waitForTimeout(entranceDelay + 400);
   const mid = await target.evaluate((e) => [+getComputedStyle(e).opacity, new DOMMatrix(getComputedStyle(e).transform).m42]);
   ok('entrances: it rises and fades in', mid[0] > 0.3 && mid[1] < 30, JSON.stringify(mid));
   await p.waitForTimeout(1200);
@@ -537,7 +540,7 @@ const context = async (options = {}) => {
   await p.waitForURL('**/why-mako');
   ok('Why Mako navigation opens a dedicated page',await p.locator('h1').count()===1 && (await p.locator('h1').innerText()).includes('show up'));
   ok('Why Mako navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/why-mako');
-  ok('Why Mako keeps the original full athlete image',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
+  ok('Why Mako shows the full athlete portrait',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));

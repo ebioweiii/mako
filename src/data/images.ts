@@ -1,3 +1,10 @@
+import whyHero from '../assets/mako/why/hero.webp';
+import whyMove from '../assets/mako/why/move.webp';
+import whyElement from '../assets/mako/why/element.webp';
+import whyPace from '../assets/mako/why/pace.webp';
+import whyStory from '../assets/mako/why/story.webp';
+export const whyImages = { hero: whyHero, moments: [whyMove, whyElement, whyPace], story: whyStory };
+
 /** Local, optimisable image sources. See ASSETS.md for origin and intended use. */
 import hero from '../assets/mako/hero-athlete-blue-sky.png';
 import pressGoop from '../assets/mako/press-goop.png';
