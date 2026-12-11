@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import BrandPageCTA from '../components/BrandPageCTA.astro';
+import RitualTimeline from '../components/RitualTimeline.astro';
 import Icon from '../components/Icon.astro';
 import { whyMako as copy } from '../data/content';
 import { whyImages } from '../data/images';
@@ -23,10 +24,7 @@ import '../styles/brand-pages.css';
       <p>{copy.formula}</p>
     </div>
   </section>
-  <section class="container brand-section" aria-labelledby="why-principles">
-    <div class="brand-section-head"><h2 id="why-principles" class="brand-heading">{copy.principlesTitle}</h2><p>{copy.principlesIntro}</p></div>
-    <div class="brand-grid">{copy.principles.map(item => <article class="brand-note-card"><span class="brand-note-card__n">{item.n}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div>
-  </section>
+  <RitualTimeline />
   <section class="why-moments brand-section" aria-labelledby="why-moments">
     <div class="container"><h2 id="why-moments" class="brand-heading">{copy.momentsTitle}</h2>
       <div class="brand-grid">{copy.moments.map((item,i) => <article class="brand-photo why-moment">

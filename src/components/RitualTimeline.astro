@@ -1,0 +1,290 @@
+---
+/**
+ * Why Mako principles as a scroll timeline (pattern modelled on daytwo.app).
+ * A sticky heading on the left; on the right a rail runs down the steps. As
+ * the page scrolls the rail fills, a matcha-coloured streak rides its tip, and
+ * each step's Mako leaf marker pops with two ripples as the streak reaches it.
+ * Without JS the rail shows full and still; with reduced motion it is full,
+ * with no streak and no ripples.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { whyMako as copy } from '../data/content';
+import { whyImages } from '../data/images';
+import { photoWidths } from '../lib/images';
+import contour from '../assets/patterns/brand-contour.svg?url';
+---
+<section class="ritual-timeline container brand-section" aria-labelledby="why-principles" data-ritual-timeline>
+  <div class="ritual-timeline__head">
+    <h2 id="why-principles" class="brand-heading">{copy.principlesTitle}</h2>
+    <p>{copy.principlesIntro}</p>
+  </div>
+  <div class="ritual-timeline__body">
+    <span class="ritual-timeline__rail" aria-hidden="true">
+      <span class="ritual-timeline__line"></span>
+      <span class="ritual-timeline__fill"></span>
+      <span class="ritual-timeline__front"></span>
+    </span>
+    <ol class="ritual-timeline__steps" role="list">
+      {copy.principles.map((item, i) => (
+        <li class="ritual-timeline__step">
+          <span class="ritual-timeline__mark" data-ritual-mark aria-hidden="true">
+            <span class="ritual-timeline__wave"></span>
+            <span class="ritual-timeline__wave ritual-timeline__wave--echo"></span>
+            <span class="ritual-timeline__bump"><Icon name="logo-leaf" /></span>
+          </span>
+          <p class="ritual-timeline__text"><strong>{item.title}</strong> <span>{item.body}</span></p>
+          <div class="ritual-timeline__card zoom-card" style={`--contour: url("${contour}")`}>
+            <div class="ritual-timeline__window">
+              <Image src={whyImages.principles[i]!} alt={item.alt} width={whyImages.principles[i]!.width} widths={photoWidths(whyImages.principles[i]!)} sizes="(max-width: 900px) 84vw, 560px" loading="lazy" quality={85} />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import '../scripts/ritual-timeline';
+</script>
+
+<style>
+  .ritual-timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42rem);
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .ritual-timeline__head {
+    position: sticky;
+    top: 140px;
+    align-self: start;
+  }
+
+  .ritual-timeline__head p {
+    margin-top: 24px;
+    max-width: 34ch;
+    color: var(--ink-muted);
+    font-size: clamp(16px, 1.1vw, 18px);
+    line-height: 1.6;
+  }
+
+  .ritual-timeline__body {
+    position: relative;
+  }
+
+  /* ---- rail ---- */
+  .ritual-timeline__rail {
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    left: 13px;
+    width: 9px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ritual-timeline__line,
+  .ritual-timeline__fill {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 1px;
+    translate: -50% 0;
+  }
+
+  .ritual-timeline__line {
+    background: rgb(36 58 41 / 0.12);
+  }
+
+  .ritual-timeline__fill {
+    background: rgb(36 58 41 / 0.5);
+    transform-origin: top;
+    transform: scaleY(var(--p, 1));
+  }
+
+  /* The streak at the tip of the fill: cream into lime into forest. */
+  .ritual-timeline__front {
+    position: absolute;
+    top: calc(var(--p, 1) * 100%);
+    left: 50%;
+    width: 2px;
+    height: 7rem;
+    translate: -50% -100%;
+    border-radius: 0 0 999px 999px;
+    background: linear-gradient(to bottom, transparent, var(--cream) 30%, var(--lime) 62%, #5c8a3a 86%, transparent);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-live] .ritual-timeline__front {
+    opacity: 1;
+  }
+
+  /* ---- steps ---- */
+  .ritual-timeline__steps {
+    position: relative;
+    display: grid;
+  }
+
+  .ritual-timeline__step {
+    position: relative;
+    padding: 0 0 clamp(64px, 7vw, 104px) 56px;
+  }
+
+  .ritual-timeline__step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The Mako leaf marker: the emblem from the logo. */
+  .ritual-timeline__mark {
+    position: absolute;
+    top: -4px;
+    left: 8px;
+    display: grid;
+    width: 19px;
+    height: 36px;
+    isolation: isolate;
+    color: var(--forest);
+  }
+
+  .ritual-timeline__bump {
+    display: grid;
+    filter: drop-shadow(0 6px 10px rgb(36 58 41 / 0.28));
+  }
+
+  .ritual-timeline__bump :global(.icon) {
+    width: 19px;
+    height: 36px;
+  }
+
+  .ritual-timeline__wave {
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+    border-radius: 999px;
+    background: conic-gradient(from 200deg, var(--cream), var(--lime), #5c8a3a, var(--cream));
+    opacity: 0;
+    pointer-events: none;
+    mask: radial-gradient(closest-side, transparent 74%, #000 86%, #000 90%, transparent 100%);
+  }
+
+  .ritual-timeline__mark.is-hit .ritual-timeline__wave {
+    animation: ritual-wave 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ritual-timeline__mark.is-hit .ritual-timeline__wave--echo {
+    animation: ritual-echo 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  }
+
+  .ritual-timeline__mark.is-hit .ritual-timeline__bump {
+    animation: ritual-bump 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes ritual-wave {
+    0% { opacity: 0; scale: 0.9; }
+    12% { opacity: 0.55; }
+    100% { opacity: 0; scale: 2.2; }
+  }
+
+  @keyframes ritual-echo {
+    0% { opacity: 0; scale: 0.9; }
+    15% { opacity: 0.22; }
+    100% { opacity: 0; scale: 1.9; }
+  }
+
+  @keyframes ritual-bump {
+    35% { scale: 1.12; }
+    100% { scale: 1; }
+  }
+
+  .ritual-timeline__text {
+    max-width: 34em;
+    font-size: clamp(16px, 1.1vw, 18px);
+    font-weight: 400;
+    line-height: 1.55;
+  }
+
+  .ritual-timeline__text strong {
+    font-weight: 600;
+  }
+
+  .ritual-timeline__text span {
+    color: var(--ink-muted);
+  }
+
+  /* ---- media card: a matcha "window" over a lime field, like daytwo's painterly cards ---- */
+  .ritual-timeline__card {
+    margin-top: 24px;
+    aspect-ratio: 616 / 384;
+    padding: 7% 7% 0;
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgb(247 241 223 / 0.9), transparent 55%),
+      radial-gradient(90% 80% at 100% 100%, #5c8a3a, transparent 70%),
+      var(--lime);
+  }
+
+  .ritual-timeline__card::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background: var(--contour) center / 70% no-repeat;
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  .ritual-timeline__window {
+    position: relative;
+    z-index: 0;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid rgb(255 254 249 / 0.7);
+    border-bottom: 0;
+    box-shadow: 0 18px 40px -18px rgb(36 58 41 / 0.55);
+  }
+
+  .ritual-timeline__window :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    transform: scale(1);
+    transition: transform var(--zoom-dur) var(--ease-soft);
+  }
+
+  .ritual-timeline__card:hover .ritual-timeline__window :global(img) {
+    transform: scale(var(--zoom-scale));
+  }
+
+  @media (max-width: 900px) {
+    .ritual-timeline {
+      grid-template-columns: 1fr;
+    }
+    .ritual-timeline__head {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .ritual-timeline__step {
+      padding-left: 44px;
+    }
+    .ritual-timeline__card {
+      aspect-ratio: 4 / 3.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ritual-timeline__mark.is-hit .ritual-timeline__wave,
+    .ritual-timeline__mark.is-hit .ritual-timeline__bump {
+      animation: none;
+    }
+    .ritual-timeline__window :global(img) {
+      transition: none;
+    }
+  }
+</style>

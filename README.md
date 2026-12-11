@@ -84,6 +84,17 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
 
+### Why Mako ritual timeline
+
+The "Small habits. Your kind of progress." section (`RitualTimeline.astro`, `scripts/ritual-timeline.ts`) follows the daytwo.app pattern, in matcha colours:
+- the heading stays pinned on the left while the three steps scroll on the right;
+- a rail runs down the steps and fills as you scroll, with its tip two thirds of the way down the screen;
+- a cream, lime and green streak rides the tip;
+- each step's marker is the leaf emblem from the Mako logo (`logo-leaf.svg`), which pops and sends out two ripples as the tip passes it and resets when you scroll back up;
+- each step has a photo framed as a window over a lime field: the matcha scoop, the kitchen moment and the track.
+
+Without JS, or with reduced motion, the rail shows full and still.
+
 ### Section entrances (every page)
 
 `scripts/reveal.ts`, loaded by `SiteLayout`, gives every section an Episode-style entrance: headings, copy, cards and controls fade in while rising 48px over 1.1s (`cubic-bezier(0.16, 1, 0.3, 1)`, expo out), 80ms apart when several arrive together (capped at 6 steps, so a fast scroll never queues a long wait). Content on screen at load plays it straight away; the home hero keeps its own entrance. The list of what rises is `REVEAL` at the top of the script; add a selector there for new sections. Classes are removed once an element has arrived, so hover scaling and the study tilt are untouched. Keyboard focus shows an element at once. Without JS or with reduced motion nothing is hidden.

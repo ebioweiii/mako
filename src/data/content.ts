@@ -205,9 +205,9 @@ export const whyMako = {
   principlesTitle: 'Small habits. Your kind of progress.',
   principlesIntro: 'A daily ritual can be simple. Start with a familiar moment, and make it your own.',
   principles: [
-    { n: '01', title: 'Keep it simple.', body: 'Matcha and creatine together, without another complicated step in your day.' },
-    { n: '02', title: 'Make room for you.', body: 'A morning pause, a pre-training moment or a familiar habit in a busy week.' },
-    { n: '03', title: 'Go at your pace.', body: 'Your ritual belongs to you. Consistency can look different from one person to the next.' },
+    { n: '01', title: 'Keep it simple.', body: 'Matcha and creatine together, without another complicated step in your day.', alt: 'A scoop of green matcha powder held above a Mako Daily 5G tub' },
+    { n: '02', title: 'Make room for you.', body: 'A morning pause, a pre-training moment or a familiar habit in a busy week.', alt: 'Woman in a sunlit kitchen holding a green drink beside a Mako tub' },
+    { n: '03', title: 'Go at your pace.', body: 'Your ritual belongs to you. Consistency can look different from one person to the next.', alt: 'Runner tying her shoe on a red track beside a Mako tub and steel shaker' },
   ],
   momentsTitle: 'For the everyday in every athlete.',
   moments: [

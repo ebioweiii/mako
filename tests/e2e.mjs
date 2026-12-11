@@ -543,6 +543,23 @@ const context = async (options = {}) => {
   ok('Why Mako shows the full athlete portrait',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
+  // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
+  const tl = () => p.evaluate(() => ({ p: +document.querySelector('.ritual-timeline__rail').style.getPropertyValue('--p'), hits: [...document.querySelectorAll('[data-ritual-mark]')].map((m) => m.classList.contains('is-hit')), live: document.querySelector('[data-ritual-timeline]').hasAttribute('data-live') }));
+  ok('ritual timeline: three steps, each with the Mako leaf marker and its photo', await p.evaluate(() => document.querySelectorAll('.ritual-timeline__step').length === 3 && document.querySelectorAll('.ritual-timeline__mark svg').length === 3 && [...document.querySelectorAll('.ritual-timeline__window img')].every((i) => i.alt.length > 10)));
+  ok('ritual timeline: heading stays pinned while the steps scroll', await p.$eval('.ritual-timeline__head', (e) => getComputedStyle(e).position === 'sticky'));
+  const tlTop = await p.$eval('[data-ritual-timeline]', (e) => e.getBoundingClientRect().top + scrollY);
+  await p.evaluate((y) => scrollTo({ top: y + 200, behavior: 'instant' }), tlTop); await p.waitForTimeout(250);
+  const t1 = await tl();
+  await p.evaluate((y) => scrollTo({ top: y + 900, behavior: 'instant' }), tlTop); await p.waitForTimeout(250);
+  const t2 = await tl();
+  ok('ritual timeline: rail fills as the page scrolls', t1.live && t1.p > 0 && t1.p < 1 && t2.p > t1.p, JSON.stringify([t1, t2]));
+  const inOrder = (h) => h.every((v, i) => i === 0 || !v || h[i - 1]); // lit markers are always the top ones
+  const lit = (h) => h.filter(Boolean).length;
+  ok('ritual timeline: markers light up in order as the tip passes them', inOrder(t1.hits) && inOrder(t2.hits) && lit(t1.hits) >= 1 && lit(t1.hits) < 3 && lit(t2.hits) > lit(t1.hits), JSON.stringify([t1.hits, t2.hits]));
+  await p.waitForTimeout(150);
+  ok('ritual timeline: a passed marker ripples', await p.$eval('[data-ritual-mark].is-hit .ritual-timeline__wave', (e) => getComputedStyle(e).animationName === 'ritual-wave'));
+  await p.evaluate((y) => scrollTo({ top: y - 600, behavior: 'instant' }), tlTop); await p.waitForTimeout(250);
+  ok('ritual timeline: scrolling back resets the markers', (await tl()).hits.every((h) => !h));
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
   await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-over-dark'));
   ok('Why Mako navigation stays legible over the forest section',await p.locator('.site-header').evaluate(e=>getComputedStyle(e).color==='rgb(247, 241, 223)'));
@@ -568,6 +585,7 @@ for(const mode of ['no-js','reduced-motion']){
   for(const route of ['/why-mako','/science']){
     await p.goto(base+route,{waitUntil:'networkidle'});
     ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').getAttribute('href')!==null);
+    if(route==='/why-mako') ok(`${mode}: ritual timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
     ok(`${mode}: ${route} contour stays still`,await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationName==='none'));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
     if(route==='/science') {
