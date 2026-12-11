@@ -28,6 +28,7 @@ const REVEAL = [
   '.brand-photo', '.why-story__copy > *', '.formula__grid > *', '.science-sources',
   '.faq-list', '.brand-cta__inner > *',
   '.ritual-timeline__head p', '.ritual-timeline__text', '.ritual-timeline__card',
+  '.why-moments__head > *', '.why-moments__card',
   // cart and footer
   '.page__title', '.bag', '.site-footer .cols > .col',
 ].join(', ');

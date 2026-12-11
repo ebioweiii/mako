@@ -560,6 +560,22 @@ const context = async (options = {}) => {
   ok('ritual timeline: a passed marker ripples', await p.$eval('[data-ritual-mark].is-hit .ritual-timeline__wave', (e) => getComputedStyle(e).animationName === 'ritual-wave'));
   await p.evaluate((y) => scrollTo({ top: y - 600, behavior: 'instant' }), tlTop); await p.waitForTimeout(250);
   ok('ritual timeline: scrolling back resets the markers', (await tl()).hits.every((h) => !h));
+  // everyday-athlete moments: centred head, three cards, ASCII matcha leaves drifting behind
+  ok('moments: centred heading over three cards, each with a line and a photo', await p.evaluate(() => getComputedStyle(document.querySelector('.why-moments__head')).textAlign === 'center' && [...document.querySelectorAll('.why-moments__card')].length === 3 && [...document.querySelectorAll('.why-moments__card')].every((c) => c.querySelector('h3') && c.querySelector('p').textContent.length > 10 && c.querySelector('img').alt.length > 10)));
+  await p.$eval('.why-moments', (e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
+  await p.waitForFunction(() => document.querySelector('.why-moments').dataset.playing === 'true'); await p.waitForTimeout(600);
+  const field = () => p.evaluate(() => {
+    const c = document.querySelector('.why-moments__field'); const x = c.getContext('2d'); const d = x.getImageData(0, 0, c.width, c.height).data;
+    let painted = 0, sum = 0; for (let i = 3; i < d.length; i += 4 * 7) { if (d[i] > 0) { painted++; sum += i; } }
+    const r = document.querySelector('.why-moments').getBoundingClientRect(); const h = document.querySelector('.why-moments__head').getBoundingClientRect(); const k = c.width / r.width;
+    const hd = x.getImageData(Math.round((h.left - r.left + 12) * k), Math.round((h.top - r.top + 12) * k), Math.round((h.width - 24) * k), Math.round((h.height - 24) * k)).data;
+    let overHead = 0; for (let i = 3; i < hd.length; i += 4) if (hd[i] > 0) overHead++;
+    return { painted, sum, overHead };
+  });
+  const f1 = await field(); await p.waitForTimeout(700); const f2 = await field();
+  ok('moments: letter-tile leaves are drawn and drift', f1.painted > 200 && f2.sum !== f1.sum, JSON.stringify([f1.painted, f2.painted]));
+  ok('moments: leaves never paint over the heading and intro', f1.overHead === 0 && f2.overHead === 0, JSON.stringify([f1.overHead, f2.overHead]));
+  ok('moments: photos zoom only their image layer on hover', await p.locator('.why-moments__window').first().evaluate((e) => getComputedStyle(e.querySelector('img')).transitionProperty.includes('transform')));
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
   await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-over-dark'));
   ok('Why Mako navigation stays legible over the forest section',await p.locator('.site-header').evaluate(e=>getComputedStyle(e).color==='rgb(247, 241, 223)'));
@@ -585,6 +601,11 @@ for(const mode of ['no-js','reduced-motion']){
   for(const route of ['/why-mako','/science']){
     await p.goto(base+route,{waitUntil:'networkidle'});
     ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').getAttribute('href')!==null);
+    if(route==='/why-mako') {
+      await p.$eval('.why-moments',e=>scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));await p.waitForTimeout(300);
+      ok(`${mode}: moments cards and copy are all there`,await p.locator('.why-moments__card').count()===3 && await p.locator('.why-moments__head h2').isVisible());
+      if(mode==='reduced-motion'){const snap=()=>p.$eval('.why-moments__field',c=>c.toDataURL().length+':'+c.toDataURL().slice(-60));const a=await snap();await p.waitForTimeout(600);ok('reduced-motion: matcha leaves hold still',a===await snap());}
+    }
     if(route==='/why-mako') ok(`${mode}: ritual timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
     ok(`${mode}: ${route} contour stays still`,await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationName==='none'));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});

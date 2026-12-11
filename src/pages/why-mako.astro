@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import BrandPageCTA from '../components/BrandPageCTA.astro';
 import RitualTimeline from '../components/RitualTimeline.astro';
+import WhyMoments from '../components/WhyMoments.astro';
 import Icon from '../components/Icon.astro';
 import { whyMako as copy } from '../data/content';
 import { whyImages } from '../data/images';
@@ -25,14 +26,7 @@ import '../styles/brand-pages.css';
     </div>
   </section>
   <RitualTimeline />
-  <section class="why-moments brand-section" aria-labelledby="why-moments">
-    <div class="container"><h2 id="why-moments" class="brand-heading">{copy.momentsTitle}</h2>
-      <div class="brand-grid">{copy.moments.map((item,i) => <article class="brand-photo why-moment">
-        <Image src={whyImages.moments[i]!} alt={item.alt} width={whyImages.moments[i]!.width} widths={photoWidths(whyImages.moments[i]!)} sizes="(max-width: 640px) 92vw, 32vw" loading="lazy" quality={90} />
-        <span class="why-moment__icon"><Icon name={item.icon} /></span><h3>{item.title}</h3>
-      </article>)}</div>
-    </div>
-  </section>
+  <WhyMoments />
   <section data-header-dark="always" class="why-story brand-section" aria-labelledby="why-story">
     <div class="container why-story__row"><div class="brand-photo why-story__photo"><Image src={whyImages.story} alt={copy.storyAlt} width={whyImages.story.width} widths={photoWidths(whyImages.story)} sizes="(max-width: 800px) 92vw, 44vw" loading="lazy" quality={90} /></div>
       <div class="why-story__copy"><p class="brand-kicker">{copy.storyTag}</p><h2 id="why-story" class="brand-heading">{copy.storyTitle}</h2><p>{copy.storyBody}</p><p>{copy.storyAfter}</p></div>
@@ -54,13 +48,6 @@ import '../styles/brand-pages.css';
   .why-hero__visual::before { content:''; position:absolute; inset:-20%; z-index:-1; background:var(--contour) center/contain no-repeat; opacity:.17; }
   .why-hero__visual :global(img) { width:100%; height:100%; object-fit:contain; object-position:center bottom; }
   .why-hero__visual p { position:absolute; left:20px; right:20px; bottom:20px; padding:14px 18px; border:1px solid rgb(255 254 249/.5); border-radius:999px; text-align:center; font-size:14px; background:rgb(247 241 223/.75); backdrop-filter:blur(18px); }
-  .why-moments { background:var(--linen); }
-  .why-moments h2 { max-width:760px; margin-bottom:42px; }
-  .why-moment { aspect-ratio:4/5; }
-  .why-moment :global(img) { object-position:center; }
-  .why-moment__icon { position:absolute; top:20px; left:20px; width:50px; height:50px; display:grid; place-items:center; border-radius:50%; background:var(--lime); }
-  .why-moment__icon :global(.icon) { width:24px; height:24px; }
-  .why-moment h3 { position:absolute; inset:auto 0 0; padding:32px 24px 24px; color:white; background:linear-gradient(transparent,rgb(0 0 0/.45)); font-family:var(--font-display); font-size:26px; line-height:1.15; font-weight:500; }
   .why-story { background:var(--forest); color:var(--cream); }
   .why-story__row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,7vw,110px); align-items:center; }
   .why-story__photo { aspect-ratio:5/6; }
