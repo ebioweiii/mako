@@ -67,6 +67,7 @@ The grain on the product section is an inline SVG filter, not a file.
 | logo-light.svg / logo-dark.svg | Mako wordmark on the hero overlay and on light pages (dark copy is also `public/favicon.svg`) |
 | logo-leaf.svg | The leaf emblem (the "o") cropped from `logo-dark.svg` by viewBox only, same path, `currentColor`. Step marker on the Why Mako ritual timeline |
 | bolt.svg, focus.svg, flex.svg | Ritual benefit icons (animated) |
+| scoop.svg, whisk.svg, clock.svg | Why Mako daily ritual step icons. Drawn for this site (not from the live site), stroke in `currentColor` |
 | arrow-right.svg | Arrow buttons and carousel controls (`currentColor`) |
 | chevron.svg | Spare; the FAQ chevrons are drawn in CSS |
 | instagram-white.svg / instagram-forest.svg | Community card social marks |

@@ -224,9 +224,9 @@ export const whyMako = {
   storyAlt: 'Two athletes relaxing together on a park bench after a run',
   stepsTag: 'Make it a ritual', stepsTitle: 'A little moment. Every day.',
   steps: [
-    { title: 'Start with your scoop.', body: 'Use the serving directions on your Mako product label.' },
-    { title: 'Mix it your way.', body: 'Make your drink according to the pack instructions, and take a moment to enjoy it.' },
-    { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.' },
+    { title: 'Start with your scoop.', body: 'Use the serving directions on your Mako product label.', icon: 'scoop' },
+    { title: 'Mix it your way.', body: 'Make your drink according to the pack instructions, and take a moment to enjoy it.', icon: 'whisk' },
+    { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.', icon: 'clock' },
   ],
   nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
 };

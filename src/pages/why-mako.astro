@@ -25,8 +25,12 @@ import '../styles/brand-pages.css';
       <p>{copy.formula}</p>
     </div>
   </section>
-  <RitualTimeline />
-  <WhyMoments />
+  <!-- One grid zone under the ritual timeline and the moments: it fades in through a blur as you arrive. -->
+  <div class="why-pond" data-grid-zone>
+    <span class="why-pond__grid" aria-hidden="true"></span>
+    <RitualTimeline />
+    <WhyMoments />
+  </div>
   <section data-header-dark="always" class="why-story brand-section" aria-labelledby="why-story">
     <div class="container why-story__row"><div class="brand-photo why-story__photo"><Image src={whyImages.story} alt={copy.storyAlt} width={whyImages.story.width} widths={photoWidths(whyImages.story)} sizes="(max-width: 800px) 92vw, 44vw" loading="lazy" quality={90} /></div>
       <div class="why-story__copy"><p class="brand-kicker">{copy.storyTag}</p><h2 id="why-story" class="brand-heading">{copy.storyTitle}</h2><p>{copy.storyBody}</p><p>{copy.storyAfter}</p></div>
@@ -34,10 +38,14 @@ import '../styles/brand-pages.css';
   </section>
   <section id="daily-ritual" class="container brand-section brand-anchor" aria-labelledby="why-steps">
     <p class="brand-kicker">{copy.stepsTag}</p><h2 id="why-steps" class="brand-heading">{copy.stepsTitle}</h2>
-    <ol class="brand-grid why-steps" role="list">{copy.steps.map((item,i) => <li class="brand-note-card"><span class="brand-note-card__n">0{i+1}</span><h3>{item.title}</h3><p>{item.body}</p></li>)}</ol>
+    <ol class="why-steps" role="list">{copy.steps.map((item) => <li class="why-step"><span class="why-step__icon"><Icon name={item.icon} /></span><h3>{item.title}</h3><p>{item.body}</p></li>)}</ol>
   </section>
   <BrandPageCTA title={copy.nextTitle} body={copy.nextBody} label={copy.secondary} href="/science" />
 </SiteLayout>
+
+<script>
+  import '../scripts/grid-zone';
+</script>
 <style>
   .why-hero { display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(32px,4vw,64px); align-items:center; padding-top:48px; }
   .why-hero .brand-intro { margin-top:30px; }
@@ -52,7 +60,50 @@ import '../styles/brand-pages.css';
   .why-story__row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,7vw,110px); align-items:center; }
   .why-story__photo { aspect-ratio:5/6; }
   .why-story__copy > p:not(.brand-kicker) { max-width:43ch; margin-top:26px; font-size:18px; color:rgb(247 241 223/.82); }
-  .why-steps { margin-top:44px; }
+  .why-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,1.6vw,24px); margin-top:44px; }
+  .why-step { position:relative; isolation:isolate; overflow:hidden; padding:clamp(28px,2.6vw,40px); border-radius:24px; background:#fbf8ec; border:1px solid rgb(36 58 41 / .08); }
+  /* a small matcha glow sits behind each icon */
+  .why-step::before { content:''; position:absolute; z-index:-1; top:-70px; left:-60px; width:260px; height:220px; border-radius:50%; background:radial-gradient(closest-side, rgb(184 217 78 / .55), rgb(196 217 168 / .25) 60%, transparent); filter:blur(8px); }
+  .why-step__icon { display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:16px; background:var(--lime); color:var(--forest); box-shadow:0 10px 24px -12px rgb(92 138 58 / .7); margin-bottom:clamp(36px,4vw,64px); }
+  .why-step__icon :global(.icon) { width:26px; height:26px; }
+  .why-step h3 { font-family:var(--font-display); font-size:clamp(22px,2vw,29px); font-weight:500; letter-spacing:-.02em; line-height:var(--lh-heading); margin-bottom:14px; }
+  .why-step p { font-size:16px; color:var(--ink-muted); line-height:1.6; max-width:34ch; }
+  @media (max-width:900px) { .why-steps { grid-template-columns:1fr; max-width:520px; } }
   @media(max-width:900px) { .why-hero { grid-template-columns:1fr; } .why-hero__visual { width:100%; max-width:620px; margin-inline:auto; } }
   @media(max-width:800px) { .why-story__row { grid-template-columns:1fr; } .why-story__photo { max-height:650px; } }
+  .why-pond {
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip; /* the grid grows a touch while it fades in; clip keeps the sticky heading working */
+  }
+
+  /* Faint grid, feathered top and bottom so it never starts on a hard line. */
+  .why-pond__grid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(36 58 41 / 0.075) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(36 58 41 / 0.075) 1px, transparent 1px);
+    background-size: 15px 15px;
+    background-position: center top;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 220px, #000 calc(100% - 220px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 220px, #000 calc(100% - 220px), transparent);
+  }
+
+  /* Arriving: the grid comes up out of a blur. Needs JS (grid-zone.ts); otherwise it simply shows. */
+  :global(html.do-anim) .why-pond__grid {
+    opacity: 0;
+    filter: blur(10px);
+    scale: 1.03;
+    transition: opacity 1.4s var(--ease-out), filter 1.4s var(--ease-out), scale 1.6s var(--ease-out);
+  }
+
+  :global(html.do-anim) .why-pond.is-in .why-pond__grid {
+    opacity: 1;
+    filter: blur(0);
+    scale: 1;
+  }
+
 </style>

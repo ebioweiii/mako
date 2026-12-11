@@ -62,7 +62,7 @@ const related = SHOP_PRODUCTS.filter(p => p.id !== product.id).slice(0,3);
   .detail__media :global(img) { width:100%; height:100%; object-fit:cover; }
   .detail__media--cutout :global(img) { object-fit:contain; padding:14%; }
   .detail__category { text-transform:uppercase; font-size:12px; letter-spacing:.12em; margin-bottom:20px; }
-  .detail__copy h1 { font-family:var(--font-display); font-weight:500; font-size:clamp(40px,4vw,68px); line-height:1.02; letter-spacing:-.035em; }
+  .detail__copy h1 { font-family:var(--font-display); font-weight:500; font-size:clamp(40px,4vw,68px); line-height:var(--lh-title); letter-spacing:-.035em; }
   .detail__description { font-size:19px; line-height:1.5; margin-top:20px; max-width:36ch; }
   .detail__price { font-size:32px; margin-block:32px; font-family:var(--font-display); }
   .detail__price span { display:block; color:var(--ink-muted); font-size:14px; margin-top:8px; }

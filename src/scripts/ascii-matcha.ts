@@ -4,9 +4,11 @@
  * The section is a grid of small square cells. Each frame, every leaf is
  * sampled onto the grid: a covered cell becomes a tinted tile with a letter
  * whose weight follows how solid the leaf is there (" .:+xX%Z#"). Leaves swim
- * slowly, turning on gentle curves, flutter a little, and steer around the
- * heading and the cards ([data-ascii-avoid]) and away from the pointer.
- * A sprig of three leaves (the emblem from the Mako logo) swims among them.
+ * slowly, turning on gentle curves, flutter a little, steer around anything
+ * marked [data-ascii-avoid] and away from the pointer. They live in the pond
+ * behind the cards (the canvas's parent) and peek out around them.
+ * Among them float the matcha set: chawan bowls with a foamy top, chasen
+ * whisks, and sprigs of three leaves (the emblem from the Mako logo).
  *
  * Runs only while the section is on screen (motion.ts). With reduced motion it
  * draws one still frame. Purely decorative: the canvas is aria-hidden.
@@ -28,8 +30,15 @@ interface Leaf {
   x: number; y: number; a: number; // position (px) and heading (rad)
   len: number; wid: number; // half length / half width (px)
   speed: number; turn: number; phase: number;
-  tint: number; sprig: boolean;
+  tint: number; kind: Kind;
 }
+
+type Kind = 'leaf' | 'sprig' | 'bowl' | 'whisk';
+/** Order the shapes appear in; phones take the first six. */
+const KINDS: Kind[] = ['bowl', 'leaf', 'whisk', 'sprig', 'leaf', 'bowl', 'whisk', 'leaf', 'sprig', 'leaf'];
+/** A sample: density (0–1) and tone (-1 forest, -2 the leaf's own shading, 0–3 a fixed tint). */
+type Sample = [number, number];
+const NONE: Sample = [0, 0];
 
 const hash = (x: number, y: number) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -39,12 +48,14 @@ const hash = (x: number, y: number) => {
 export function initAsciiMatcha(root: HTMLElement): void {
   const canvas = root.querySelector<HTMLCanvasElement>('canvas');
   const ctx = canvas?.getContext('2d');
-  if (!canvas || !ctx) return;
+  // the leaves live in the pond behind the cards (the canvas's parent)
+  const pond = canvas?.parentElement;
+  if (!canvas || !ctx || !pond) return;
 
   let W = 0, H = 0, cell = 15, cols = 0, rows = 0, dpr = 1;
   let leaves: Leaf[] = [];
   let avoid: DOMRect[] = [];
-  let floor = 0; // the leaves swim above the cards (a little under their top edge)
+  let floor = 0; // lowest point leaves swim to: the top of any [data-ascii-floor], else the pond bottom
   let pointer: { x: number; y: number } | null = null;
   // per-cell density and colour, reused every frame
   let dens = new Float32Array(0);
@@ -52,7 +63,7 @@ export function initAsciiMatcha(root: HTMLElement): void {
   let clear = new Uint8Array(0);
 
   const measure = () => {
-    const r = root.getBoundingClientRect();
+    const r = pond.getBoundingClientRect();
     W = Math.round(r.width); H = Math.round(r.height);
     cell = W < 700 ? 13 : 15;
     cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
@@ -66,7 +77,7 @@ export function initAsciiMatcha(root: HTMLElement): void {
 
   /** Where the heading and cards are; re-read now and then, as entrances move them. */
   const measureRects = () => {
-    const r = root.getBoundingClientRect();
+    const r = pond.getBoundingClientRect();
     clear.fill(0);
     avoid = [...root.querySelectorAll<HTMLElement>('[data-ascii-avoid]')].map((el) => {
       const b = el.getBoundingClientRect();
@@ -82,10 +93,11 @@ export function initAsciiMatcha(root: HTMLElement): void {
   };
 
   const spawn = () => {
-    const count = W < 700 ? 4 : 7;
+    const count = W < 700 ? 6 : KINDS.length;
     leaves = Array.from({ length: count }, (_, i) => {
-      const sprig = i === 0 || i === 4;
-      const len = ((W < 700 ? 52 : 78) + hash(i, 3) * (W < 700 ? 22 : 40)) * (sprig ? 1.35 : 1);
+      const kind = KINDS[i % KINDS.length]!;
+      const scale = kind === 'sprig' ? 1.35 : kind === 'bowl' ? 1.7 : kind === 'whisk' ? 1.5 : 1;
+      const len = ((W < 700 ? 52 : 78) + hash(i, 3) * (W < 700 ? 22 : 40)) * scale;
       return {
         x: hash(i, 1) * W, y: hash(i, 2) * floor,
         a: hash(i, 4) * Math.PI * 2,
@@ -94,26 +106,25 @@ export function initAsciiMatcha(root: HTMLElement): void {
         turn: (hash(i, 6) - 0.5) * 0.5,
         phase: hash(i, 7) * 10,
         tint: i % TINTS.length,
-        sprig,
+        kind,
       };
     });
   };
 
-  /** Density (0–1) and midrib flag of one leaf at a point in its own frame. */
-  const leafAt = (u: number, v: number): [number, boolean] => {
-    // u along the leaf (-1 base … 1 tip), v across, both scaled by length
-    if (u < -1.28 || u > 1) return [0, false];
-    if (u < -1) return Math.abs(v) < 0.06 ? [0.9, true] : [0, false]; // stem
+  /** One leaf in its own frame: u along it (-1 base … 1 tip), v across, scaled by length. */
+  const leafAt = (u: number, v: number): Sample => {
+    if (u < -1.28 || u > 1) return NONE;
+    if (u < -1) return Math.abs(v) < 0.06 ? [0.9, -1] : NONE; // stem
     const half = 0.42 * Math.pow(1 - u * u, 0.75) * (u > 0 ? 1 - u * 0.25 : 1);
     const av = Math.abs(v);
-    if (av > half) return [0, false];
-    if (av < 0.045) return [1, true]; // midrib
-    return [0.35 + 0.65 * (1 - av / half), false];
+    if (av > half) return NONE;
+    if (av < 0.045) return [1, -1]; // midrib
+    return [0.35 + 0.65 * (1 - av / half), -2];
   };
 
-  /** The logo sprig: three cupped leaves stacked along the stem. */
-  const sprigAt = (u: number, v: number): [number, boolean] => {
-    if (Math.abs(v) < 0.05 && u > -1.1 && u < 0.9) return [1, true];
+  /** The logo sprig: three cupped leaf pairs along a stem. */
+  const sprigAt = (u: number, v: number): Sample => {
+    if (Math.abs(v) < 0.05 && u > -1.1 && u < 0.9) return [1, -1];
     let best = 0;
     for (const k of [-0.55, 0.05, 0.65]) {
       const du = (u - k) / 0.42;
@@ -125,22 +136,58 @@ export function initAsciiMatcha(root: HTMLElement): void {
         if (d > best) best = d;
       }
     }
-    return [best, false];
+    return best > 0 ? [best, -2] : NONE;
   };
+
+  /** A chawan seen from the side: foamy matcha on top, a round body, a small foot. u across, v down. */
+  const bowlAt = (u: number, v: number): Sample => {
+    const au = Math.abs(u);
+    const top = (u / 0.98) ** 2 + ((v + 0.36) / 0.13) ** 2; // the surface, an ellipse
+    if (top < 1) return [0.5 + 0.3 * Math.abs(Math.sin(u * 9 + v * 13)), 1]; // bright frothy matcha
+    if (top < 1.6 && v < -0.28) return [1, -1]; // dark rim
+    if (v > -0.36 && v < 0.4) {
+      const w = Math.sqrt(Math.max(0, 1 - ((v + 0.36) / 0.8) ** 2.4));
+      if (au < w) return [0.55 + 0.4 * (au / w) + 0.1 * (v + 0.36), v > 0.12 ? 3 : 2];
+    }
+    if (v >= 0.32 && v < 0.52 && au < 0.36) return [0.95, -1]; // foot
+    return NONE;
+  };
+
+  /** A chasen whisk standing up: handle, binding, then a bulb of tines. u across, v down. */
+  const whiskAt = (u: number, v: number): Sample => {
+    const au = Math.abs(u);
+    if (v >= -1 && v < -0.34 && au < 0.13) return Math.abs(v + 0.66) < 0.05 ? [1, -1] : [0.7, 1]; // handle with a node
+    if (v >= -0.34 && v < -0.26 && au < 0.18) return [1, -1]; // binding
+    if (v >= -0.26 && v < 0.8) {
+      const k = (v + 0.26) / 1.06;
+      const hw = 0.17 + 0.4 * Math.pow(Math.sin(k * Math.PI), 0.7) * (k < 0.5 ? 1 : 1 - (k - 0.5) * 0.4);
+      if (au < hw) {
+        const stripe = Math.abs(Math.cos((u / hw) * Math.PI * 2.2));
+        const inner = au < hw * 0.4 && k < 0.75;
+        return [0.35 + 0.6 * stripe, inner ? 3 : 1];
+      }
+    }
+    return NONE;
+  };
+
+  const shapeAt = (kind: Kind, u: number, v: number): Sample =>
+    kind === 'leaf' ? leafAt(u, v) : kind === 'sprig' ? sprigAt(u, v) : kind === 'bowl' ? bowlAt(u, v) : whiskAt(u, v);
 
   const render = (t: number) => {
     dens.fill(0);
     for (const L of leaves) {
-      const a = L.a + Math.sin(t * 1.3 + L.phase) * 0.18; // flutter
+      // leaves point where they swim and flutter; the bowl and whisk stay upright and sway
+      const upright = L.kind === 'bowl' || L.kind === 'whisk';
+      const a = upright ? Math.sin(t * 0.9 + L.phase) * 0.12 : L.a + Math.sin(t * 1.3 + L.phase) * 0.18;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const reach = L.len * (L.sprig ? 1.4 : 1.35);
+      const reach = L.len * 1.4;
       const c0 = Math.max(0, Math.floor((L.x - reach) / cell)), c1 = Math.min(cols - 1, Math.ceil((L.x + reach) / cell));
       const r0 = Math.max(0, Math.floor((L.y - reach) / cell)), r1 = Math.min(rows - 1, Math.ceil((L.y + reach) / cell));
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
           const dx = (c + 0.5) * cell - L.x, dy = (r + 0.5) * cell - L.y;
           const u = (dx * ca + dy * sa) / L.len, v = (-dx * sa + dy * ca) / L.len;
-          const [d, rib] = L.sprig ? sprigAt(u, v) : leafAt(u, v);
+          const [d, tn] = shapeAt(L.kind, u, v);
           if (d <= 0) continue;
           // texture that travels with the leaf, so it never flickers
           const grain = 0.75 + 0.25 * hash(Math.round(u * 9), Math.round(v * 9) + L.phase);
@@ -149,7 +196,7 @@ export function initAsciiMatcha(root: HTMLElement): void {
           if (val <= dens[i]!) continue;
           dens[i] = val;
           // tip lighter, base deeper
-          const tone = rib ? FOREST : TINTS[Math.min(TINTS.length - 1, Math.max(0, L.tint + (u < -0.3 ? 1 : u > 0.5 ? -1 : 0)))]!;
+          const tone = tn === -1 ? FOREST : tn >= 0 ? TINTS[tn]! : TINTS[Math.min(TINTS.length - 1, Math.max(0, L.tint + (u < -0.3 ? 1 : u > 0.5 ? -1 : 0)))]!;
           col[i * 3] = tone[0]!; col[i * 3 + 1] = tone[1]!; col[i * 3 + 2] = tone[2]!;
         }
       }
@@ -235,7 +282,7 @@ export function initAsciiMatcha(root: HTMLElement): void {
   };
 
   root.addEventListener('pointermove', (e) => {
-    const r = root.getBoundingClientRect();
+    const r = pond.getBoundingClientRect();
     pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
   });
   root.addEventListener('pointerleave', () => { pointer = null; });
@@ -247,7 +294,7 @@ export function initAsciiMatcha(root: HTMLElement): void {
     measure();
     if (Math.abs(W - width) > 80) { width = W; spawn(); }
     if (!raf) render(t);
-  }).observe(root);
+  }).observe(pond);
   root.addEventListener('motionchange', sync);
   reduce.addEventListener('change', sync);
   initMotion(root);
