@@ -353,7 +353,10 @@ const context = async (options = {}) => {
   const target = p.locator('.brand-cta__inner > *').first();
   ok('entrances: content below the fold waits, hidden and lowered', await target.evaluate((e) => e.classList.contains('rv') && getComputedStyle(e).opacity === '0' && new DOMMatrix(getComputedStyle(e).transform).m42 === 48));
   await target.evaluate((e) => scrollTo({ top: scrollY + e.getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
-  await p.waitForTimeout(400);
+  await p.waitForFunction((e) => e.classList.contains('rv-in'), await target.elementHandle(), { timeout: 4000 });
+  // The observer staggers a batch by up to 480ms; sample 400ms into this element’s animation.
+  const entranceDelay = await target.evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue('--rv-delay')) || 0);
+  await p.waitForTimeout(entranceDelay + 400);
   const mid = await target.evaluate((e) => [+getComputedStyle(e).opacity, new DOMMatrix(getComputedStyle(e).transform).m42]);
   ok('entrances: it rises and fades in', mid[0] > 0.3 && mid[1] < 30, JSON.stringify(mid));
   await p.waitForTimeout(1200);
