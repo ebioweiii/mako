@@ -210,10 +210,13 @@ export const whyMako = {
     { n: '03', title: 'Go at your pace.', body: 'Your ritual belongs to you. Consistency can look different from one person to the next.', alt: 'Runner tying her shoe on a red track beside a Mako tub and steel shaker' },
   ],
   momentsTitle: 'For the everyday in every athlete.',
+  // PLACEHOLDER — needs approval (new kicker, intro and card lines for the centred moments section)
+  momentsKicker: 'Everyday athletes',
+  momentsIntro: 'Wherever your day takes you, a scoop of Mako can come along. Find the moment that feels like yours.',
   moments: [
-    { title: 'On the move.', alt: 'Runner jogging beside the sea in green and cream activewear', icon: 'bolt' },
-    { title: 'In your element.', alt: 'Athlete holding a basketball on a blue outdoor court', icon: 'focus' },
-    { title: 'At your own pace.', alt: 'Woman tying her running shoe beside a garden path', icon: 'flex' },
+    { title: 'On the move.', body: 'Before the run, the commute or the climb.', alt: 'Runner jogging beside the sea in green and cream activewear', icon: 'bolt' },
+    { title: 'In your element.', body: 'Courtside, in the gym, wherever you feel most like you.', alt: 'Athlete holding a basketball on a blue outdoor court', icon: 'focus' },
+    { title: 'At your own pace.', body: 'Slow mornings and steady routines count too.', alt: 'Woman tying her running shoe beside a garden path', icon: 'flex' },
   ],
   storyTag: 'The winning side', storyTitle: 'The habit behind the highlights.',
   storyBody: 'Some days you chase a personal best. Other days, showing up is the win. We believe the moments in between matter too: the preparation, the pause and the small routines you come back to.',

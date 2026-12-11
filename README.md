@@ -84,6 +84,18 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
 
+### Why Mako everyday moments
+
+The "For the everyday in every athlete." section (`WhyMoments.astro`) is centred, like the Capacities "Organize" section: a kicker, the heading and an intro, over three tinted cards. Each card has its title, a supporting line and its photo as a tilted window, with the moment's icon on a lime chip. The kicker, intro and card lines are marked PLACEHOLDER in `content.ts`.
+
+Behind it, `scripts/ascii-matcha.ts` draws matcha leaves made of letters on the faint pond grid, an idea taken from the "Koi Made of Letters" ASCII animation:
+- tinted tiles carry characters from ` .:+xX%Z#` by how solid the leaf is, with a forest midrib;
+- two of the shapes are the three-leaf sprig from the logo;
+- leaves drift on gentle curves above the cards, steer around the heading (no tiles are ever drawn over it) and move aside for the pointer;
+- the animation runs only while the section is on screen.
+
+With reduced motion it draws one still frame. Without JS only the grid shows.
+
 ### Why Mako ritual timeline
 
 The "Small habits. Your kind of progress." section (`RitualTimeline.astro`, `scripts/ritual-timeline.ts`) follows the daytwo.app pattern, in matcha colours:
