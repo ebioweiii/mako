@@ -96,3 +96,7 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 ## Demo shop imagery (2026-12-05)
 
 `src/assets/mako/shop/{latte,vanilla,strawberry,kit}.webp` are locally stored AI-generated concept photographs created for the approved demo catalogue. Originals remain in `/workspace/generated_images/`; WebP copies are quality-92 conversions without visual edits. The three drink images use the established warm cream background, green palette and studio lighting. The kit image was generated using the existing original tub and steel-shaker references. Existing `product-tub-cutout.png` and `product-shaker.png` are used for the remaining two products. These are concept visuals, not verified merchant photography. Every card and detail page uses its own registered asset, and cart/checkout clone optimised product-specific thumbnails.
+
+## Why Mako exclusive photography (2026-12-11)
+
+`src/assets/mako/why/` contains five generated editorial concept images: `hero.webp` (transparent athlete with the original tub as product reference), `move.webp` (coastal runner), `element.webp` (basketball court), `pace.webp` (tying a running shoe), and `story.webp` (two athletes on a park bench). These are illustrative brand scenes, not customer photographs or endorsements. WebP conversion preserves the original composition and hero transparency; untouched generated PNG sources remain in `/workspace/generated_images/`. These images are exclusive to Why Mako; homepage and shared footer assets are unchanged.

@@ -4,7 +4,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import BrandPageCTA from '../components/BrandPageCTA.astro';
 import Icon from '../components/Icon.astro';
 import { whyMako as copy } from '../data/content';
-import { img } from '../data/images';
+import { whyImages } from '../data/images';
 import { photoWidths } from '../lib/images';
 import { url } from '../lib/url';
 import contour from '../assets/patterns/brand-contour.svg?url';
@@ -19,7 +19,7 @@ import '../styles/brand-pages.css';
       <div class="why-hero__actions"><a class="btn btn--forest" href={url('/shop')}>{copy.primary}<Icon name="arrow-right" /></a><a class="brand-link" href={url('/science')}>{copy.secondary}</a></div>
     </div>
     <div class="why-hero__visual" style={`--contour: url("${contour}")`}>
-      <Image src={img.winningModel} alt={copy.imageAlt} width={img.winningModel.width} widths={photoWidths(img.winningModel)} sizes="(max-width: 900px) 90vw, 46vw" loading="eager" quality={90} />
+      <Image src={whyImages.hero} alt={copy.imageAlt} width={whyImages.hero.width} widths={photoWidths(whyImages.hero)} sizes="(max-width: 900px) 90vw, 46vw" loading="eager" quality={90} />
       <p>{copy.formula}</p>
     </div>
   </section>
@@ -30,13 +30,13 @@ import '../styles/brand-pages.css';
   <section class="why-moments brand-section" aria-labelledby="why-moments">
     <div class="container"><h2 id="why-moments" class="brand-heading">{copy.momentsTitle}</h2>
       <div class="brand-grid">{copy.moments.map((item,i) => <article class="brand-photo why-moment">
-        <Image src={img.ritual[i]!} alt={item.alt} width={img.ritual[i]!.width} widths={photoWidths(img.ritual[i]!)} sizes="(max-width: 640px) 92vw, 32vw" loading="lazy" quality={90} />
+        <Image src={whyImages.moments[i]!} alt={item.alt} width={whyImages.moments[i]!.width} widths={photoWidths(whyImages.moments[i]!)} sizes="(max-width: 640px) 92vw, 32vw" loading="lazy" quality={90} />
         <span class="why-moment__icon"><Icon name={item.icon} /></span><h3>{item.title}</h3>
       </article>)}</div>
     </div>
   </section>
   <section data-header-dark="always" class="why-story brand-section" aria-labelledby="why-story">
-    <div class="container why-story__row"><div class="brand-photo why-story__photo"><Image src={img.athleteCampaign} alt={copy.storyAlt} width={img.athleteCampaign.width} widths={photoWidths(img.athleteCampaign)} sizes="(max-width: 800px) 92vw, 44vw" loading="lazy" quality={90} /></div>
+    <div class="container why-story__row"><div class="brand-photo why-story__photo"><Image src={whyImages.story} alt={copy.storyAlt} width={whyImages.story.width} widths={photoWidths(whyImages.story)} sizes="(max-width: 800px) 92vw, 44vw" loading="lazy" quality={90} /></div>
       <div class="why-story__copy"><p class="brand-kicker">{copy.storyTag}</p><h2 id="why-story" class="brand-heading">{copy.storyTitle}</h2><p>{copy.storyBody}</p><p>{copy.storyAfter}</p></div>
     </div>
   </section>

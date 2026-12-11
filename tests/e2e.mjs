@@ -537,7 +537,7 @@ const context = async (options = {}) => {
   await p.waitForURL('**/why-mako');
   ok('Why Mako navigation opens a dedicated page',await p.locator('h1').count()===1 && (await p.locator('h1').innerText()).includes('show up'));
   ok('Why Mako navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/why-mako');
-  ok('Why Mako keeps the original full athlete image',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
+  ok('Why Mako shows the full athlete portrait',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
