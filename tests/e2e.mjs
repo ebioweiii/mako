@@ -135,7 +135,8 @@ const context = async (options = {}) => {
   await p.waitForTimeout(350);
   const s1 = await study();
   ok('study carousel animates and cards lean while moving', s1.x > s0.x && Math.abs(s1.skew) > 0.5, JSON.stringify(s1));
-  await p.waitForTimeout(1100);
+  // wait for the step to finish and the lean to settle (slower on CI)
+  await p.waitForFunction(() => { const t = document.querySelector('#study-track'); return !t.classList.contains('is-animating') && !t.style.getPropertyValue('--skew'); }, null, { timeout: 4000 }).catch(() => {});
   const s2 = await study();
   ok('study carousel lands centred on the next card, upright', s2.stat === '2–4 lb' && s2.real && s2.off < 2 && s2.skew === 0 && s2.ctas.length === 1 && s2.ctas[0], JSON.stringify(s2));
   for (let i = 0; i < 3; i++) { await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(1200); }
