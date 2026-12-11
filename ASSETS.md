@@ -101,3 +101,6 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 ## Why Mako exclusive photography (2026-12-11)
 
 `src/assets/mako/why/` contains five generated editorial concept images: `hero.webp` (transparent athlete with the original tub as product reference), `move.webp` (coastal runner), `element.webp` (basketball court), `pace.webp` (tying a running shoe), and `story.webp` (two athletes on a park bench). These are illustrative brand scenes, not customer photographs or endorsements. WebP conversion preserves the original composition and hero transparency; untouched generated PNG sources remain in `/workspace/generated_images/`. These images are exclusive to Why Mako; homepage and shared footer assets are unchanged.
+
+### Matcha garden painting (2026-12-11)
+`src/assets/mako/why/matcha-garden.webp` is a generated impressionist tea-garden illustration in sage, matcha, forest and cream, used as the decorative background around the three principles photos. It is not a photograph of a supplier or farm. The original generated PNG remains in `/workspace/generated_images/exec-1ae42300-37a3-45e1-bc0c-3afc21759c15.png`.

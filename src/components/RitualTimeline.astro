@@ -7,16 +7,16 @@
  * Without JS the rail shows full and still; with reduced motion it is full,
  * with no streak and no ripples.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { whyMako as copy } from '../data/content';
 import { whyImages } from '../data/images';
 import { photoWidths } from '../lib/images';
-import contour from '../assets/patterns/brand-contour.svg?url';
+const garden = await getImage({src:whyImages.garden, width:1200, format:'webp', quality:85});
 ---
 <section class="ritual-timeline container brand-section" aria-labelledby="why-principles" data-ritual-timeline>
   <div class="ritual-timeline__head">
-    <h2 id="why-principles" class="brand-heading">{copy.principlesTitle}</h2>
+    <h2 id="why-principles" class="brand-heading">{copy.principlesTitle.map(line => <span>{line}</span>)}</h2>
     <p>{copy.principlesIntro}</p>
   </div>
   <div class="ritual-timeline__body">
@@ -34,7 +34,7 @@ import contour from '../assets/patterns/brand-contour.svg?url';
             <span class="ritual-timeline__bump"><Icon name="logo-leaf" /></span>
           </span>
           <p class="ritual-timeline__text"><strong>{item.title}</strong> <span>{item.body}</span></p>
-          <div class="ritual-timeline__card zoom-card" style={`--contour: url("${contour}")`}>
+          <div class="ritual-timeline__card zoom-card" style={`--garden: url("${garden.src}")`}>
             <div class="ritual-timeline__window">
               <Image src={whyImages.principles[i]!} alt={item.alt} width={whyImages.principles[i]!.width} widths={photoWidths(whyImages.principles[i]!)} sizes="(max-width: 900px) 84vw, 560px" loading="lazy" quality={85} />
             </div>
@@ -52,7 +52,7 @@ import contour from '../assets/patterns/brand-contour.svg?url';
 <style>
   .ritual-timeline {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 42rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: clamp(40px, 6vw, 96px);
   }
 
@@ -61,6 +61,9 @@ import contour from '../assets/patterns/brand-contour.svg?url';
     top: 140px;
     align-self: start;
   }
+
+  .ritual-timeline__head h2 { font-size:clamp(26px,3.4vw,56px); }
+  .ritual-timeline__head h2 span { display:block; }
 
   .ritual-timeline__head p {
     margin-top: 24px;
@@ -214,50 +217,31 @@ import contour from '../assets/patterns/brand-contour.svg?url';
     color: var(--ink-muted);
   }
 
-  /* ---- media card: a matcha "window" over a lime field, like daytwo's painterly cards ---- */
+  /* A botanical painting surrounds the complete, centred photograph. */
   .ritual-timeline__card {
-    margin-top: 24px;
-    aspect-ratio: 616 / 384;
-    padding: 7% 7% 0;
-    border-radius: var(--radius-card);
-    background:
-      radial-gradient(120% 90% at 0% 0%, rgb(247 241 223 / 0.9), transparent 55%),
-      radial-gradient(90% 80% at 100% 100%, #5c8a3a, transparent 70%),
-      var(--lime);
+    margin-top:24px;
+    aspect-ratio:616 / 420;
+    padding:clamp(20px,4vw,44px);
+    display:grid;
+    place-items:center;
+    border-radius:var(--radius-card);
+    background:var(--garden) center / cover no-repeat;
   }
-
-  .ritual-timeline__card::before {
-    content: '';
-    position: absolute;
-    inset: -30%;
-    z-index: -1;
-    background: var(--contour) center / 70% no-repeat;
-    opacity: 0.22;
-    pointer-events: none;
-  }
-
   .ritual-timeline__window {
-    position: relative;
-    z-index: 0;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 12px 12px 0 0;
-    border: 1px solid rgb(255 254 249 / 0.7);
-    border-bottom: 0;
-    box-shadow: 0 18px 40px -18px rgb(36 58 41 / 0.55);
+    width:76%;
+    height:100%;
+    min-height:0;
+    overflow:hidden;
+    border-radius:12px;
+    border:1px solid rgb(255 254 249 / .7);
+    background:var(--cream);
+    box-shadow:0 12px 32px rgb(36 58 41 / .16);
   }
-
   .ritual-timeline__window :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 35%;
-    transform: scale(1);
-    transition: transform var(--zoom-dur) var(--ease-soft);
-  }
-
-  .ritual-timeline__card:hover .ritual-timeline__window :global(img) {
-    transform: scale(var(--zoom-scale));
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    object-position:center;
   }
 
   @media (max-width: 900px) {
