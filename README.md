@@ -247,3 +247,5 @@ Header and Company footer links now open these pages. Homepage science cards lin
 Why Mako now has five exclusive editorial concept images (2026-12-11), using the same green, cream and daylight palette. The hero keeps its full-head contain crop; activity cards and story use responsive local images. Homepage and shared footer photography are unchanged. See ASSETS.md for provenance.
 
 The Why Mako principles heading has an explicit two-line break. Its three timeline cards use a local matcha-garden painting around centred, fully contained photos, with equal padding on every side. The existing scroll timeline remains intact.
+
+Why Mako uses its own garden-ritual hero with quiet space behind desktop text and a right-focused mobile crop. Timeline photos now fill the entire inner panel with cover crops, keeping the botanical border and existing scroll interaction.
