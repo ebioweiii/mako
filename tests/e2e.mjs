@@ -546,6 +546,7 @@ const context = async (options = {}) => {
   // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
   const tl = () => p.evaluate(() => ({ p: +document.querySelector('.ritual-timeline__rail').style.getPropertyValue('--p'), hits: [...document.querySelectorAll('[data-ritual-mark]')].map((m) => m.classList.contains('is-hit')), live: document.querySelector('[data-ritual-timeline]').hasAttribute('data-live') }));
   ok('ritual timeline: three steps, each with the Mako leaf marker and its photo', await p.evaluate(() => document.querySelectorAll('.ritual-timeline__step').length === 3 && document.querySelectorAll('.ritual-timeline__mark svg').length === 3 && [...document.querySelectorAll('.ritual-timeline__window img')].every((i) => i.alt.length > 10)));
+  ok('ritual timeline: heading uses two lines and photos remain fully visible', await p.evaluate(() => document.querySelectorAll('#why-principles > span').length === 2 && [...document.querySelectorAll('.ritual-timeline__window img')].every(i => getComputedStyle(i).objectFit === 'contain')));
   ok('ritual timeline: heading stays pinned while the steps scroll', await p.$eval('.ritual-timeline__head', (e) => getComputedStyle(e).position === 'sticky'));
   const tlTop = await p.$eval('[data-ritual-timeline]', (e) => e.getBoundingClientRect().top + scrollY);
   await p.evaluate((y) => scrollTo({ top: y + 200, behavior: 'instant' }), tlTop); await p.waitForTimeout(250);
