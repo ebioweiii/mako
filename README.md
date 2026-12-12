@@ -4,6 +4,10 @@ This is a static Astro and TypeScript rebuild of the Mako Framer site: the homep
 
 The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
+### Science hero and evidence timeline
+
+Science uses a full-width local ingredient hero with the same image-led desktop and forest-panel mobile treatment as Why Mako. The evidence section reuses `RitualTimeline` with its existing copy, ingredient imagery, sticky heading and scroll-filled leaf rail. The shared component accepts content and images while retaining its original Why Mako defaults. Reduced motion and no-JavaScript views show a complete static rail and visible content.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.

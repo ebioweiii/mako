@@ -1,3 +1,5 @@
+import scienceHero from '../assets/mako/science/ingredient-hero.webp';
+export const scienceImages = {hero:scienceHero};
 import ctaDrink from '../assets/mako/cta/drink.webp';
 import ctaWhisk from '../assets/mako/cta/whisk.webp';
 import ctaLeaves from '../assets/mako/cta/leaves.webp';
