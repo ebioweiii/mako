@@ -4,6 +4,10 @@ This is a static Astro and TypeScript rebuild of the Mako Framer site: the homep
 
 The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
+### Why Mako routine photographs
+
+The three “A little moment. Every day.” cards use dedicated scoop, mixing and morning-pause photographs. Their green-and-cream palette fits the existing clover masks and flat card colours. Image sources are local and responsive through the 900px single-column breakpoint; the separate CTA keeps its 3D illustration style.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.

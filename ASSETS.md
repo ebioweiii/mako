@@ -2,6 +2,10 @@
 
 Every image is stored locally in `src/assets/` and served through Astro's image pipeline. The build creates responsive AVIF/WebP variants, with JPEG as the hero fallback. Nothing at runtime depends on Figma or Framer URLs.
 
+## Ritual step photographs (2026-12-12)
+
+`src/assets/mako/steps/{scoop,mix,ritual}.webp` are generated editorial concept photographs for the three Why Mako routine cards. The scenes show measuring matcha powder, whisking a bowl, and enjoying an iced matcha during a morning pause. They are illustrations of the routine, not customer testimonials. Original generated PNGs remain in `/workspace/generated_images/`; local WebP copies retain the complete photographs. Existing clover masks and card colours are preserved.
+
 Origins:
 
 - **Live site** means the original-resolution file was downloaded from `framerusercontent.com/images/…` (no resize query) on the live Framer site on 2026‑11‑30.

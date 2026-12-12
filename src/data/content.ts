@@ -230,7 +230,7 @@ export const whyMako = {
     { title: 'Mix it your way.', body: 'Make your drink according to the pack instructions, and take a moment to enjoy it.', icon: 'whisk' },
     { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.', icon: 'clock' },
   ],
-  stepAlts: ['Woman in a kitchen holding a green Mako tub', 'Woman in a green top drinking from a steel Mako shaker under a blue sky', 'Woman walking on a country path in headphones, waving at the camera'],
+  stepAlts: ['Hand holding a wooden scoop of green matcha powder above a cream dish', 'Hands whisking green matcha in a cream ceramic bowl', 'Woman holding an iced matcha latte during a quiet morning pause'],
   nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
 };
 
