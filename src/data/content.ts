@@ -231,7 +231,7 @@ export const whyMako = {
     { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.', icon: 'clock' },
   ],
   stepAlts: ['Woman in a kitchen holding a green Mako tub', 'Woman in a green top drinking from a steel Mako shaker under a blue sky', 'Woman walking on a country path in headphones, waving at the camera'],
-  nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
+  nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.', nextSecondary: 'Shop Mako',
 };
 
 export const sciencePage = {
@@ -264,5 +264,5 @@ export const sciencePage = {
     { title: 'Safety and efficacy of creatine supplementation in exercise, sport, and medicine', publisher: 'International Society of Sports Nutrition position stand · 2017', href: 'https://doi.org/10.1186/s12970-017-0173-z' },
   ],
   faqTitle: 'Your questions, answered.',
-  nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako',
+  nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
 };
