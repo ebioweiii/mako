@@ -1,7 +1,7 @@
 ---
 /**
  * Closing banner, after the "Perfect customer experiences" layout: a big
- * centred heading with its line and two buttons, on a light field marked with
+ * centred heading with its line and two buttons, on a lime field marked with
  * a dotted grid, while photos and matcha cut-outs sit scattered around the
  * edges of the grid. Why Mako uses the 3D drink, whisk and leaf illustrations
  * as its cut-outs; other pages use the tub, shaker and latte. The pieces bob
@@ -46,9 +46,9 @@ const illos = illustrated ? [ctaIllustrations.leaves, ctaIllustrations.whisk, ct
     padding-block:clamp(72px,7vw,110px);
     color:var(--forest);
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect x='0' y='0' width='5' height='5' fill='%23789447'/%3E%3C/svg%3E") calc(50% - var(--cell) / 2) calc(50% - var(--cell) / 2) / var(--cell) var(--cell),
-      radial-gradient(60% 70% at 100% 100%, rgb(184 217 78 / .32), transparent 70%),
-      var(--paper);
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect x='0' y='0' width='5' height='5' fill='%23243a29' fill-opacity='.55'/%3E%3C/svg%3E") calc(50% - var(--cell) / 2) calc(50% - var(--cell) / 2) / var(--cell) var(--cell),
+      radial-gradient(70% 80% at 50% 0%, rgb(255 255 255 / .28), transparent 70%),
+      var(--lime);
   }
   .brand-cta__inner { position:relative; z-index:2; text-align:center; max-width:880px; padding-inline:20px; }
   .brand-cta h2 { font-family:var(--font-display); font-size:clamp(40px,6vw,88px); font-weight:500; line-height:var(--lh-title); letter-spacing:-.04em; text-wrap:balance; }
@@ -62,7 +62,7 @@ const illos = illustrated ? [ctaIllustrations.leaves, ctaIllustrations.whisk, ct
   .brand-cta__float { position:absolute; display:block; animation:brand-cta-bob var(--d,7s) ease-in-out var(--delay,0s) infinite alternate paused; }
   .brand-cta[data-playing='true'] .brand-cta__float { animation-play-state:running; }
   .brand-cta__float :global(img) { display:block; width:100%; height:100%; }
-  .brand-cta__float--photo { overflow:hidden; border-radius:4px; box-shadow:0 18px 34px -22px rgb(36 58 41 / .55); }
+  .brand-cta__float--photo { overflow:hidden; border-radius:4px; box-shadow:0 20px 36px -20px rgb(36 58 41 / .6); }
   .brand-cta__float--photo :global(img) { object-fit:cover; }
   .brand-cta__float--illo :global(img) { object-fit:contain; height:auto; filter:drop-shadow(0 18px 20px rgb(36 58 41 / .22)); }
 
