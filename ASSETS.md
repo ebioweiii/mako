@@ -105,3 +105,5 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 
 ### Matcha garden painting (2026-12-11)
 `src/assets/mako/why/matcha-garden.webp` is a generated impressionist tea-garden illustration in sage, matcha, forest and cream, used as the decorative background around the three principles photos. It is not a photograph of a supplier or farm. The original generated PNG remains in `/workspace/generated_images/exec-1ae42300-37a3-45e1-bc0c-3afc21759c15.png`.
+
+Reused on Why Mako: the step bento uses `community-scoop-tub.png`, `product-tub-cutout.png`, `product-shaker.png` and the shop drink photos (`shop/latte.webp`, `shop/strawberry.webp`, `shop/vanilla.webp`). The closing banner on Why Mako and Science floats the tub cut-out, the shaker and the latte photo.

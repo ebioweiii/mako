@@ -547,7 +547,7 @@ const context = async (options = {}) => {
   await p.waitForFunction(() => document.querySelector('[data-why-hero]').classList.contains('is-revealed'));
   ok('Why Mako hero: entrance finishes with the copy shown', await p.waitForFunction(() => getComputedStyle(document.querySelector('.why-hero__actions')).opacity === '1', null, { timeout: 4000 }).then(() => true, () => false));
   ok('Why Mako hero: header sits over it with the page tab in lime', await p.evaluate(() => document.querySelector('.site-header').classList.contains('site-header--overlay') && getComputedStyle(document.querySelector('.nav__link[aria-current=page]')).backgroundColor === 'rgb(184, 217, 78)'));
-  ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
+  ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual .why-bento__grid > li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
   // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
   const tl = () => p.evaluate(() => ({ p: +document.querySelector('.ritual-timeline__rail').style.getPropertyValue('--p'), hits: [...document.querySelectorAll('[data-ritual-mark]')].map((m) => m.classList.contains('is-hit')), live: document.querySelector('[data-ritual-timeline]').hasAttribute('data-live') }));
@@ -582,7 +582,8 @@ const context = async (options = {}) => {
   ok('moments: the pond sits behind the cards', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond'); const card = document.querySelector('.why-moments__card'); const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return getComputedStyle(pond).zIndex === '-1' && card.contains(hit); }));
   ok('why-mako: one grid zone under the ritual timeline and the moments, faded in', await p.evaluate(() => { const z = document.querySelector('[data-grid-zone]'); return z.contains(document.querySelector('.ritual-timeline')) && z.contains(document.querySelector('.why-moments')) && z.classList.contains('is-in') && getComputedStyle(z.querySelector('.why-pond__grid')).maskImage.includes('linear-gradient'); }));
   ok('moments: photos zoom only their image layer on hover', await p.locator('.why-moments__window').first().evaluate((e) => getComputedStyle(e.querySelector('img')).transitionProperty.includes('transform')));
-  ok('why-mako: ritual steps are cards with icons, no numbers', await p.evaluate(() => { const steps = [...document.querySelectorAll('.why-step')]; return steps.length === 3 && steps.every((s) => s.querySelector('.why-step__icon svg') && !/0\d/.test(s.textContent) && parseFloat(getComputedStyle(s).borderRadius) >= 16); }));
+  ok('why-mako: ritual steps are a bento of three coloured cards with collages', await p.evaluate(() => { const c = [...document.querySelectorAll('.why-bento__card')]; const bg = c.map((x) => getComputedStyle(x).backgroundColor + getComputedStyle(x).backgroundImage); return c.length === 3 && new Set(bg).size === 3 && c.every((x) => x.querySelector('h3') && x.querySelector('p') && x.querySelector('.why-bento__art[aria-hidden=true]') && x.querySelector('.why-bento__art img, .why-bento__art li')) && c[0].getBoundingClientRect().width > c[1].getBoundingClientRect().width; }));
+  ok('why-mako: bento collage images have loaded', await p.evaluate(async () => { const imgs = [...document.querySelectorAll('.why-bento__art img')]; document.querySelector('#daily-ritual').scrollIntoView(); await Promise.all(imgs.map((i) => i.decode().catch(() => {}))); return imgs.length >= 6 && imgs.every((i) => i.naturalWidth > 0); }));
   ok('why-mako: closing heading keeps "what goes in?" together', await p.$eval('.brand-cta h2', (h) => { const t = h.firstChild; const top = (w) => { const k = t.textContent.indexOf(w); const r = document.createRange(); r.setStart(t, k); r.setEnd(t, k + w.length); return Math.round(r.getBoundingClientRect().top); }; return top('what') === top('in?') && top('Curious') < top('what'); }));
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
   await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-over-dark'));
@@ -599,7 +600,7 @@ const context = async (options = {}) => {
   const faq=p.locator('[data-faq] details').nth(1);await faq.locator('summary').focus();await p.keyboard.press('Enter');await p.waitForTimeout(350);
   ok('Science FAQ opens with keyboard',await faq.getAttribute('open')!==null);
   await p.locator('.brand-cta').scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('.brand-cta').dataset.playing==='true');
-  ok('shared brand contour moves only while on screen',await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationDuration==='180s' && getComputedStyle(e,'::before').animationPlayState==='running'));
+  ok('closing banner: matcha floats bob only while on screen',await p.locator('.brand-cta').evaluate(e=>{const f=[...e.querySelectorAll('.brand-cta__float')];return f.length>=5 && f.every(x=>getComputedStyle(x).animationName==='brand-cta-bob' && getComputedStyle(x).animationPlayState==='running');}));
   ok('Science shop CTA uses the shop route',await p.locator('.brand-cta a').getAttribute('href')==='/shop');
   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.screenshot({path:out+'/science-desktop.jpg',type:'jpeg',quality:80});
   ok('new brand pages have no page errors',errors.length===0,errors.join('; '));await ctx.close();
@@ -615,7 +616,7 @@ for(const mode of ['no-js','reduced-motion']){
       if(mode==='reduced-motion'){const snap=()=>p.$eval('.why-moments__field',c=>c.toDataURL().length+':'+c.toDataURL().slice(-60));const a=await snap();await p.waitForTimeout(600);ok('reduced-motion: matcha leaves hold still',a===await snap());}
     }
     if(route==='/why-mako') ok(`${mode}: ritual timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
-    ok(`${mode}: ${route} contour stays still`,await p.locator('.brand-cta').evaluate(e=>getComputedStyle(e,'::before').animationName==='none'));
+    ok(`${mode}: ${route} banner floats stay still`,await p.locator('.brand-cta').evaluate(e=>[...e.querySelectorAll('.brand-cta__float')].every(x=>getComputedStyle(x).animationName==='none' || getComputedStyle(x).animationPlayState==='paused')));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
     if(route==='/science') {
       await p.setViewportSize({width:360,height:844});
