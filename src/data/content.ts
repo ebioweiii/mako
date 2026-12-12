@@ -202,7 +202,7 @@ export const whyMako = {
   primary: 'Find your ritual', secondary: 'Explore the science',
   imageAlt: 'Athlete in an ivory tank holding a green Mako Daily 5G tub',
   formula: 'Matcha + creatine. One daily ritual.',
-  principlesTitle: 'Small habits. Your kind of progress.',
+  principlesTitle: ['Small habits.', 'Your kind of progress.'],
   principlesIntro: 'A daily ritual can be simple. Start with a familiar moment, and make it your own.',
   principles: [
     { n: '01', title: 'Keep it simple.', body: 'Matcha and creatine together, without another complicated step in your day.', alt: 'A scoop of green matcha powder held above a Mako Daily 5G tub' },
