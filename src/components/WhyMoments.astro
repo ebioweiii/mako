@@ -52,6 +52,8 @@ import { photoWidths } from '../lib/images';
   .why-moments {
     position: relative;
     overflow: hidden;
+    /* room under the cards, so the pond fades out well before the next section */
+    padding-bottom: clamp(140px, 13vw, 200px);
   }
 
   .why-moments__inner {
@@ -68,11 +70,11 @@ import { photoWidths } from '../lib/images';
   /* The pond: matcha shapes swim behind the cards, fading out at its edges (the grid comes from the page's .why-pond). */
   .why-moments__pond {
     position: absolute;
-    inset: -88px -9vw;
+    inset: -88px -9vw -72px;
     z-index: -1;
     pointer-events: none;
-    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
-    mask-image: radial-gradient(closest-side, #000 62%, transparent);
+    -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 96%);
+    mask-image: radial-gradient(closest-side, #000 58%, transparent 96%);
   }
 
   .why-moments__field {
@@ -200,6 +202,9 @@ import { photoWidths } from '../lib/images';
   }
 
   @media (max-width: 900px) {
+    .why-moments {
+      padding-bottom: 112px;
+    }
     .why-moments__stage {
       max-width: 460px;
     }
@@ -207,7 +212,7 @@ import { photoWidths } from '../lib/images';
       grid-template-columns: 1fr;
     }
     .why-moments__pond {
-      inset: -56px -20px;
+      inset: -56px -20px -48px;
     }
   }
 </style>
