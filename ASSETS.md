@@ -109,4 +109,7 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 ### Why Mako garden hero (2026-12-12)
 `src/assets/mako/why/hero-garden-ritual.webp` is a generated editorial concept photograph of a post-training matcha ritual on a garden bench, using the original product-tub-cutout.png as packaging reference. It is not a customer photo or endorsement. The untouched PNG remains at `/workspace/generated_images/exec-6b5364a7-6b97-4bf5-84e7-205c976ab32f.png`. This replaces the temporary tea-fields hero; footer imagery is unchanged.
 
-Reused on Why Mako: the step cards use `community-ashley-tub.png`, `product-lifestyle-drinking.png` and `community-maddie-path.png`. The closing banner on Why Mako and Science floats the tub cut-out, the shaker and the latte photo.
+Reused on Why Mako: the step cards use `community-ashley-tub.png`, `product-lifestyle-drinking.png` and `community-maddie-path.png`. Science’s closing banner retains the tub cut-out, shaker and latte photo.
+
+### Matcha CTA illustrations (2026-12-12)
+`src/assets/mako/cta/{drink,whisk,leaves}.webp` are generated transparent 3D illustrations: an iced matcha latte, cream bamboo whisk and sculpted green tea leaves. They replace the photographic floats on Why Mako only. No labels or product claims are added. Original PNGs are preserved in `/workspace/generated_images/`; WebP conversion preserves alpha.

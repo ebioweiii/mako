@@ -1,3 +1,7 @@
+import ctaDrink from '../assets/mako/cta/drink.webp';
+import ctaWhisk from '../assets/mako/cta/whisk.webp';
+import ctaLeaves from '../assets/mako/cta/leaves.webp';
+export const ctaIllustrations = {drink:ctaDrink, whisk:ctaWhisk, leaves:ctaLeaves};
 import whyGarden from '../assets/mako/why/matcha-garden.webp';
 import whyHero from '../assets/mako/why/hero.webp';
 import whyMove from '../assets/mako/why/move.webp';

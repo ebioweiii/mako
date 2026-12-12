@@ -2,23 +2,24 @@
 /**
  * Closing banner: a rounded gradient panel with a centred heading, its line
  * and a button, while matcha things float around it — the Mako tub, the
- * steel shaker, an iced matcha latte, the leaf emblem and a few loose
+ * steel shaker and latte by default; Why Mako uses 3D drink, whisk and leaf
+ * illustrations. Both retain the leaf emblem and a few loose
  * leaves (after the "Play. Build. Launch." banner). The floats bob gently
  * while the banner is on screen; with reduced motion they hold still.
  */
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
-import { shopImages } from '../data/images';
-interface Props { title: string; body: string; label: string; href: string }
-const { title, body, label, href } = Astro.props;
+import { shopImages, ctaIllustrations } from '../data/images';
+interface Props { title: string; body: string; label: string; href: string; illustrated?: boolean }
+const { title, body, label, href, illustrated = false } = Astro.props;
 ---
-<section class="brand-cta" data-motion>
+<section class:list={["brand-cta", {"brand-cta--illustrated": illustrated}]} data-motion>
   <div class="container"><div class="brand-cta__panel">
     <div class="brand-cta__floats" aria-hidden="true">
-      <Image class="brand-cta__float brand-cta__float--tub" src={shopImages.daily} alt="" width={300} widths={[200, 300, 440]} sizes="(max-width: 700px) 92px, 150px" quality={85} />
-      <Image class="brand-cta__float brand-cta__float--shaker" src={shopImages.shaker} alt="" width={140} widths={[100, 140, 210]} sizes="(max-width: 700px) 44px, 70px" quality={85} />
-      <span class="brand-cta__float brand-cta__float--latte"><Image src={shopImages.latte} alt="" width={240} widths={[160, 240, 340]} sizes="(max-width: 700px) 80px, 120px" quality={80} /></span>
+      <Image class="brand-cta__float brand-cta__float--tub" src={illustrated ? ctaIllustrations.drink : shopImages.daily} alt="" width={300} widths={[200, 300, 440]} sizes="(max-width: 700px) 92px, 150px" quality={85} />
+      <Image class="brand-cta__float brand-cta__float--shaker" src={illustrated ? ctaIllustrations.whisk : shopImages.shaker} alt="" width={140} widths={[100, 140, 210]} sizes="(max-width: 700px) 44px, 70px" quality={85} />
+      <span class="brand-cta__float brand-cta__float--latte"><Image src={illustrated ? ctaIllustrations.leaves : shopImages.latte} alt="" width={240} widths={[160, 240, 340]} sizes="(max-width: 700px) 80px, 120px" quality={80} /></span>
       <span class="brand-cta__float brand-cta__float--emblem"><Icon name="logo-leaf" /></span>
       <span class="brand-cta__float brand-cta__float--leaf brand-cta__float--leaf1"></span>
       <span class="brand-cta__float brand-cta__float--leaf brand-cta__float--leaf2"></span>
@@ -59,6 +60,15 @@ const { title, body, label, href } = Astro.props;
   .brand-cta__float--leaf2 { right:24%; top:20%; --s:16px; --r:-30deg; --d:6.2s; --delay:-3s; background:linear-gradient(135deg, #b8d94e, #7aa33f); }
   .brand-cta__float--leaf3 { left:26%; bottom:14%; --s:18px; --r:120deg; --d:7s; --delay:-5s; }
   .brand-cta__float { rotate:var(--r,0deg); }
+  .brand-cta--illustrated :global(.brand-cta__float--tub) { width:clamp(110px,14vw,210px); left:3%; top:8%; --r:-12deg; }
+  .brand-cta--illustrated :global(.brand-cta__float--shaker) { width:clamp(80px,10vw,150px); right:4%; top:7%; --r:14deg; }
+  .brand-cta--illustrated .brand-cta__float--latte { width:clamp(95px,12vw,170px); border:0; border-radius:0; overflow:visible; box-shadow:none; right:3%; bottom:6%; }
+  .brand-cta--illustrated .brand-cta__float--latte :global(img) { object-fit:contain; }
+  @media(max-width:700px) {
+    .brand-cta--illustrated :global(.brand-cta__float--tub) { width:112px; left:5%; top:3%; }
+    .brand-cta--illustrated :global(.brand-cta__float--shaker) { width:92px; right:5%; top:3%; }
+    .brand-cta--illustrated .brand-cta__float--latte { width:100px; right:6%; bottom:2%; }
+  }
   @keyframes brand-cta-bob { from { transform:translateY(-8px); } to { transform:translateY(10px); } }
 
   @media (max-width:700px) {
