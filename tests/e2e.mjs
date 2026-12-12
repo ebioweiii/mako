@@ -549,6 +549,7 @@ const context = async (options = {}) => {
   ok('Why Mako hero: header sits over it with the page tab in lime', await p.evaluate(() => document.querySelector('.site-header').classList.contains('site-header--overlay') && getComputedStyle(document.querySelector('.nav__link[aria-current=page]')).backgroundColor === 'rgb(184, 217, 78)'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual .why-bento__grid > li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
+  ok('Why Mako CTA uses three illustrated matcha objects', await p.locator('.brand-cta--illustrated .brand-cta__floats img').evaluateAll(a => a.length === 3 && a.every(i => /drink|whisk|leaves/.test(i.getAttribute('src')))));
   // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
   const tl = () => p.evaluate(() => ({ p: +document.querySelector('.ritual-timeline__rail').style.getPropertyValue('--p'), hits: [...document.querySelectorAll('[data-ritual-mark]')].map((m) => m.classList.contains('is-hit')), live: document.querySelector('[data-ritual-timeline]').hasAttribute('data-live') }));
   ok('ritual timeline: three steps, each with the Mako leaf marker and its photo', await p.evaluate(() => document.querySelectorAll('.ritual-timeline__step').length === 3 && document.querySelectorAll('.ritual-timeline__mark svg').length === 3 && [...document.querySelectorAll('.ritual-timeline__window img')].every((i) => i.alt.length > 10)));
