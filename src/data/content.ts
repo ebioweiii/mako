@@ -230,9 +230,7 @@ export const whyMako = {
     { title: 'Mix it your way.', body: 'Make your drink according to the pack instructions, and take a moment to enjoy it.', icon: 'whisk' },
     { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.', icon: 'clock' },
   ],
-  // PLACEHOLDER — needs approval (small labels inside the ritual bento cards)
-  stepChips: { label: 'Check your label', mix: 'Your way', moments: ['Morning pause', 'Before training', 'Slow evening'] },
-  stepAlts: { scoop: 'A scoop of matcha powder lifted out of a Mako tub', tub: '', drinks: ['Iced matcha latte', 'Strawberry matcha', 'Vanilla matcha'], shaker: '' },
+  stepAlts: ['Woman in a kitchen holding a green Mako tub', 'Woman in a green top drinking from a steel Mako shaker under a blue sky', 'Woman walking on a country path in headphones, waving at the camera'],
   nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
 };
 

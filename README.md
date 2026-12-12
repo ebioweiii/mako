@@ -108,12 +108,7 @@ The ritual timeline and the moments share one faint grid (`.why-pond` in `why-ma
 
 ### Why Mako daily ritual steps
 
-"A little moment. Every day." (`WhySteps.astro`) is a bento of three bold cards, after the Voxly cards: a wide forest card, a cream card and a lime card. Each has a big title top-left, its line, the Mako wordmark bottom-left, and a decorative collage (`aria-hidden`) from `stepImages` in `images.ts`:
-- **Scoop:** a tilted photo card of the scoop over the tub, a lime bubble with the scoop icon, and the tub cut-out.
-- **Mix:** a row of matcha drinks in circles with a lime whisk circle, and the shaker.
-- **Rhythm:** moment chips styled like messages, and the leaf emblem.
-
-The collage pieces lift a little on hover (transform only; off with reduced motion). The chip labels are marked PLACEHOLDER in `content.ts`.
+"A little moment. Every day." (`WhySteps.astro`) shows its three steps as overlapping, slightly tilted cards (after the "Conçus spécialement pour…" cards). Each card is a flat brand colour (lime, forest, olive) with the step's title and line top-left. Its photo (`stepImages` in `images.ts`) fills the lower half under a soft shape: a double scallop, an arch and a wave, drawn with SVG masks. Hovering a card straightens and lifts it (transform only), and its photo zooms on its own layer. With reduced motion there are no transitions. On phones the cards stack with a gentle tilt.
 
 ### Heading line heights
 

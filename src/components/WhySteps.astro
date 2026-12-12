@@ -1,109 +1,73 @@
 ---
 /**
- * "A little moment. Every day." as a bento of three bold cards (after the
- * Voxly cards): a big title top-left, the step's line, and a collage of Mako
- * assets — the scoop photo and tub, a row of matcha drinks, and moment chips.
- * The list stays an ordered list; the collages are decorative.
+ * "A little moment. Every day." as three overlapping, slightly tilted cards
+ * (after the "Conçus spécialement pour…" cards): each a flat brand colour
+ * with the step's title and line top-left, and a photo filling the bottom
+ * under a different soft shape — a double scallop, an arch and a wave.
+ * Hovering a card straightens and lifts it (transform only); its photo
+ * zooms on its own layer. The list stays an ordered list.
  */
 import { Image } from 'astro:assets';
-import Icon from './Icon.astro';
 import { whyMako as copy } from '../data/content';
-import { stepImages as im } from '../data/images';
-const [scoop, mix, rhythm] = copy.steps;
+import { stepImages } from '../data/images';
+const tones = ['lime', 'forest', 'olive'];
 ---
-<section id="daily-ritual" class="why-bento container brand-section brand-anchor" aria-labelledby="why-steps">
+<section id="daily-ritual" class="why-steps container brand-section brand-anchor" aria-labelledby="why-steps">
   <p class="brand-kicker">{copy.stepsTag}</p>
   <h2 id="why-steps" class="brand-heading">{copy.stepsTitle}</h2>
-  <ol class="why-bento__grid" role="list">
-    <li class="why-bento__card why-bento__card--forest">
-      <h3>{scoop!.title}</h3>
-      <p>{scoop!.body}</p>
-      <div class="why-bento__art" aria-hidden="true">
-        <figure class="why-bento__photo why-bento__float"><Image src={im.scoop} alt="" width={420} widths={[300, 420, 640]} sizes="210px" quality={85} /><figcaption>{copy.stepChips.label}<span><Icon name="arrow-right" /></span></figcaption></figure>
-        <span class="why-bento__bubble why-bento__bubble--scoop why-bento__float"><Icon name={scoop!.icon} /></span>
-        <Image class="why-bento__tub why-bento__float" src={im.tub} alt="" width={360} widths={[240, 360, 520]} sizes="180px" quality={85} />
-      </div>
-      <Icon name="logo-light" class="why-bento__logo" />
-    </li>
-    <li class="why-bento__card why-bento__card--cream">
-      <h3>{mix!.title}</h3>
-      <p>{mix!.body}</p>
-      <div class="why-bento__art" aria-hidden="true">
-        <div class="why-bento__drinks">
-          {im.drinks.map((d) => <Image src={d} alt="" width={160} widths={[120, 160, 240]} sizes="80px" quality={80} />)}
-          <span class="why-bento__plus"><Icon name={mix!.icon} /></span>
+  <ol class="why-steps__row" role="list">
+    {copy.steps.map((step, i) => (
+      <li class={`why-steps__card why-steps__card--${tones[i]} why-steps__card--${i + 1}`}>
+        <h3>{step.title}</h3>
+        <p>{step.body}</p>
+        <div class="why-steps__photo">
+          <Image src={stepImages[i]!} alt={copy.stepAlts[i]!} width={640} widths={[360, 480, 640, 900]} sizes="(max-width: 760px) 88vw, 34vw" quality={85} />
         </div>
-        <Image class="why-bento__shaker why-bento__float" src={im.shaker} alt="" width={200} widths={[140, 200, 300]} sizes="100px" quality={85} />
-      </div>
-      <Icon name="logo-dark" class="why-bento__logo" />
-    </li>
-    <li class="why-bento__card why-bento__card--lime">
-      <h3>{rhythm!.title}</h3>
-      <p>{rhythm!.body}</p>
-      <div class="why-bento__art" aria-hidden="true">
-        <ul class="why-bento__moments">
-          {copy.stepChips.moments.map((m) => <li class="why-bento__float"><Icon name={rhythm!.icon} />{m}</li>)}
-        </ul>
-        <span class="why-bento__leaf why-bento__float"><Icon name="logo-leaf" /></span>
-      </div>
-      <Icon name="logo-dark" class="why-bento__logo" />
-    </li>
+      </li>
+    ))}
   </ol>
 </section>
 
 <style>
-  .why-bento__grid { display:grid; grid-template-columns:1.45fr 1fr 1fr; gap:clamp(14px,1.4vw,20px); margin-top:44px; }
-  .why-bento__card { position:relative; isolation:isolate; overflow:hidden; min-height:clamp(420px,34vw,500px); padding:clamp(26px,2.4vw,36px); border-radius:28px; }
-  .why-bento__card--forest { background:var(--forest); color:var(--cream); }
-  .why-bento__card--cream { background:#fffdf6; border:1px solid rgb(36 58 41 / .08); }
-  .why-bento__card--lime { background:linear-gradient(160deg, #d9ec9a, var(--lime) 60%, #a9cc4c); }
-  .why-bento__card h3 { position:relative; z-index:2; font-family:var(--font-display); font-weight:500; font-size:clamp(30px,2.9vw,46px); line-height:var(--lh-title); letter-spacing:-.03em; max-width:11ch; }
-  .why-bento__card--forest h3 { max-width:9ch; font-size:clamp(34px,3.4vw,54px); }
-  .why-bento__card p { position:relative; z-index:2; margin-top:14px; font-size:15px; line-height:1.55; max-width:30ch; opacity:.78; }
-  .why-bento__card--forest p { max-width:24ch; }
-  .why-bento__card :global(.why-bento__logo) { position:absolute; left:clamp(26px,2.4vw,36px); bottom:clamp(22px,2vw,30px); width:68px; height:26px; z-index:2; }
-  .why-bento__art { position:absolute; inset:0; z-index:1; pointer-events:none; }
-
-  /* card 1: photo card with caption, a lime bubble and the tub */
-  .why-bento__photo { position:absolute; right:31%; bottom:7%; width:clamp(140px,11.5vw,176px); margin:0; padding:8px 8px 10px; border-radius:18px; background:var(--cream); color:var(--forest); rotate:-4deg; box-shadow:0 24px 40px -20px rgb(0 0 0 / .5); }
-  .why-bento__photo :global(img) { display:block; width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:12px; }
-  .why-bento__photo figcaption { white-space:nowrap; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; padding-inline:4px; font-size:13px; font-weight:500; }
-  .why-bento__photo figcaption span { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--forest); color:var(--cream); }
-  .why-bento__photo figcaption :global(.icon) { width:11px; height:11px; }
-  .why-bento__bubble { position:absolute; display:grid; place-items:center; width:64px; height:56px; border-radius:22px 22px 22px 6px; background:var(--lime); color:var(--forest); box-shadow:0 14px 28px -14px rgb(0 0 0 / .5); }
-  .why-bento__bubble :global(.icon) { width:28px; height:28px; }
-  .why-bento__bubble--scoop { right:12%; top:14%; rotate:8deg; }
-  .why-bento__tub { position:absolute; right:-4%; bottom:-6%; width:clamp(150px,13vw,200px); height:auto; rotate:10deg; filter:drop-shadow(0 26px 30px rgb(0 0 0 / .45)); }
-
-  /* card 2: a row of drinks in circles and the shaker */
-  .why-bento__drinks { position:absolute; left:clamp(26px,2.4vw,36px); top:50%; display:flex; }
-  .why-bento__drinks :global(img), .why-bento__plus { width:clamp(62px,5.2vw,78px); aspect-ratio:1; border-radius:50%; border:3px solid #fffdf6; object-fit:cover; margin-left:-14px; box-shadow:0 10px 20px -12px rgb(36 58 41 / .5); }
-  .why-bento__drinks :global(img:first-child) { margin-left:0; }
-  .why-bento__plus { display:grid; place-items:center; background:var(--lime); color:var(--forest); }
-  .why-bento__plus :global(.icon) { width:28px; height:28px; }
-  .why-bento__shaker { position:absolute; right:10%; bottom:-10%; width:clamp(70px,6vw,92px); height:auto; rotate:-16deg; filter:drop-shadow(0 22px 24px rgb(36 58 41 / .35)); }
-
-  /* card 3: moment chips like messages, and a big leaf */
-  .why-bento__moments { position:absolute; left:clamp(26px,2.4vw,36px); top:48%; display:grid; gap:10px; justify-items:start; }
-  .why-bento__moments li { display:inline-flex; align-items:center; gap:8px; padding:9px 16px 9px 12px; border-radius:18px 18px 18px 6px; background:rgb(255 254 249 / .85); font-size:14px; font-weight:500; box-shadow:0 10px 22px -14px rgb(36 58 41 / .6); }
-  .why-bento__moments li:nth-child(2) { margin-left:28px; background:var(--forest); color:var(--cream); }
-  .why-bento__moments li:nth-child(3) { margin-left:10px; }
-  .why-bento__moments :global(.icon) { width:16px; height:16px; }
-  .why-bento__leaf { position:absolute; right:8%; bottom:8%; width:clamp(56px,5vw,76px); color:var(--forest); rotate:14deg; opacity:.9; }
-  .why-bento__leaf :global(.icon) { width:100%; height:auto; }
-
-  /* a gentle lift on hover (transform only, no layout shift) */
-  .why-bento__float { transition:transform 650ms var(--ease-out); }
-  .why-bento__card:hover .why-bento__float { transform:translateY(-8px); }
-  .why-bento__card:hover .why-bento__float:nth-child(2n) { transform:translateY(-14px); }
-
-  @media (max-width:1100px) {
-    .why-bento__grid { grid-template-columns:1fr 1fr; }
-    .why-bento__card--forest { grid-column:1 / -1; }
+  .why-steps__row { display:flex; align-items:flex-start; margin-top:clamp(40px,4vw,64px); padding-bottom:24px; }
+  .why-steps__card {
+    position:relative; isolation:isolate; overflow:hidden; flex:1 1 0; min-width:0;
+    aspect-ratio:1 / 1.04; /* fills the row; a touch taller than wide */
+    padding:clamp(24px,2.4vw,36px); border-radius:28px;
+    rotate:var(--r); translate:0 var(--y);
+    box-shadow:0 30px 50px -30px rgb(36 58 41 / .45);
+    transition:rotate 650ms var(--ease-out), translate 650ms var(--ease-out), scale 650ms var(--ease-out);
   }
-  @media (max-width:640px) {
-    .why-bento__grid { grid-template-columns:1fr; }
-    .why-bento__card { min-height:440px; }
+  .why-steps__card + .why-steps__card { margin-left:clamp(-48px,-2.6vw,-24px); }
+  .why-steps__card--1 { --r:-4deg; --y:18px; z-index:1; }
+  .why-steps__card--2 { --r:2.5deg; --y:-6px; z-index:2; }
+  .why-steps__card--3 { --r:-2deg; --y:26px; z-index:3; }
+  .why-steps__card:hover, .why-steps__card:focus-within { rotate:0deg; translate:0 calc(var(--y) - 14px); scale:1.02; z-index:4; }
+
+  /* flat brand colours */
+  .why-steps__card--lime { background:var(--lime); color:var(--forest); }
+  .why-steps__card--forest { background:var(--forest); color:var(--cream); }
+  .why-steps__card--olive { background:var(--olive); color:var(--cream); }
+
+  .why-steps__card h3 { position:relative; z-index:1; font-family:var(--font-display); font-weight:500; font-size:clamp(26px,2.3vw,38px); line-height:var(--lh-title); letter-spacing:-.03em; max-width:9ch; }
+  .why-steps__card p { position:relative; z-index:1; margin-top:12px; font-size:15px; line-height:1.5; max-width:28ch; opacity:.85; }
+
+  /* photo fills the lower part of the card under a soft shape */
+  .why-steps__photo { position:absolute; inset:auto 0 0; height:54%; overflow:hidden; -webkit-mask:var(--shape) top / 100% 100% no-repeat; mask:var(--shape) top / 100% 100% no-repeat; }
+  .why-steps__photo :global(img) { display:block; width:100%; height:100%; object-fit:cover; object-position:center 30%; transition:transform var(--zoom-dur) var(--ease-out); }
+  .why-steps__card:hover .why-steps__photo :global(img) { transform:scale(var(--zoom-scale)); }
+  .why-steps__card--1 .why-steps__photo { --shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 26 Q24 -4 50 20 Q76 -4 100 24 L100 100 L0 100Z'/%3E%3C/svg%3E"); }
+  .why-steps__card--2 .why-steps__photo { --shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100 L0 42 C0 12 26 0 50 0 C74 0 100 12 100 42 L100 100Z'/%3E%3C/svg%3E"); }
+  .why-steps__card--3 .why-steps__photo { --shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 18 C18 -2 34 32 54 16 C74 0 86 26 100 10 L100 100 L0 100Z'/%3E%3C/svg%3E"); }
+
+  @media (max-width:1100px) { .why-steps__card { aspect-ratio:4 / 5; } }
+  @media (max-width:760px) {
+    .why-steps__row { flex-direction:column; align-items:center; gap:18px; }
+    .why-steps__card { width:100%; max-width:420px; flex:none; }
+    .why-steps__card + .why-steps__card { margin-left:0; }
+    .why-steps__card--1 { --r:-2deg; --y:0px; } .why-steps__card--2 { --r:1.5deg; --y:0px; } .why-steps__card--3 { --r:-1.5deg; --y:0px; }
   }
-  @media (prefers-reduced-motion: reduce) { .why-bento__float { transition:none; } .why-bento__card:hover .why-bento__float { transform:none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .why-steps__card, .why-steps__photo :global(img) { transition:none; }
+  }
 </style>

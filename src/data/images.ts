@@ -50,7 +50,7 @@ import shopVanilla from '../assets/mako/shop/vanilla.webp';
 import shopStrawberry from '../assets/mako/shop/strawberry.webp';
 import shopKit from '../assets/mako/shop/kit.webp';
 
-export const stepImages = { scoop: commScoop, tub: tubCutout, drinks: [shopLatte, shopStrawberry, shopVanilla], shaker };
+export const stepImages = [commAshley, lifestyleDrinking, commMaddie];
 export const shopImages = { daily: tubCutout, latte: shopLatte, vanilla: shopVanilla, strawberry: shopStrawberry, shaker, kit: shopKit };
 
 export const img = {
