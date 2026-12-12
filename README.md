@@ -108,7 +108,12 @@ The ritual timeline and the moments share one faint grid (`.why-pond` in `why-ma
 
 ### Why Mako daily ritual steps
 
-"A little moment. Every day." shows its three steps as soft cream cards, each with a lime icon tile (`scoop`, `whisk`, `clock`) and a small matcha glow behind it.
+"A little moment. Every day." (`WhySteps.astro`) is a bento of three bold cards, after the Voxly cards: a wide forest card, a cream card and a lime card. Each has a big title top-left, its line, the Mako wordmark bottom-left, and a decorative collage (`aria-hidden`) from `stepImages` in `images.ts`:
+- **Scoop:** a tilted photo card of the scoop over the tub, a lime bubble with the scoop icon, and the tub cut-out.
+- **Mix:** a row of matcha drinks in circles with a lime whisk circle, and the shaker.
+- **Rhythm:** moment chips styled like messages, and the leaf emblem.
+
+The collage pieces lift a little on hover (transform only; off with reduced motion). The chip labels are marked PLACEHOLDER in `content.ts`.
 
 ### Heading line heights
 
@@ -242,7 +247,7 @@ The shop product count sits below the grid beside pagination, and remains visibl
 
 `/why-mako` tells the daily-ritual story through the existing athlete photography, brand principles and a three-step routine. `/science` introduces matcha and creatine, identifies the existing label amounts, explains the limits of ingredient evidence, links to NCCIH and the 2017 ISSN creatine position stand, and reuses the native FAQ. No new trial outcomes, endorsements or performance percentages were added. New editorial copy is centralised in `content.ts` and should receive the normal merchant copy review before public launch.
 
-Header and Company footer links now open these pages. Homepage science cards link to the relevant ingredient/ritual guide rather than their own carousel; their labels say “Read guide” to match those destinations. The original homepage sections and anchors remain. Both pages reuse the shared footer, buttons, image zoom, cream/forest/lime tokens and local imagery. The CTA contour uses the same 180-second, visibility-gated rotation and remains static without JavaScript or with reduced motion. Content, ingredient anchors and FAQ remain usable without JavaScript.
+Header and Company footer links now open these pages. Homepage science cards link to the relevant ingredient/ritual guide rather than their own carousel; their labels say “Read guide” to match those destinations. The original homepage sections and anchors remain. Both pages reuse the shared footer, buttons, image zoom, cream/forest/lime tokens and local imagery. The closing banner (`BrandPageCTA.astro`, used on Why Mako and Science) is a rounded lime gradient panel with the heading, line and button centred. Matcha things float around it: the tub, the shaker, an iced matcha latte, the leaf emblem and three CSS leaves. They bob gently only while the banner is on screen (`motion.ts`), and stay still without JavaScript or with reduced motion. Content, ingredient anchors and FAQ remain usable without JavaScript.
 
 Why Mako now has five exclusive editorial concept images (2026-12-11), using the same green, cream and daylight palette. The hero keeps its full-head contain crop; activity cards and story use responsive local images. Homepage and shared footer photography are unchanged. See ASSETS.md for provenance.
 
