@@ -565,17 +565,17 @@ const context = async (options = {}) => {
   await p.$eval('.why-moments', (e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' }));
   await p.waitForFunction(() => document.querySelector('.why-moments').dataset.playing === 'true'); await p.waitForTimeout(600);
   const field = () => p.evaluate(() => {
-    const c = document.querySelector('.why-moments__field'); const x = c.getContext('2d'); const d = x.getImageData(0, 0, c.width, c.height).data;
+    const c = document.querySelector('.why-moments__field'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let painted = 0, sum = 0; for (let i = 3; i < d.length; i += 4 * 7) { if (d[i] > 0) { painted++; sum += i; } }
-    const r = document.querySelector('.why-moments').getBoundingClientRect(); const h = document.querySelector('.why-moments__head').getBoundingClientRect(); const k = c.width / r.width;
-    const hd = x.getImageData(Math.round((h.left - r.left + 12) * k), Math.round((h.top - r.top + 12) * k), Math.round((h.width - 24) * k), Math.round((h.height - 24) * k)).data;
-    let overHead = 0; for (let i = 3; i < hd.length; i += 4) if (hd[i] > 0) overHead++;
-    return { painted, sum, overHead };
+    return { painted, sum };
   });
   const f1 = await field(); await p.waitForTimeout(700); const f2 = await field();
-  ok('moments: letter-tile leaves are drawn and drift', f1.painted > 200 && f2.sum !== f1.sum, JSON.stringify([f1.painted, f2.painted]));
-  ok('moments: leaves never paint over the heading and intro', f1.overHead === 0 && f2.overHead === 0, JSON.stringify([f1.overHead, f2.overHead]));
+  ok('moments: letter-tile matcha shapes are drawn and drift', f1.painted > 200 && f2.sum !== f1.sum, JSON.stringify([f1.painted, f2.painted]));
+  ok('moments: the pond sits behind the cards', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond'); const card = document.querySelector('.why-moments__card'); const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return getComputedStyle(pond).zIndex === '-1' && card.contains(hit); }));
+  ok('why-mako: one grid zone under the ritual timeline and the moments, faded in', await p.evaluate(() => { const z = document.querySelector('[data-grid-zone]'); return z.contains(document.querySelector('.ritual-timeline')) && z.contains(document.querySelector('.why-moments')) && z.classList.contains('is-in') && getComputedStyle(z.querySelector('.why-pond__grid')).maskImage.includes('linear-gradient'); }));
   ok('moments: photos zoom only their image layer on hover', await p.locator('.why-moments__window').first().evaluate((e) => getComputedStyle(e.querySelector('img')).transitionProperty.includes('transform')));
+  ok('why-mako: ritual steps are cards with icons, no numbers', await p.evaluate(() => { const steps = [...document.querySelectorAll('.why-step')]; return steps.length === 3 && steps.every((s) => s.querySelector('.why-step__icon svg') && !/0\d/.test(s.textContent) && parseFloat(getComputedStyle(s).borderRadius) >= 16); }));
+  ok('why-mako: closing heading keeps "what goes in?" together', await p.$eval('.brand-cta h2', (h) => { const t = h.firstChild; const top = (w) => { const k = t.textContent.indexOf(w); const r = document.createRange(); r.setStart(t, k); r.setEnd(t, k + w.length); return Math.round(r.getBoundingClientRect().top); }; return top('what') === top('in?') && top('Curious') < top('what'); }));
   await p.locator('.why-story').evaluate(e => scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));
   await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-over-dark'));
   ok('Why Mako navigation stays legible over the forest section',await p.locator('.site-header').evaluate(e=>getComputedStyle(e).color==='rgb(247, 241, 223)'));

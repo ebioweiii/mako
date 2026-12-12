@@ -88,13 +88,25 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 
 The "For the everyday in every athlete." section (`WhyMoments.astro`) is centred, like the Capacities "Organize" section: a kicker, the heading and an intro, over three tinted cards. Each card has its title, a supporting line and its photo as a tilted window, with the moment's icon on a lime chip. The kicker, intro and card lines are marked PLACEHOLDER in `content.ts`.
 
-Behind it, `scripts/ascii-matcha.ts` draws matcha leaves made of letters on the faint pond grid, an idea taken from the "Koi Made of Letters" ASCII animation:
-- tinted tiles carry characters from ` .:+xX%Z#` by how solid the leaf is, with a forest midrib;
-- two of the shapes are the three-leaf sprig from the logo;
-- leaves drift on gentle curves above the cards, steer around the heading (no tiles are ever drawn over it) and move aside for the pointer;
-- the animation runs only while the section is on screen.
+Behind the cards, `scripts/ascii-matcha.ts` draws a pond of matcha shapes made of letters, an idea taken from the "Koi Made of Letters" ASCII animation:
+- tinted tiles carry characters from ` .:+xX%Z#` by how solid the shape is;
+- the shapes are chawan bowls with a frothy top, chasen whisks, leaves and the three-leaf sprig from the logo;
+- they drift on gentle curves behind the cards, show through the gaps and edges, and move aside for the pointer;
+- the pond fades out at its edges, and the animation runs only while the section is on screen.
 
-With reduced motion it draws one still frame. Without JS only the grid shows.
+With reduced motion it draws one still frame. Without JS nothing is drawn.
+
+### Why Mako grid zone
+
+The ritual timeline and the moments share one faint grid (`.why-pond` in `why-mako.astro`). It is feathered at the top and bottom so it never starts on a hard line, and `scripts/grid-zone.ts` brings it up out of a blur (opacity, blur and a slight scale) when you scroll into it. Without JS or with reduced motion the grid simply shows.
+
+### Why Mako daily ritual steps
+
+"A little moment. Every day." shows its three steps as soft cream cards, each with a lime icon tile (`scoop`, `whisk`, `clock`) and a small matcha glow behind it.
+
+### Heading line heights
+
+Display headings share two tokens in `tokens.css`: `--lh-title` (0.95) for page titles and campaign headlines, and `--lh-heading` (1) for section headings. Change them there rather than per component.
 
 ### Why Mako ritual timeline
 

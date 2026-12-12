@@ -39,6 +39,10 @@
   --radius-card: 16px;
   --radius-lg: 24px;
 
+  /* Heading line heights, shared across the site: big titles sit tight. */
+  --lh-title: 0.95; /* page titles and campaign headlines */
+  --lh-heading: 1; /* section headings */
+
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
