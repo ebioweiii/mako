@@ -571,6 +571,7 @@ const context = async (options = {}) => {
   });
   const f1 = await field(); await p.waitForTimeout(700); const f2 = await field();
   ok('moments: letter-tile matcha shapes are drawn and drift', f1.painted > 200 && f2.sum !== f1.sum, JSON.stringify([f1.painted, f2.painted]));
+  ok('moments: the pond ends well before the next section', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond').getBoundingClientRect(); const sec = document.querySelector('.why-moments').getBoundingClientRect(); return sec.bottom - pond.bottom >= 60; }));
   ok('moments: the pond sits behind the cards', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond'); const card = document.querySelector('.why-moments__card'); const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return getComputedStyle(pond).zIndex === '-1' && card.contains(hit); }));
   ok('why-mako: one grid zone under the ritual timeline and the moments, faded in', await p.evaluate(() => { const z = document.querySelector('[data-grid-zone]'); return z.contains(document.querySelector('.ritual-timeline')) && z.contains(document.querySelector('.why-moments')) && z.classList.contains('is-in') && getComputedStyle(z.querySelector('.why-pond__grid')).maskImage.includes('linear-gradient'); }));
   ok('moments: photos zoom only their image layer on hover', await p.locator('.why-moments__window').first().evaluate((e) => getComputedStyle(e.querySelector('img')).transitionProperty.includes('transform')));
