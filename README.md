@@ -84,6 +84,12 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
 
+### Why Mako hero
+
+The Why Mako hero follows the home hero: a full-bleed photo with the copy on the left, a forest scrim for legibility, the overlay header on top (with the Why Mako tab in lime), and the same entrance (the photo settles from a slight zoom and the copy rises in). On phones the photo sits under the header and the copy follows on a forest panel. The page uses the overlay header without the offer popup (`offer={false}` on `SiteLayout`).
+
+The photo is `whyImages.heroWide` in `images.ts`. It is a stand-in (the footer tea field, only 1534px wide) until the generated hero image arrives. To swap it, add the new file to `src/assets/mako/why/`, change that one import and rewrite `heroWideAlt` in `content.ts`. The image should be landscape, at least 2880px wide (about 16:9), with the subject on the right and calm space on the left for the copy.
+
 ### Why Mako everyday moments
 
 The "For the everyday in every athlete." section (`WhyMoments.astro`) is centred, like the Capacities "Organize" section: a kicker, the heading and an intro, over three tinted cards. Each card has its title, a supporting line and its photo as a tilted window, with the moment's icon on a lime chip. The kicker, intro and card lines are marked PLACEHOLDER in `content.ts`.

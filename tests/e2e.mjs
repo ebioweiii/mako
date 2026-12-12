@@ -510,6 +510,9 @@ const context = async (options = {}) => {
       const image=document.querySelector('.detail__media img');
       return image?.complete && image.naturalWidth>0 && image.naturalHeight>0;
     });
+    // the photo is lazy: wait until it has actually loaded before measuring it
+    await p.locator('.detail__media img').scrollIntoViewIfNeeded();
+    await p.waitForFunction(() => { const i = document.querySelector('.detail__media img'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
     const photograph=await p.locator('.detail__media img').evaluate(image => {
       const r=image.getBoundingClientRect();
       return { width:r.width, height:r.height, naturalWidth:image.naturalWidth, naturalHeight:image.naturalHeight };
@@ -540,7 +543,10 @@ const context = async (options = {}) => {
   await p.waitForURL('**/why-mako');
   ok('Why Mako navigation opens a dedicated page',await p.locator('h1').count()===1 && (await p.locator('h1').innerText()).includes('show up'));
   ok('Why Mako navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/why-mako');
-  ok('Why Mako shows the full athlete portrait',await p.locator('.why-hero__visual img').evaluate(i=>i.complete && i.naturalWidth>0 && getComputedStyle(i).objectFit==='contain'));
+  ok('Why Mako hero: full-bleed photo behind the copy, like the home hero', await p.evaluate(() => { const h = document.querySelector('[data-why-hero]'); const i = h.querySelector('img'); const r = h.getBoundingClientRect(); return Math.abs(r.width - innerWidth) < 2 && i.complete && i.naturalWidth > 0 && getComputedStyle(i).objectFit === 'cover' && h.querySelector('h1').getBoundingClientRect().top < i.getBoundingClientRect().bottom; }));
+  await p.waitForFunction(() => document.querySelector('[data-why-hero]').classList.contains('is-revealed'));
+  ok('Why Mako hero: entrance finishes with the copy shown', await p.waitForFunction(() => getComputedStyle(document.querySelector('.why-hero__actions')).opacity === '1', null, { timeout: 4000 }).then(() => true, () => false));
+  ok('Why Mako hero: header sits over it with the page tab in lime', await p.evaluate(() => document.querySelector('.site-header').classList.contains('site-header--overlay') && getComputedStyle(document.querySelector('.nav__link[aria-current=page]')).backgroundColor === 'rgb(184, 217, 78)'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
   // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
@@ -668,6 +674,13 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
 }
 
 // ---------- First-visit offer ----------
+// A first visit to Why Mako (overlay header like home) does not pop the offer.
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const q = await ctx.newPage(); await q.goto(base + '/why-mako', { waitUntil: 'networkidle' }); await q.waitForTimeout(500);
+  ok('Why Mako first visit: the offer popup does not open on its own', (await q.$eval('[data-offer]', (o) => o.dataset.autoOpen)) !== 'true' && !(await q.isVisible('[data-offer]')));
+  await ctx.close();
+}
 {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));

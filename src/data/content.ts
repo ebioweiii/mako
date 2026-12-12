@@ -202,6 +202,8 @@ export const whyMako = {
   primary: 'Find your ritual', secondary: 'Explore the science',
   imageAlt: 'Athlete in an ivory tank holding a green Mako Daily 5G tub',
   formula: 'Matcha + creatine. One daily ritual.',
+  // PLACEHOLDER — describes the stand-in tea-field photo; rewrite when the generated hero image is in
+  heroWideAlt: 'Rows of bright green tea bushes stretching towards the horizon',
   principlesTitle: ['Small habits.', 'Your kind of progress.'],
   principlesIntro: 'A daily ritual can be simple. Start with a familiar moment, and make it your own.',
   principles: [

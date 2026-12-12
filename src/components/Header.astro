@@ -189,7 +189,9 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     transform: scale(var(--btn-scale));
   }
 
-  .nav__link[aria-current='page'] {
+  .nav__link[aria-current='page'],
+  .site-header--overlay .nav__link[aria-current='page'],
+  .site-header--overlay.is-on-light .nav__link[aria-current='page'] {
     background: var(--lime);
     color: var(--forest);
   }
@@ -286,6 +288,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 
     .site-header--overlay .nav__link,
     .site-header--overlay .find { background: rgb(247 241 223 / 0.85); }
+    .site-header--overlay .nav__link[aria-current='page'] { background: var(--lime); }
     .site-header--overlay .logo { filter: brightness(0); }
   }
 

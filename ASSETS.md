@@ -37,7 +37,7 @@ Origins:
 | science-rituals.png | 765×1024 | Live site | Science story 4 |
 | faq-kitchen-lifestyle.png | 825×1024 | Live site | FAQ image |
 | footer-torii-gate.png | 1669×1274 | Derived: live 2048×1536, transparent margins trimmed | Footer torii gate |
-| footer-tea-fields.png | 1534×643 | Derived: live 1534×1025, transparent margins trimmed | Footer tea field (breeze motion) |
+| footer-tea-fields.png | 1534×643 | Derived: live 1534×1025, transparent margins trimmed | Footer tea field (breeze motion); also the stand-in Why Mako hero background until the generated photo arrives (`whyImages.heroWide`) |
 | product-tubs-pair.png | 1252×989 | Derived: live 1856×1500, trimmed | Product gallery still 1 (lime background) |
 | product-shaker.png | 384×879 | Live site, transparent | Product gallery still 2; free-gift thumbnail |
 | product-lifestyle-drinking.png | 807×1024 | Live site | Product gallery still 3 |
