@@ -108,7 +108,7 @@ The ritual timeline and the moments share one faint grid (`.why-pond` in `why-ma
 
 ### Why Mako daily ritual steps
 
-"A little moment. Every day." (`WhySteps.astro`) shows its three steps as overlapping, slightly tilted cards (after the "Conçus spécialement pour…" cards). Each card is a flat brand colour (lime, forest, olive) with the step's title and line top-left. Its photo (`stepImages` in `images.ts`) fills the lower half under a soft shape: a double scallop, an arch and a wave, drawn with SVG masks. Hovering a card straightens and lifts it (transform only), and its photo zooms on its own layer. With reduced motion there are no transitions. On phones the cards stack with a gentle tilt.
+"A little moment. Every day." (`WhySteps.astro`) shows its three steps as upright cards in a row (after the "Meet our team" cards). Each card is a flat brand colour (lime, forest, olive) with the step's title top-left, its number (01–03) top-right, the step's line in small capitals, "Mako daily ritual" running up the left edge, and its photo (`stepImages` in `images.ts`) in a four-petal clover shape at the foot. The photo sits in the flow, so the card grows rather than covering the text. Two hand-drawn loops sit at the corners of the row. Hovering a card lifts it slightly (transform only), and its photo zooms on its own layer. With reduced motion there are no transitions. On phones and tablets the cards stack.
 
 ### Heading line heights
 
