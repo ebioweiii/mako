@@ -108,3 +108,5 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 
 ### Why Mako garden hero (2026-12-12)
 `src/assets/mako/why/hero-garden-ritual.webp` is a generated editorial concept photograph of a post-training matcha ritual on a garden bench, using the original product-tub-cutout.png as packaging reference. It is not a customer photo or endorsement. The untouched PNG remains at `/workspace/generated_images/exec-6b5364a7-6b97-4bf5-84e7-205c976ab32f.png`. This replaces the temporary tea-fields hero; footer imagery is unchanged.
+
+Reused on Why Mako: the step bento uses `community-scoop-tub.png`, `product-tub-cutout.png`, `product-shaker.png` and the shop drink photos (`shop/latte.webp`, `shop/strawberry.webp`, `shop/vanilla.webp`). The closing banner on Why Mako and Science floats the tub cut-out, the shaker and the latte photo.
