@@ -237,7 +237,7 @@ export const whyMako = {
 export const sciencePage = {
   eyebrow: 'The science', title: ['Get to know', 'your daily scoop.'],
   intro: 'Two ingredients at the heart of Mako Daily 5G. A closer look at what they are, why they’re paired, and how to read the research.',
-  heroAlt: 'Green matcha powder and white creatine powder in bowls',
+  heroAlt: 'Matcha and white powder in cream bowls beside green tea leaves and a matcha drink',
   formulaTag: 'Inside Mako Daily 5G', formulaTitle: 'Two key ingredients. One simple ritual.',
   formulaIntro: 'The current Mako Daily 5G formula lists 1.5g of matcha and 5g of creatine monohydrate per scoop. Always check your pack for the full ingredient list and serving directions.',
   ingredients: [
@@ -246,6 +246,8 @@ export const sciencePage = {
   ],
   amountLabel: 'Per scoop · current formula',
   contextTag: 'Evidence, in context', contextTitle: 'Good questions belong in a good routine.',
+  contextTitleLines: ['Good questions belong', 'in a good routine.'],
+  contextAlts: ['Green matcha and white powder in metal measuring scoops', 'Green Mako Daily 5G tub held against a blue sky', 'Steel Mako shaker held beside an athlete'],
   context: [
     { n: '01', title: 'Start with the ingredient.', body: 'Ingredient research helps explain how a compound is studied. It is not the same as a clinical trial of the finished Mako formula.' },
     { n: '02', title: 'Read beyond the headline.', body: 'Who took part? What dose was used? For how long? Training, study design and the outcome measured all affect what a result means.' },

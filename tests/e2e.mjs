@@ -595,6 +595,16 @@ const context = async (options = {}) => {
   await p.locator('.nav').getByRole('link',{name:'Science',exact:true}).click();await p.waitForURL('**/science');
   ok('Science navigation opens its own page',await p.locator('h1').count()===1 && await p.locator('#matcha, #creatine, #sources').count()===3);
   ok('Science navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/science');
+  await p.waitForFunction(()=>document.querySelector('[data-science-hero]').classList.contains('is-revealed'));
+  ok('Science hero uses a loaded full-width image and legible overlay header',await p.evaluate(()=>{const h=document.querySelector('[data-science-hero]');const i=h.querySelector('img');return i.complete && i.naturalWidth>0 && h.getBoundingClientRect().width===innerWidth && document.querySelector('.site-header').classList.contains('site-header--overlay');}));
+  ok('Science evidence reuses the three-step sticky timeline',await p.evaluate(()=>document.querySelector('#evidence-title').closest('[data-ritual-timeline]').querySelectorAll('.ritual-timeline__step').length===3 && getComputedStyle(document.querySelector('.ritual-timeline__head')).position==='sticky'));
+  const evidenceTop=await p.$eval('[data-ritual-timeline]',e=>e.getBoundingClientRect().top+scrollY);
+  await p.evaluate(y=>scrollTo({top:y+200,behavior:'instant'}),evidenceTop);await p.waitForTimeout(250);
+  const scienceP1=await p.$eval('.ritual-timeline__rail',e=>+e.style.getPropertyValue('--p'));
+  await p.evaluate(y=>scrollTo({top:y+850,behavior:'instant'}),evidenceTop);await p.waitForTimeout(250);
+  const scienceP2=await p.$eval('.ritual-timeline__rail',e=>+e.style.getPropertyValue('--p'));
+  ok('Science evidence rail advances with scroll',scienceP1>0 && scienceP2>scienceP1 && scienceP2<=1);
+  await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   ok('Science source links reference the ingredient resources',await p.locator('.science-sources a').evaluateAll(links=>links.length===2 && links.every(a=>/^https:\/\//.test(a.href) && a.rel.includes('noopener'))));
   ok('new Science copy excludes old unsupported statistics and unrelated copy',!/10–20%|11\.35|AG1|gummy|cycle support/i.test(await p.locator('main').innerText()));
   await p.locator('.science-jumps a[href="#creatine"]').click();
@@ -618,7 +628,7 @@ for(const mode of ['no-js','reduced-motion']){
       ok(`${mode}: moments cards and copy are all there`,await p.locator('.why-moments__card').count()===3 && await p.locator('.why-moments__head h2').isVisible());
       if(mode==='reduced-motion'){const snap=()=>p.$eval('.why-moments__field',c=>c.toDataURL().length+':'+c.toDataURL().slice(-60));const a=await snap();await p.waitForTimeout(600);ok('reduced-motion: matcha leaves hold still',a===await snap());}
     }
-    if(route==='/why-mako') ok(`${mode}: ritual timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
+    ok(`${mode}: ${route} timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
     ok(`${mode}: ${route} banner floats stay still`,await p.locator('.brand-cta').evaluate(e=>[...e.querySelectorAll('.brand-cta__float')].every(x=>getComputedStyle(x).animationName==='none' || getComputedStyle(x).animationPlayState==='paused')));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
     if(route==='/science') {

@@ -1,0 +1,72 @@
+---
+import { Picture } from 'astro:assets';
+import { sciencePage as copy } from '../data/content';
+import { scienceImages } from '../data/images';
+import { photoWidths } from '../lib/images';
+---
+<section class="science-hero on-dark" aria-labelledby="science-page-title" data-hero data-science-hero data-header-dark="always">
+  <div class="science-hero__media"><Picture src={scienceImages.hero} alt={copy.heroAlt} formats={['avif','webp']} fallbackFormat="jpg" quality={88} widths={photoWidths(scienceImages.hero)} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+  <div class="science-hero__inner container">
+    <div class="science-hero__copy">
+      <p class="science-hero__kicker science-hero__reveal">{copy.eyebrow}</p>
+      <h1 id="science-page-title" class="science-hero__title science-hero__reveal">{copy.title[0]}<br />{copy.title[1]}</h1>
+      <p class="science-hero__body science-hero__reveal">{copy.intro}</p>
+      <nav class="science-jumps science-hero__reveal" aria-label="Explore the science">
+        <a href="#matcha">01 <span>Matcha</span></a><a href="#creatine">02 <span>Creatine</span></a><a href="#sources">03 <span>Sources</span></a>
+      </nav>
+    </div>
+  </div>
+</section>
+<script>
+  // Hero entrance, as on the home page: once the photo has decoded it settles
+  // from a slight zoom and the copy rises in. A fallback timer means the hero
+  // is never left hidden; without the do-anim class it just shows.
+  const hero = document.querySelector<HTMLElement>('[data-science-hero]');
+  if (hero) {
+    const img = hero.querySelector('img');
+    let done = false;
+    const reveal = () => { if (done) return; done = true; requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-revealed'))); };
+    if (!document.documentElement.classList.contains('do-anim') || !img) hero.classList.add('is-revealed');
+    else { img.decode().catch(() => {}).then(reveal); window.setTimeout(reveal, 2000); }
+  }
+</script>
+<style>
+  /* ---- Hero: same composition and entrance as the home hero ---- */
+  .science-hero { position:relative; display:grid; background:var(--forest); color:var(--white); height:clamp(600px, calc(100vw / 1.9), max(100svh, 820px)); overflow:hidden; --hero-ease:cubic-bezier(.33,0,0,1); }
+  .science-hero__media, .science-hero__inner { grid-area:1 / 1; }
+  .science-hero__media { position:relative; overflow:hidden; }
+  .science-hero__media :global(picture), .science-hero__media :global(img) { display:block; width:100%; height:100%; }
+  .science-hero__media :global(img) { object-fit:cover; object-position:60% 40%; }
+  /* deepen the left side so the copy reads on any photo */
+  .science-hero__media::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg, rgb(20 36 25 / .72), rgb(20 36 25 / .42) 45%, rgb(20 36 25 / .1) 72%), linear-gradient(to bottom, rgb(20 36 25 / .35), transparent 28%); }
+  .science-hero__inner { position:relative; z-index:1; max-width:none; display:flex; align-items:center; padding-top:110px; padding-bottom:48px; }
+  .science-hero__copy { width:min(46vw, 760px); }
+  .science-hero__kicker { font-size:13px; letter-spacing:.16em; text-transform:uppercase; margin-bottom:20px; opacity:.9; }
+  .science-hero__title { font-family:var(--font-display); font-weight:500; font-size:clamp(40px,4.45vw,84px); line-height:var(--lh-title); letter-spacing:-.03em; margin-bottom:18px; text-wrap:balance; }
+  .science-hero__body { font-size:clamp(16px,.6vw + 10px,20px); line-height:1.6; max-width:36em; margin-bottom:40px; text-shadow:0 1px 12px rgb(20 36 25 / .3); }
+  .science-hero__tag { position:absolute; right:var(--gutter); bottom:clamp(24px,3vw,40px); padding:12px 22px; border:1px solid rgb(255 254 249 / .45); border-radius:999px; font-size:14px; color:var(--white); background:rgb(255 254 249 / .14); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  .science-hero__media :global(img), .science-hero__reveal { transition:opacity var(--hero-dur,1200ms) var(--hero-ease), transform var(--hero-dur,1200ms) var(--hero-ease); }
+  .science-hero__reveal { --hero-dur:700ms; transition-delay:var(--hero-delay,0ms); }
+  .science-hero__kicker { --hero-delay:200ms; } .science-hero__title { --hero-delay:280ms; } .science-hero__body { --hero-delay:380ms; } .science-hero__actions { --hero-delay:480ms; } .science-hero__tag { --hero-delay:600ms; }
+  :global(html.do-anim) .science-hero:not(.is-revealed) .science-hero__media :global(img) { opacity:0; transform:scale(1.1); }
+  :global(html.do-anim) .science-hero:not(.is-revealed) .science-hero__reveal { opacity:0; transform:translateY(20px); }
+  @media (max-width:1180px) { .science-hero__copy { width:44vw; } .science-hero__body { margin-bottom:28px; } }
+  /* Phones: photo under the header, copy on a forest panel below (as on the home page). */
+  @media (max-width:900px) {
+    .science-hero { display:block; height:auto; }
+    .science-hero__media { aspect-ratio:5 / 4; max-height:70svh; }
+    .science-hero__media :global(img) { object-position:100% center; }
+    .science-hero__media::after { content:''; position:absolute; inset:auto 0 0; height:22%; background:linear-gradient(to bottom, transparent, var(--forest)); z-index:1; }
+    .science-hero__inner { display:block; padding-top:8px; padding-bottom:40px; background:var(--forest); }
+    .science-hero__copy { width:auto; }
+    .science-hero__title { font-size:clamp(34px,9vw,46px); }
+    .science-hero__body { margin-bottom:26px; }
+    .science-hero__tag { position:static; display:inline-block; margin-top:28px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .science-hero__media :global(img), .science-hero__reveal { transition:none; } }
+
+.science-jumps { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; padding:3px; }
+.science-jumps a { display:inline-flex; align-items:center; gap:12px; border:1px solid rgb(255 254 249 / .6); border-radius:999px; padding:11px 17px; background:rgb(255 254 249 / .1); backdrop-filter:blur(12px); text-decoration:none; font-size:12px; transition:background 220ms ease,transform var(--btn-dur) var(--ease-out); }
+.science-jumps a span { font-size:14px; }
+.science-jumps a:hover,.science-jumps a:focus-visible { background:var(--lime); color:var(--forest); transform:scale(var(--btn-scale)); }
+</style>
