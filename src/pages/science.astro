@@ -37,7 +37,7 @@ const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.re
   <section id="sources" class="container brand-section brand-anchor" aria-labelledby="sources-title">
     <header class="science-sources__head"><h2 id="sources-title" class="brand-heading">{copy.sourcesTitle}</h2><p>{copy.sourcesIntro}</p></header>
     <ol class="science-sources" role="list">{resources.map(item => <li><a class="source-card" href={item.external ? item.href : url(item.href)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}>
-      <div class="source-card__copy"><span class="source-card__tag">{item.tag}</span><h3>{item.title}</h3><p>{item.publisher}</p><span class="source-card__action">{item.cta}<Icon name="arrow-right" /></span></div>
+      <div class="source-card__copy"><h3>{item.title}</h3><p>{item.publisher}</p><span class="source-card__action">{item.cta}<Icon name="arrow-right" /></span></div>
       <div class="source-card__media"><Image src={img.science[item.image]!} alt="" width={img.science[item.image]!.width} widths={photoWidths(img.science[item.image]!)} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 32vw" quality={90} loading="lazy" /></div>
     </a></li>)}</ol>
   </section>
@@ -71,7 +71,6 @@ const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.re
   .science-sources li { min-width:0; }
   .source-card { display:flex; flex-direction:column; height:100%; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--cream); color:var(--forest); text-decoration:none; }
   .source-card__copy { display:flex; flex-direction:column; flex:1; min-height:260px; padding:24px; }
-  .source-card__tag { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--olive); margin-bottom:18px; }
   .source-card h3 { font-family:var(--font-display); font-size:clamp(23px,2vw,29px); line-height:1.12; letter-spacing:-.025em; font-weight:500; overflow-wrap:anywhere; }
   .source-card__copy p { color:var(--ink-muted); font-size:13px; line-height:1.5; margin:16px 0 22px; }
   .source-card__action { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; font-size:13px; }
