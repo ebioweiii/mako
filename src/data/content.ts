@@ -231,13 +231,13 @@ export const whyMako = {
     { title: 'Find your rhythm.', body: 'Choose a time that fits your day, and build a rhythm that feels like yours.', icon: 'clock' },
   ],
   stepAlts: ['Hand holding a wooden scoop of green matcha powder above a cream dish', 'Hands whisking green matcha in a cream ceramic bowl', 'Woman holding an iced matcha latte during a quiet morning pause'],
-  nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.',
+  nextTitle: 'Curious about what goes in?', nextBody: 'Get to know matcha, creatine and the thinking behind the daily ritual.', nextSecondary: 'Shop Mako',
 };
 
 export const sciencePage = {
   eyebrow: 'The science', title: ['Get to know', 'your daily scoop.'],
   intro: 'Two ingredients at the heart of Mako Daily 5G. A closer look at what they are, why they’re paired, and how to read the research.',
-  heroAlt: 'Green matcha powder and white creatine powder in bowls',
+  heroAlt: 'Matcha and white powder in cream bowls beside green tea leaves and a matcha drink',
   formulaTag: 'Inside Mako Daily 5G', formulaTitle: 'Two key ingredients. One simple ritual.',
   formulaIntro: 'The current Mako Daily 5G formula lists 1.5g of matcha and 5g of creatine monohydrate per scoop. Always check your pack for the full ingredient list and serving directions.',
   ingredients: [
@@ -246,6 +246,8 @@ export const sciencePage = {
   ],
   amountLabel: 'Per scoop · current formula',
   contextTag: 'Evidence, in context', contextTitle: 'Good questions belong in a good routine.',
+  contextTitleLines: ['Good questions belong', 'in a good routine.'],
+  contextAlts: ['Green matcha and white powder in metal measuring scoops', 'Green Mako Daily 5G tub held against a blue sky', 'Steel Mako shaker held beside an athlete'],
   context: [
     { n: '01', title: 'Start with the ingredient.', body: 'Ingredient research helps explain how a compound is studied. It is not the same as a clinical trial of the finished Mako formula.' },
     { n: '02', title: 'Read beyond the headline.', body: 'Who took part? What dose was used? For how long? Training, study design and the outcome measured all affect what a result means.' },
@@ -264,5 +266,5 @@ export const sciencePage = {
     { title: 'Safety and efficacy of creatine supplementation in exercise, sport, and medicine', publisher: 'International Society of Sports Nutrition position stand · 2017', href: 'https://doi.org/10.1186/s12970-017-0173-z' },
   ],
   faqTitle: 'Your questions, answered.',
-  nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako',
+  nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
 };

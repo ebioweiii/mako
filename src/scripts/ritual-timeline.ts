@@ -1,5 +1,5 @@
 /**
- * Drives the Why Mako ritual timeline (RitualTimeline.astro).
+ * Drives the shared Why Mako and Science timeline (RitualTimeline.astro).
  *
  * The rail's fill follows the scroll: its tip sits two thirds of the way down
  * the screen. When the tip passes a step's leaf marker the marker gets

@@ -12,12 +12,22 @@ import Icon from './Icon.astro';
 import { whyMako as copy } from '../data/content';
 import { whyImages } from '../data/images';
 import { photoWidths } from '../lib/images';
+interface Props {
+  headingId?: string;
+  titles?: readonly string[];
+  intro?: string;
+  kicker?: string;
+  steps?: readonly {title:string; body:string; alt:string}[];
+  images?: readonly ImageMetadata[];
+}
+const {headingId='why-principles', titles=copy.principlesTitle, intro=copy.principlesIntro, kicker, steps=copy.principles, images=whyImages.principles} = Astro.props;
 const garden = await getImage({src:whyImages.garden, width:1200, format:'webp', quality:85});
 ---
-<section class="ritual-timeline container brand-section" aria-labelledby="why-principles" data-ritual-timeline>
+<section class="ritual-timeline container brand-section" aria-labelledby={headingId} data-ritual-timeline>
   <div class="ritual-timeline__head">
-    <h2 id="why-principles" class="brand-heading">{copy.principlesTitle.map(line => <span>{line}</span>)}</h2>
-    <p>{copy.principlesIntro}</p>
+    {kicker && <p class="brand-kicker">{kicker}</p>}
+    <h2 id={headingId} class="brand-heading">{titles.map((line,i) => <span>{line}{i < titles.length-1 ? ' ' : ''}</span>)}</h2>
+    {intro && <p>{intro}</p>}
   </div>
   <div class="ritual-timeline__body">
     <span class="ritual-timeline__rail" aria-hidden="true">
@@ -26,7 +36,7 @@ const garden = await getImage({src:whyImages.garden, width:1200, format:'webp', 
       <span class="ritual-timeline__front"></span>
     </span>
     <ol class="ritual-timeline__steps" role="list">
-      {copy.principles.map((item, i) => (
+      {steps.map((item, i) => (
         <li class="ritual-timeline__step">
           <span class="ritual-timeline__mark" data-ritual-mark aria-hidden="true">
             <span class="ritual-timeline__wave"></span>
@@ -36,7 +46,7 @@ const garden = await getImage({src:whyImages.garden, width:1200, format:'webp', 
           <p class="ritual-timeline__text"><strong>{item.title}</strong> <span>{item.body}</span></p>
           <div class="ritual-timeline__card zoom-card" style={`--garden: url("${garden.src}")`}>
             <div class="ritual-timeline__window">
-              <Image src={whyImages.principles[i]!} alt={item.alt} width={whyImages.principles[i]!.width} widths={photoWidths(whyImages.principles[i]!)} sizes="(max-width: 900px) 84vw, 560px" loading="lazy" quality={85} />
+              <Image src={images[i]!} alt={item.alt} width={images[i]!.width} widths={photoWidths(images[i]!)} sizes="(max-width: 900px) 84vw, 560px" loading="lazy" quality={85} />
             </div>
           </div>
         </li>
@@ -65,7 +75,7 @@ const garden = await getImage({src:whyImages.garden, width:1200, format:'webp', 
   .ritual-timeline__head h2 { font-size:clamp(26px,3.4vw,56px); }
   .ritual-timeline__head h2 span { display:block; }
 
-  .ritual-timeline__head p {
+  .ritual-timeline__head > p:not(.brand-kicker) {
     margin-top: 24px;
     max-width: 34ch;
     color: var(--ink-muted);

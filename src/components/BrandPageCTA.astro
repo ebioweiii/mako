@@ -1,83 +1,93 @@
 ---
 /**
- * Closing banner: a rounded gradient panel with a centred heading, its line
- * and a button, while matcha things float around it — the Mako tub, the
- * steel shaker and latte by default; Why Mako uses 3D drink, whisk and leaf
- * illustrations. Both retain the leaf emblem and a few loose
- * leaves (after the "Play. Build. Launch." banner). The floats bob gently
- * while the banner is on screen; with reduced motion they hold still.
+ * Closing banner, after the "Perfect customer experiences" layout: a big
+ * centred heading with its line and two buttons, on a lime field marked with
+ * a dotted grid, while photos and matcha cut-outs sit scattered around the
+ * edges of the grid. Why Mako uses the 3D drink, whisk and leaf illustrations
+ * as its cut-outs; other pages use the tub, shaker and latte. The pieces bob
+ * gently while the banner is on screen; with reduced motion they hold still.
  */
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
-import { shopImages, ctaIllustrations } from '../data/images';
-interface Props { title: string; body: string; label: string; href: string; illustrated?: boolean }
-const { title, body, label, href, illustrated = false } = Astro.props;
+import { shopImages, ctaIllustrations, ctaPhotos as photos } from '../data/images';
+interface Props { title: string; body: string; label: string; href: string; secondaryLabel?: string; secondaryHref?: string; illustrated?: boolean }
+const { title, body, label, href, secondaryLabel, secondaryHref, illustrated = false } = Astro.props;
+const illos = illustrated ? [ctaIllustrations.leaves, ctaIllustrations.whisk, ctaIllustrations.drink] : [shopImages.latte, shopImages.shaker, shopImages.daily];
 ---
 <section class:list={["brand-cta", {"brand-cta--illustrated": illustrated}]} data-motion>
-  <div class="container"><div class="brand-cta__panel">
-    <div class="brand-cta__floats" aria-hidden="true">
-      <Image class="brand-cta__float brand-cta__float--tub" src={illustrated ? ctaIllustrations.drink : shopImages.daily} alt="" width={300} widths={[200, 300, 440]} sizes="(max-width: 700px) 92px, 150px" quality={85} />
-      <Image class="brand-cta__float brand-cta__float--shaker" src={illustrated ? ctaIllustrations.whisk : shopImages.shaker} alt="" width={140} widths={[100, 140, 210]} sizes="(max-width: 700px) 44px, 70px" quality={85} />
-      <span class="brand-cta__float brand-cta__float--latte"><Image src={illustrated ? ctaIllustrations.leaves : shopImages.latte} alt="" width={240} widths={[160, 240, 340]} sizes="(max-width: 700px) 80px, 120px" quality={80} /></span>
-      <span class="brand-cta__float brand-cta__float--emblem"><Icon name="logo-leaf" /></span>
-      <span class="brand-cta__float brand-cta__float--leaf brand-cta__float--leaf1"></span>
-      <span class="brand-cta__float brand-cta__float--leaf brand-cta__float--leaf2"></span>
-      <span class="brand-cta__float brand-cta__float--leaf brand-cta__float--leaf3"></span>
-    </div>
-    <div class="brand-cta__inner">
-      <h2>{title}</h2><p>{body}</p>
+  <div class="brand-cta__floats" aria-hidden="true">
+    <span class="brand-cta__float brand-cta__float--illo brand-cta__float--a"><Image src={illos[0]!} alt="" width={260} widths={[160, 260, 400]} sizes="(max-width: 700px) 84px, 11vw" quality={85} /></span>
+    <span class="brand-cta__float brand-cta__float--photo brand-cta__float--b"><Image src={photos[0]!} alt="" width={240} widths={[160, 240, 360]} sizes="(max-width: 700px) 80px, 11vw" quality={80} /></span>
+    <span class="brand-cta__float brand-cta__float--illo brand-cta__float--c"><Image src={illos[1]!} alt="" width={200} widths={[120, 200, 300]} sizes="(max-width: 700px) 64px, 8vw" quality={85} /></span>
+    <span class="brand-cta__float brand-cta__float--photo brand-cta__float--d"><Image src={photos[1]!} alt="" width={240} widths={[160, 240, 360]} sizes="11vw" quality={80} /></span>
+    <span class="brand-cta__float brand-cta__float--photo brand-cta__float--e"><Image src={photos[2]!} alt="" width={240} widths={[160, 240, 360]} sizes="(max-width: 700px) 84px, 11vw" quality={80} /></span>
+    <span class="brand-cta__float brand-cta__float--photo brand-cta__float--f"><Image src={photos[3]!} alt="" width={280} widths={[180, 280, 420]} sizes="(max-width: 700px) 96px, 14vw" quality={80} /></span>
+    <span class="brand-cta__float brand-cta__float--illo brand-cta__float--g"><Image src={illos[2]!} alt="" width={240} widths={[160, 240, 360]} sizes="(max-width: 700px) 84px, 10vw" quality={85} /></span>
+  </div>
+  <div class="brand-cta__inner">
+    <h2>{title}</h2><p>{body}</p>
+    <div class="brand-cta__actions">
       <a class="btn btn--forest" href={url(href)}>{label}<Icon name="arrow-right" /></a>
+      {secondaryLabel && secondaryHref && <a class="btn btn--outline" href={url(secondaryHref)}>{secondaryLabel}</a>}
     </div>
-  </div></div>
+  </div>
 </section>
 <script>
   import { initMotion } from '../scripts/motion';
   document.querySelectorAll<HTMLElement>('.brand-cta[data-motion]').forEach(initMotion);
 </script>
 <style>
-  .brand-cta { padding-block:clamp(40px,5vw,72px); }
-  .brand-cta__panel { position:relative; isolation:isolate; overflow:hidden; border-radius:clamp(24px,2.4vw,36px); background:radial-gradient(120% 90% at 50% 0%, #e6f3b8 0%, var(--lime) 48%, #9cc445 100%); padding-block:clamp(72px,8vw,120px); }
-  .brand-cta__inner { position:relative; z-index:2; text-align:center; max-width:820px; margin-inline:auto; padding-inline:20px; }
-  .brand-cta h2 { font-family:var(--font-display); font-size:clamp(38px,5.5vw,76px); font-weight:500; line-height:var(--lh-title); letter-spacing:-.035em; text-wrap:balance; }
-  .brand-cta p { max-width:44ch; margin:22px auto 32px; font-size:18px; text-wrap:balance; }
-  .brand-cta .btn { gap:26px; }
+  .brand-cta {
+    --cell:clamp(110px,17.75vw,256px);
+    position:relative; isolation:isolate; overflow:hidden;
+    display:grid; place-items:center;
+    min-height:clamp(620px,54vw,780px);
+    padding-block:clamp(72px,7vw,110px);
+    color:var(--forest);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect x='0' y='0' width='5' height='5' fill='%23243a29' fill-opacity='.55'/%3E%3C/svg%3E") calc(50% - var(--cell) / 2) calc(50% - var(--cell) / 2) / var(--cell) var(--cell),
+      radial-gradient(70% 80% at 50% 0%, rgb(255 255 255 / .28), transparent 70%),
+      var(--lime);
+  }
+  .brand-cta__inner { position:relative; z-index:2; text-align:center; max-width:880px; padding-inline:20px; }
+  .brand-cta h2 { font-family:var(--font-display); font-size:clamp(40px,6vw,88px); font-weight:500; line-height:var(--lh-title); letter-spacing:-.04em; text-wrap:balance; }
+  .brand-cta p { max-width:42ch; margin:22px auto 34px; font-size:clamp(17px,1.4vw,20px); text-wrap:balance; }
+  .brand-cta__actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .brand-cta .btn { gap:20px; }
   .brand-cta__inner :global(.icon) { width:20px; height:20px; }
 
-  /* ---- floating matcha things ---- */
+  /* ---- scattered photos and cut-outs ---- */
   .brand-cta__floats { position:absolute; inset:0; z-index:1; pointer-events:none; }
   .brand-cta__float { position:absolute; display:block; animation:brand-cta-bob var(--d,7s) ease-in-out var(--delay,0s) infinite alternate paused; }
   .brand-cta[data-playing='true'] .brand-cta__float { animation-play-state:running; }
-  :global(.brand-cta__float--tub) { left:6%; top:12%; width:clamp(92px,10.5vw,150px); height:auto; --r:-14deg; --d:8s; filter:drop-shadow(0 26px 28px rgb(36 58 41 / .35)); }
-  :global(.brand-cta__float--shaker) { right:9%; top:10%; width:clamp(44px,4.8vw,70px); height:auto; --r:18deg; --d:6.5s; --delay:-2s; filter:drop-shadow(0 22px 22px rgb(36 58 41 / .3)); }
-  .brand-cta__float--latte { right:7%; bottom:9%; width:clamp(80px,8.5vw,120px); aspect-ratio:1; border-radius:50%; overflow:hidden; border:4px solid rgb(255 254 249 / .85); box-shadow:0 22px 30px -16px rgb(36 58 41 / .5); --r:-8deg; --d:7.5s; --delay:-4s; }
-  .brand-cta__float--latte :global(img) { width:100%; height:100%; object-fit:cover; }
-  .brand-cta__float--emblem { left:10%; bottom:12%; width:clamp(40px,4vw,58px); color:var(--forest); --r:-18deg; --d:6s; --delay:-1s; }
-  .brand-cta__float--emblem :global(.icon) { width:100%; height:auto; }
-  /* loose matcha leaves, drawn in CSS */
-  .brand-cta__float--leaf { width:var(--s,34px); aspect-ratio:1 / 1.9; border-radius:100% 0 100% 0 / 100% 0 100% 0; background:linear-gradient(135deg, #5c8a3a, #2f5a31); box-shadow:inset -2px -2px 0 rgb(255 255 255 / .12); }
-  .brand-cta__float--leaf1 { left:22%; top:16%; --s:22px; --r:40deg; --d:5.5s; }
-  .brand-cta__float--leaf2 { right:24%; top:20%; --s:16px; --r:-30deg; --d:6.2s; --delay:-3s; background:linear-gradient(135deg, #b8d94e, #7aa33f); }
-  .brand-cta__float--leaf3 { left:26%; bottom:14%; --s:18px; --r:120deg; --d:7s; --delay:-5s; }
-  .brand-cta__float { rotate:var(--r,0deg); }
-  .brand-cta--illustrated :global(.brand-cta__float--tub) { width:clamp(110px,14vw,210px); left:3%; top:8%; --r:-12deg; }
-  .brand-cta--illustrated :global(.brand-cta__float--shaker) { width:clamp(80px,10vw,150px); right:4%; top:7%; --r:14deg; }
-  .brand-cta--illustrated .brand-cta__float--latte { width:clamp(95px,12vw,170px); border:0; border-radius:0; overflow:visible; box-shadow:none; right:3%; bottom:6%; }
-  .brand-cta--illustrated .brand-cta__float--latte :global(img) { object-fit:contain; }
-  @media(max-width:700px) {
-    .brand-cta--illustrated :global(.brand-cta__float--tub) { width:112px; left:5%; top:3%; }
-    .brand-cta--illustrated :global(.brand-cta__float--shaker) { width:92px; right:5%; top:3%; }
-    .brand-cta--illustrated .brand-cta__float--latte { width:100px; right:6%; bottom:2%; }
-  }
+  .brand-cta__float :global(img) { display:block; width:100%; height:100%; }
+  .brand-cta__float--photo { overflow:hidden; border-radius:4px; box-shadow:0 20px 36px -20px rgb(36 58 41 / .6); }
+  .brand-cta__float--photo :global(img) { object-fit:cover; }
+  .brand-cta__float--illo :global(img) { object-fit:contain; height:auto; filter:drop-shadow(0 18px 20px rgb(36 58 41 / .22)); }
+
+  .brand-cta__float--a { left:2.5%; top:12%; width:clamp(84px,11vw,170px); --d:8s; }
+  .brand-cta__float--b { left:27%; top:3%; width:clamp(80px,9.5vw,140px); aspect-ratio:1 / 1.1; --d:7s; --delay:-2s; }
+  .brand-cta__float--c { right:15%; top:6%; width:clamp(64px,7.5vw,116px); --d:6.5s; --delay:-1s; }
+  .brand-cta__float--d { right:0; top:34%; width:clamp(80px,9.5vw,140px); aspect-ratio:1 / 1.4; border-radius:4px 0 0 4px; --d:7.5s; --delay:-3s; }
+  .brand-cta__float--e { left:15%; bottom:7%; width:clamp(84px,11vw,160px); aspect-ratio:1.08; --d:6.8s; --delay:-4s; }
+  .brand-cta__float--f { right:19%; bottom:3%; width:clamp(96px,12vw,176px); aspect-ratio:1 / 1.04; --d:8.4s; --delay:-1.5s; }
+  .brand-cta__float--g { right:4%; bottom:10%; width:clamp(84px,10vw,150px); --d:7.2s; --delay:-5s; }
+  .brand-cta:not(.brand-cta--illustrated) .brand-cta__float--a :global(img) { border-radius:50%; aspect-ratio:1; object-fit:cover; }
+  /* the product cut-outs are tall, so they run narrower than the illustrations */
+  .brand-cta:not(.brand-cta--illustrated) .brand-cta__float--c { width:clamp(36px,4.4vw,66px); }
+  .brand-cta:not(.brand-cta--illustrated) .brand-cta__float--g { width:clamp(68px,7.6vw,112px); }
   @keyframes brand-cta-bob { from { transform:translateY(-8px); } to { transform:translateY(10px); } }
 
-  @media (max-width:700px) {
-    .brand-cta__panel { padding-block:150px 140px; }
-    :global(.brand-cta__float--tub) { left:4%; top:4%; }
-    :global(.brand-cta__float--shaker) { right:10%; top:5%; }
-    .brand-cta__float--latte { right:5%; bottom:4%; }
-    .brand-cta__float--emblem { left:8%; bottom:6%; }
-    .brand-cta__float--leaf1, .brand-cta__float--leaf2, .brand-cta__float--leaf3 { display:none; }
+  @media (max-width:900px) {
+    .brand-cta { padding-block:190px 210px; }
+    .brand-cta__float--a { left:4%; top:3%; }
+    .brand-cta__float--b { left:38%; top:2%; }
+    .brand-cta__float--c { right:6%; top:4%; }
+    .brand-cta__float--d { display:none; }
+    .brand-cta__float--e { left:5%; bottom:4%; }
+    .brand-cta__float--f { right:36%; bottom:2%; }
+    .brand-cta__float--g { right:5%; bottom:5%; }
   }
   @media (prefers-reduced-motion: reduce) { .brand-cta__float { animation:none; } }
 </style>

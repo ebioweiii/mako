@@ -549,7 +549,9 @@ const context = async (options = {}) => {
   ok('Why Mako hero: header sits over it with the page tab in lime', await p.evaluate(() => document.querySelector('.site-header').classList.contains('site-header--overlay') && getComputedStyle(document.querySelector('.nav__link[aria-current=page]')).backgroundColor === 'rgb(184, 217, 78)'));
   ok('daily ritual steps have a real anchor',await p.locator('#daily-ritual .why-steps__row > li').count()===3);
   await p.screenshot({path:out+'/why-mako-desktop.jpg',type:'jpeg',quality:80});
-  ok('Why Mako CTA uses three illustrated matcha objects', await p.locator('.brand-cta--illustrated .brand-cta__floats img').evaluateAll(a => a.length === 3 && a.every(i => /drink|whisk|leaves/.test(i.getAttribute('src')))));
+  ok('Why Mako CTA uses three illustrated matcha objects', await p.locator('.brand-cta--illustrated .brand-cta__float--illo img').evaluateAll(a => a.length === 3 && a.every(i => /drink|whisk|leaves/.test(i.getAttribute('src')))));
+  ok('closing banner: photos scattered on a lime dotted grid around a centred heading with two buttons', await p.locator('.brand-cta').evaluate((e) => { const photos = e.querySelectorAll('.brand-cta__float--photo img'); const btns = [...e.querySelectorAll('.brand-cta__actions a')]; return photos.length === 4 && getComputedStyle(e).backgroundImage.includes('svg') && getComputedStyle(e).backgroundColor === 'rgb(184, 217, 78)' && getComputedStyle(e.querySelector('.brand-cta__inner')).textAlign === 'center' && btns.length === 2 && btns[0].getAttribute('href') === '/science' && btns[1].getAttribute('href') === '/shop'; }));
+  ok('closing banner: no scattered piece covers the heading or buttons (desktop)', await p.locator('.brand-cta').evaluate((e) => { const ov = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; const text = [e.querySelector('h2'), ...e.querySelectorAll('.brand-cta__actions a')].map((x) => x.getBoundingClientRect()); return [...e.querySelectorAll('.brand-cta__float')].every((f) => { const r = f.getBoundingClientRect(); return r.width === 0 || text.every((t) => !ov(r, t)); }); }));
   // ritual timeline (pattern from daytwo.app): rail fills with scroll, leaf markers pop as the tip passes
   const tl = () => p.evaluate(() => ({ p: +document.querySelector('.ritual-timeline__rail').style.getPropertyValue('--p'), hits: [...document.querySelectorAll('[data-ritual-mark]')].map((m) => m.classList.contains('is-hit')), live: document.querySelector('[data-ritual-timeline]').hasAttribute('data-live') }));
   ok('ritual timeline: three steps, each with the Mako leaf marker and its photo', await p.evaluate(() => document.querySelectorAll('.ritual-timeline__step').length === 3 && document.querySelectorAll('.ritual-timeline__mark svg').length === 3 && [...document.querySelectorAll('.ritual-timeline__window img')].every((i) => i.alt.length > 10)));
@@ -593,6 +595,16 @@ const context = async (options = {}) => {
   await p.locator('.nav').getByRole('link',{name:'Science',exact:true}).click();await p.waitForURL('**/science');
   ok('Science navigation opens its own page',await p.locator('h1').count()===1 && await p.locator('#matcha, #creatine, #sources').count()===3);
   ok('Science navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/science');
+  await p.waitForFunction(()=>document.querySelector('[data-science-hero]').classList.contains('is-revealed'));
+  ok('Science hero uses a loaded full-width image and legible overlay header',await p.evaluate(()=>{const h=document.querySelector('[data-science-hero]');const i=h.querySelector('img');return i.complete && i.naturalWidth>0 && h.getBoundingClientRect().width===innerWidth && document.querySelector('.site-header').classList.contains('site-header--overlay');}));
+  ok('Science evidence reuses the three-step sticky timeline',await p.evaluate(()=>document.querySelector('#evidence-title').closest('[data-ritual-timeline]').querySelectorAll('.ritual-timeline__step').length===3 && getComputedStyle(document.querySelector('.ritual-timeline__head')).position==='sticky'));
+  const evidenceTop=await p.$eval('[data-ritual-timeline]',e=>e.getBoundingClientRect().top+scrollY);
+  await p.evaluate(y=>scrollTo({top:y+200,behavior:'instant'}),evidenceTop);await p.waitForTimeout(250);
+  const scienceP1=await p.$eval('.ritual-timeline__rail',e=>+e.style.getPropertyValue('--p'));
+  await p.evaluate(y=>scrollTo({top:y+850,behavior:'instant'}),evidenceTop);await p.waitForTimeout(250);
+  const scienceP2=await p.$eval('.ritual-timeline__rail',e=>+e.style.getPropertyValue('--p'));
+  ok('Science evidence rail advances with scroll',scienceP1>0 && scienceP2>scienceP1 && scienceP2<=1);
+  await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
   ok('Science source links reference the ingredient resources',await p.locator('.science-sources a').evaluateAll(links=>links.length===2 && links.every(a=>/^https:\/\//.test(a.href) && a.rel.includes('noopener'))));
   ok('new Science copy excludes old unsupported statistics and unrelated copy',!/10–20%|11\.35|AG1|gummy|cycle support/i.test(await p.locator('main').innerText()));
   await p.locator('.science-jumps a[href="#creatine"]').click();
@@ -602,7 +614,7 @@ const context = async (options = {}) => {
   ok('Science FAQ opens with keyboard',await faq.getAttribute('open')!==null);
   await p.locator('.brand-cta').scrollIntoViewIfNeeded();await p.waitForFunction(()=>document.querySelector('.brand-cta').dataset.playing==='true');
   ok('closing banner: matcha floats bob only while on screen',await p.locator('.brand-cta').evaluate(e=>{const f=[...e.querySelectorAll('.brand-cta__float')];return f.length>=5 && f.every(x=>getComputedStyle(x).animationName==='brand-cta-bob' && getComputedStyle(x).animationPlayState==='running');}));
-  ok('Science shop CTA uses the shop route',await p.locator('.brand-cta a').getAttribute('href')==='/shop');
+  ok('Science shop CTA uses the shop route',await p.locator('.brand-cta a').first().getAttribute('href')==='/shop');
   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.screenshot({path:out+'/science-desktop.jpg',type:'jpeg',quality:80});
   ok('new brand pages have no page errors',errors.length===0,errors.join('; '));await ctx.close();
 }
@@ -610,13 +622,13 @@ for(const mode of ['no-js','reduced-motion']){
   const ctx=await b.newContext({viewport:{width:390,height:844},javaScriptEnabled:mode!=='no-js',reducedMotion:'reduce'});const p=await ctx.newPage();
   for(const route of ['/why-mako','/science']){
     await p.goto(base+route,{waitUntil:'networkidle'});
-    ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').getAttribute('href')!==null);
+    ok(`${mode}: ${route} content and CTA remain available`,await p.locator('h1').isVisible() && await p.locator('.brand-cta a').first().getAttribute('href')!==null);
     if(route==='/why-mako') {
       await p.$eval('.why-moments',e=>scrollTo({top:e.getBoundingClientRect().top+scrollY,behavior:'instant'}));await p.waitForTimeout(300);
       ok(`${mode}: moments cards and copy are all there`,await p.locator('.why-moments__card').count()===3 && await p.locator('.why-moments__head h2').isVisible());
       if(mode==='reduced-motion'){const snap=()=>p.$eval('.why-moments__field',c=>c.toDataURL().length+':'+c.toDataURL().slice(-60));const a=await snap();await p.waitForTimeout(600);ok('reduced-motion: matcha leaves hold still',a===await snap());}
     }
-    if(route==='/why-mako') ok(`${mode}: ritual timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
+    ok(`${mode}: ${route} timeline rail shows full and still`,await p.evaluate(()=>{const f=document.querySelector('.ritual-timeline__fill');return new DOMMatrix(getComputedStyle(f).transform).d===1 && getComputedStyle(document.querySelector('.ritual-timeline__front')).opacity==='0' && !document.querySelector('.ritual-timeline__mark.is-hit');}));
     ok(`${mode}: ${route} banner floats stay still`,await p.locator('.brand-cta').evaluate(e=>[...e.querySelectorAll('.brand-cta__float')].every(x=>getComputedStyle(x).animationName==='none' || getComputedStyle(x).animationPlayState==='paused')));
     await p.screenshot({path:out+route+'-'+mode+'.jpg',type:'jpeg',quality:80});
     if(route==='/science') {

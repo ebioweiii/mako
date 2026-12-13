@@ -6,6 +6,10 @@ Every image is stored locally in `src/assets/` and served through Astro's image 
 
 `src/assets/mako/steps/{scoop,mix,ritual}.webp` are generated editorial concept photographs for the three Why Mako routine cards. The scenes show measuring matcha powder, whisking a bowl, and enjoying an iced matcha during a morning pause. They are illustrations of the routine, not customer testimonials. Original generated PNGs remain in `/workspace/generated_images/`; local WebP copies retain the complete photographs. Existing clover masks and card colours are preserved.
 
+## Science ingredient hero (2026-12-12)
+
+`src/assets/mako/science/ingredient-hero.webp` is a generated editorial ingredient still life: matcha and white powder in cream bowls, tea leaves and a green drink. It illustrates the ingredient guide and is not a laboratory or supplier photograph. The original PNG is preserved at `/workspace/generated_images/exec-004bca6c-b018-476d-b885-ccef8b7ade60.png`.
+
 Origins:
 
 - **Live site** means the original-resolution file was downloaded from `framerusercontent.com/images/…` (no resize query) on the live Framer site on 2026‑11‑30.
@@ -113,7 +117,7 @@ The Athlete obsessed section uses `campaign-athlete-shaker-grass.png` again. The
 ### Why Mako garden hero (2026-12-12)
 `src/assets/mako/why/hero-garden-ritual.webp` is a generated editorial concept photograph of a post-training matcha ritual on a garden bench, using the original product-tub-cutout.png as packaging reference. It is not a customer photo or endorsement. The untouched PNG remains at `/workspace/generated_images/exec-6b5364a7-6b97-4bf5-84e7-205c976ab32f.png`. This replaces the temporary tea-fields hero; footer imagery is unchanged.
 
-Reused on Why Mako: the step cards use `community-ashley-tub.png`, `product-lifestyle-drinking.png` and `community-maddie-path.png`. Science’s closing banner retains the tub cut-out, shaker and latte photo.
+Reused on Why Mako: the step cards use `community-ashley-tub.png`, `product-lifestyle-drinking.png` and `community-maddie-path.png`. The closing banner on both pages scatters `community-scoop-tub.png`, `campaign-athlete-shaker-grass.png`, `community-gym-bag.png` and `community-leah-track.png` (`ctaPhotos`); Science adds the tub cut-out, shaker and latte photo, and Why Mako the 3D illustrations.
 
 ### Matcha CTA illustrations (2026-12-12)
 `src/assets/mako/cta/{drink,whisk,leaves}.webp` are generated transparent 3D illustrations: an iced matcha latte, cream bamboo whisk and sculpted green tea leaves. They replace the photographic floats on Why Mako only. No labels or product claims are added. Original PNGs are preserved in `/workspace/generated_images/`; WebP conversion preserves alpha.
