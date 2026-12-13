@@ -4,6 +4,10 @@ This is a static Astro and TypeScript rebuild of the Mako Framer site: the homep
 
 The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
 
+### Why Mako routine photographs
+
+The three “A little moment. Every day.” cards use dedicated scoop, mixing and morning-pause photographs. Their green-and-cream palette fits the existing clover masks and flat card colours. Image sources are local and responsive through the 900px single-column breakpoint; the separate CTA keeps its 3D illustration style.
+
 ### Science hero and evidence timeline
 
 Science uses a full-width local ingredient hero with the same image-led desktop and forest-panel mobile treatment as Why Mako. The evidence section reuses `RitualTimeline` with its existing copy, ingredient imagery, sticky heading and scroll-filled leaf rail. The shared component accepts content and images while retaining its original Why Mako defaults. Reduced motion and no-JavaScript views show a complete static rail and visible content.

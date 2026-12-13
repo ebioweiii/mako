@@ -1,3 +1,7 @@
+import stepScoop from '../assets/mako/steps/scoop.webp';
+import stepMix from '../assets/mako/steps/mix.webp';
+import stepRitual from '../assets/mako/steps/ritual.webp';
+
 import scienceHero from '../assets/mako/science/ingredient-hero.webp';
 export const scienceImages = {hero:scienceHero};
 import ctaDrink from '../assets/mako/cta/drink.webp';
@@ -52,7 +56,8 @@ import shopVanilla from '../assets/mako/shop/vanilla.webp';
 import shopStrawberry from '../assets/mako/shop/strawberry.webp';
 import shopKit from '../assets/mako/shop/kit.webp';
 
-export const stepImages = [commAshley, lifestyleDrinking, commMaddie];
+export const stepImages = [stepScoop, stepMix, stepRitual];
+
 /** Photos scattered around the closing banner (BrandPageCTA). */
 export const ctaPhotos = [commScoop, athleteCampaign, commGym, commLeah];
 export const shopImages = { daily: tubCutout, latte: shopLatte, vanilla: shopVanilla, strawberry: shopStrawberry, shaker, kit: shopKit };
