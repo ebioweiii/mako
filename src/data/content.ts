@@ -260,7 +260,6 @@ export const sciencePage = {
     { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/why-mako#daily-ritual', cta: 'Find your rhythm' },
   ],
   readSource: 'Read source',
-  sourceGuide: {title: 'How to read the research.', image: 'rituals', publisher: 'Put ingredient evidence in context, and leave room for the individual.', href: '/science#evidence-title', cta: 'Explore the guide'},
   sourcesTitle: 'Read the sources.',
   sourcesIntro: 'These resources discuss the ingredients, not a clinical evaluation of Mako Daily 5G.',
   sources: [
