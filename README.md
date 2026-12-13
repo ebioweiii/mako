@@ -16,6 +16,10 @@ Science uses a full-width local ingredient hero with the same image-led desktop 
 
 The Why Mako CTA uses a 480px desktop banner, smaller heading and tighter spacing. Four photos are paired left/right, with a faded white square-line grid along the sides and a clear centre for the two actions. Mobile uses compact top/bottom image rows. Science retains its existing banner treatment; floating motion and reduced-motion support are shared.
 
+### Science resource cards
+
+Science’s source section has a centred heading and three image-led resource cards: the two existing external citations and an internal evidence-reading guide. The ingredient cards omit the numbered note row; their source links remain below the descriptions. Science now uses the same compact illustrated CTA, paired photos and faded side grids as Why Mako.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
