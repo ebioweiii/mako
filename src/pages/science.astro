@@ -11,7 +11,7 @@ import { img } from '../data/images';
 import { photoWidths, coverSizes } from '../lib/images';
 import { url } from '../lib/url';
 import '../styles/brand-pages.css';
-const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.readSource})), {...copy.sourceGuide,external:false}];
+const resources = copy.sources.map(item=>({...item,cta:copy.readSource}));
 ---
 <SiteLayout title="The Science — Matcha + creatine — Mako" description={copy.intro} headerVariant="overlay" offer={false}>
   <ScienceHero />
@@ -36,7 +36,7 @@ const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.re
   </section>
   <section id="sources" class="container brand-section brand-anchor" aria-labelledby="sources-title">
     <header class="science-sources__head"><h2 id="sources-title" class="brand-heading">{copy.sourcesTitle}</h2><p>{copy.sourcesIntro}</p></header>
-    <ol class="science-sources" role="list">{resources.map(item => <li><a class="source-card" href={item.external ? item.href : url(item.href)} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}>
+    <ol class="science-sources" role="list">{resources.map(item => <li><a class="source-card" href={item.href} target="_blank" rel="noopener noreferrer">
       <div class="source-card__copy"><h3>{item.title}</h3><p>{item.publisher}</p><span class="source-card__action">{item.cta}<Icon name="arrow-right" /></span></div>
       <div class="source-card__media"><Image src={img.science[item.image]!} alt="" width={img.science[item.image]!.width} widths={photoWidths(img.science[item.image]!)} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 32vw" quality={90} loading="lazy" /></div>
     </a></li>)}</ol>
@@ -67,7 +67,7 @@ const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.re
   .science-guide__cta :global(.icon) { width:18px; height:18px; }
   .science-sources__head { max-width:760px; margin:0 auto 48px; text-align:center; }
   .science-sources__head p { max-width:58ch; margin:20px auto 0; color:var(--ink-muted); line-height:1.6; }
-  .science-sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+  .science-sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:1100px; margin-inline:auto; }
   .science-sources li { min-width:0; }
   .source-card { display:flex; flex-direction:column; height:100%; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--cream); color:var(--forest); text-decoration:none; }
   .source-card__copy { display:flex; flex-direction:column; flex:1; min-height:260px; padding:24px; }
@@ -79,7 +79,6 @@ const resources = [...copy.sources.map(item=>({...item,external:true,cta:copy.re
   .source-card__media :global(img) { width:100%; height:100%; object-fit:cover; transition:transform var(--zoom-dur) var(--ease-soft); }
   .source-card:hover .source-card__media :global(img), .source-card:focus-visible .source-card__media :global(img) { transform:scale(var(--zoom-scale)); }
   .source-card:focus-visible { outline:2px solid var(--forest); outline-offset:4px; }
-  @media(max-width:1000px) { .science-sources { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:700px) { .science-sources { grid-template-columns:minmax(0,1fr); } .source-card__copy { min-height:0; } }
   @media(prefers-reduced-motion:reduce) { .source-card__media :global(img) { transition:none; } }
   .science-faq { background:var(--linen); }

@@ -18,7 +18,7 @@ The Why Mako CTA uses a 480px desktop banner, smaller heading and tighter spacin
 
 ### Science resource cards
 
-Science’s source section has a centred heading and three image-led resource cards without category labels: the two existing external citations and an internal evidence-reading guide. The ingredient cards omit the numbered note row; their source links remain below the descriptions. Science now uses the same compact illustrated CTA, paired photos and faded side grids as Why Mako.
+Science’s source section has a centred heading and two image-led research-source cards without category labels, linking to the existing NCCIH and ISSN citations. The newly added internal evidence-guide card has been removed. The ingredient cards omit the numbered note row; their source links remain below the descriptions. Science now uses the same compact illustrated CTA, paired photos and faded side grids as Why Mako.
 
 ### Photo clarity
 
