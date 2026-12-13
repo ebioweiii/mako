@@ -12,6 +12,10 @@ The three “A little moment. Every day.” cards use dedicated scoop, mixing an
 
 Science uses a full-width local ingredient hero with the same image-led desktop and forest-panel mobile treatment as Why Mako. The evidence section reuses `RitualTimeline` with its existing copy, ingredient imagery, sticky heading and scroll-filled leaf rail. The shared component accepts content and images while retaining its original Why Mako defaults. Reduced motion and no-JavaScript views show a complete static rail and visible content.
 
+### Compact Why Mako closing CTA
+
+The Why Mako CTA uses a 480px desktop banner, smaller heading and tighter spacing. Four photos are paired left/right, with a faded white square-line grid along the sides and a clear centre for the two actions. Mobile uses compact top/bottom image rows. Science retains its existing banner treatment; floating motion and reduced-motion support are shared.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
