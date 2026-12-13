@@ -89,5 +89,44 @@ const illos = illustrated ? [ctaIllustrations.leaves, ctaIllustrations.whisk, ct
     .brand-cta__float--f { right:36%; bottom:2%; }
     .brand-cta__float--g { right:5%; bottom:5%; }
   }
+  /* Compact Why Mako banner: paired side images, quiet centre, faded white line grid. */
+  .brand-cta--illustrated {
+    min-height:480px;
+    padding-block:64px;
+    background:radial-gradient(70% 80% at 50% 0%, rgb(255 255 255 / .25), transparent 70%), var(--lime);
+  }
+  .brand-cta--illustrated::before {
+    content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:linear-gradient(rgb(255 255 255 / .32) 1px, transparent 1px), linear-gradient(90deg,rgb(255 255 255 / .32) 1px,transparent 1px);
+    background-size:40px 40px;
+    mask-image:linear-gradient(90deg,#000, #000 6%,transparent 32%,transparent 68%,#000 94%,#000);
+    -webkit-mask-image:linear-gradient(90deg,#000, #000 6%,transparent 32%,transparent 68%,#000 94%,#000);
+  }
+  .brand-cta--illustrated .brand-cta__inner { max-width:650px; }
+  .brand-cta--illustrated h2 { font-size:clamp(36px,4.1vw,58px); }
+  .brand-cta--illustrated p { margin:16px auto 24px; font-size:17px; max-width:38ch; }
+  .brand-cta--illustrated .brand-cta__float--b, .brand-cta--illustrated .brand-cta__float--d { width:clamp(84px,9vw,130px); aspect-ratio:4/5; top:10%; border-radius:8px; }
+  .brand-cta--illustrated .brand-cta__float--b { left:5%; }
+  .brand-cta--illustrated .brand-cta__float--d { right:5%; display:block; }
+  .brand-cta--illustrated .brand-cta__float--e, .brand-cta--illustrated .brand-cta__float--f { width:clamp(76px,8vw,114px); aspect-ratio:4/5; bottom:10%; border-radius:8px; }
+  .brand-cta--illustrated .brand-cta__float--e { left:8%; }
+  .brand-cta--illustrated .brand-cta__float--f { right:8%; }
+  .brand-cta--illustrated .brand-cta__float--a { width:64px; top:4%; left:24%; }
+  .brand-cta--illustrated .brand-cta__float--c { width:64px; top:4%; right:24%; }
+  .brand-cta--illustrated .brand-cta__float--g { width:66px; bottom:3%; right:25%; }
+  @media(max-width:900px) {
+    .brand-cta--illustrated { min-height:0; padding-block:112px 110px; }
+    .brand-cta--illustrated .brand-cta__inner { width:min(100%,600px); }
+    .brand-cta--illustrated h2 { font-size:clamp(32px,5.5vw,44px); }
+    .brand-cta--illustrated .brand-cta__float--b,.brand-cta--illustrated .brand-cta__float--d { width:64px; top:16px; }
+    .brand-cta--illustrated .brand-cta__float--b { left:5%; }
+    .brand-cta--illustrated .brand-cta__float--d { right:5%; }
+    .brand-cta--illustrated .brand-cta__float--e,.brand-cta--illustrated .brand-cta__float--f { width:60px; bottom:16px; }
+    .brand-cta--illustrated .brand-cta__float--e { left:5%; }
+    .brand-cta--illustrated .brand-cta__float--f { right:5%; }
+    .brand-cta--illustrated .brand-cta__float--a { width:42px; top:26px; left:29%; }
+    .brand-cta--illustrated .brand-cta__float--c { width:42px; top:26px; right:29%; }
+    .brand-cta--illustrated .brand-cta__float--g { width:50px; bottom:22px; right:calc(50% - 25px); }
+  }
   @media (prefers-reduced-motion: reduce) { .brand-cta__float { animation:none; } }
 </style>
