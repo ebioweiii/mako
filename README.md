@@ -26,6 +26,10 @@ The stacked Science hero media has an explicit full width. Its 70svh height cap 
 
 The shop collection introduction breaks after “From your first sip to your everyday essentials.” so “Explore matcha…” starts on its own line while remaining free to wrap on smaller screens.
 
+### Flat study carousel
+
+The homepage research cards stay flat while preserving centred looping, 900ms arrow transitions, native swipe/keyboard controls, active-card CTA and 4.5-second autoplay. A viewport-based card height capped at 420px and tighter section spacing keep the carousel and arrows together on common desktop/tablet screens. Reduced motion still steps instantly without autoplay.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
@@ -103,7 +107,7 @@ Pages ship no framework runtime. All interactivity is small vanilla TypeScript m
 - **Community marquee:** scrolls at 100px/s using `requestAnimationFrame`. Enough copies of the cards are added to cover the viewport plus one set, so there is never a visible jump. Copies are `aria-hidden` and `inert`. Hover, keyboard focus, being off-screen and a hidden tab each pause it automatically. Without JavaScript or with reduced motion the row is simply scrollable.
 - **Offer modal:** first-time homepage visitors see the offer after eight seconds in a visible tab. Opening it records `mako-offer-seen-v1` in localStorage (sessionStorage fallback); returning visitors and customers with a completed demo order are not interrupted. Shop/cart/checkout never open it automatically. The announcement link always reopens it and falls back to `/shop` without JS. Products drop in once per opening, with no falling motion under reduced motion. The dialog makes the background inert, traps focus, closes with Escape, ✕, No thanks or the backdrop, and returns focus to the trigger. Clearing browser storage resets first-visit detection; this is browser-based, not an account system. The CTA opens the demo shop; it does not apply a real discount.
 - **FAQs:** native `<details>`/`<summary>` (so they work without JS), with smooth height animation added on top.
-- **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study tilt and autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
+- **Reduced motion:** the hero shows the still photo without its entrance, the press strip and community row are plain scrollers, and the smooth scroll, section entrances, the footer marquee, grass wind, leaves, study autoplay, product card changes, athlete scroll scene, icon motion, confetti and button and card scaling are off. Carousels jump instantly. All content and controls remain usable.
 - Off-screen footer animations pause, and every loop and timer is cancelled on `pagehide`.
 
 ### Why Mako hero
@@ -149,7 +153,7 @@ Without JS, or with reduced motion, the rail shows full and still.
 
 ### Section entrances (every page)
 
-`scripts/reveal.ts`, loaded by `SiteLayout`, gives every section an Episode-style entrance: headings, copy, cards and controls fade in while rising 48px over 1.1s (`cubic-bezier(0.16, 1, 0.3, 1)`, expo out), 80ms apart when several arrive together (capped at 6 steps, so a fast scroll never queues a long wait). Content on screen at load plays it straight away; the home hero keeps its own entrance. The list of what rises is `REVEAL` at the top of the script; add a selector there for new sections. Classes are removed once an element has arrived, so hover scaling and the study tilt are untouched. Keyboard focus shows an element at once. Without JS or with reduced motion nothing is hidden.
+`scripts/reveal.ts`, loaded by `SiteLayout`, gives every section an Episode-style entrance: headings, copy, cards and controls fade in while rising 48px over 1.1s (`cubic-bezier(0.16, 1, 0.3, 1)`, expo out), 80ms apart when several arrive together (capped at 6 steps, so a fast scroll never queues a long wait). Content on screen at load plays it straight away; the home hero keeps its own entrance. The list of what rises is `REVEAL` at the top of the script; add a selector there for new sections. Classes are removed once an element has arrived, so hover scaling remains untouched. Keyboard focus shows an element at once. Without JS or with reduced motion nothing is hidden.
 
 ### Smooth scroll (home page)
 
@@ -158,7 +162,7 @@ Without JS, or with reduced motion, the rail shows full and still.
 ### Ambient motion (Figma round 2)
 
 - `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. There are no pause buttons (owner's decision).
-- **Study cards** (`scripts/skew-carousel.ts`) sit in a centred, endless loop. The centred card is the active one and is the only card showing **Get started**. The centred card faces forward; the cards either side turn in towards it (rotateY 45°) and sit further back, and the tilt follows the scroll, so cards swing round as they slide. The row steps on its own every 4.5s; hover, keyboard focus and recent interaction hold it. Arrows, swipe, trackpad and arrow keys still work. With reduced motion the cards stay flat, there is no autoplay, and arrow steps are instant. Without JS it is a plain scroller and the featured card keeps its button.
+- **Study cards** (`scripts/skew-carousel.ts`) sit in a centred, endless loop. The centred card is the active one and is the only card showing **Get started**. All cards face forward and remain flat as they slide. The row steps on its own every 4.5s; hover, keyboard focus and recent interaction hold it. Arrows, swipe, trackpad and arrow keys still work. With reduced motion there is no autoplay, and arrow steps are instant. Without JS it is a plain scroller and the featured card keeps its button.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
 - **Athlete section** opens from a small frame to full screen while scrolling, using the original stable photograph. There is no video or idle pan/zoom.
 - **Product card** changes product and colour every 3.6s. Only the first card has a price and stars (both placeholders).
