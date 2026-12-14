@@ -779,7 +779,7 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   await p.goto(base + '/');
   const story = p.locator('.story').first();
   await story.scrollIntoViewIfNeeded();
-  await story.locator('.zoom-card__media').click({ position: { x: 40, y: 40 } });
+  await story.click({ position: { x: 40, y: 40 } });
   await p.waitForURL('**/blog/routine-reset');
   ok('homepage story image opens full article', await p.locator('.journal h1').textContent() === 'Why Your Routine May Need a Reset');
   await p.goto(base + '/science');
