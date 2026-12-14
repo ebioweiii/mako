@@ -26,7 +26,8 @@ export const shopAll = {
   title: 'Find your daily ritual.',
   eyebrow: 'The Mako collection',
   // PLACEHOLDER — approved demo concepts; names and prices are not live merchant inventory.
-  intro: 'From your first sip to your everyday essentials. Explore matcha, shakers and a kit to bring it all together.',
+  intro: 'From your first sip to your everyday essentials.',
+  introMore: 'Explore matcha, shakers and a kit to bring it all together.',
   searchLabel: 'Search products',
   searchPlaceholder: 'Try matcha, vanilla or shaker',
   emptyTitle: 'No rituals found.',

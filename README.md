@@ -24,6 +24,8 @@ The standalone “Read the sources” section and its hero jump link are removed
 
 The stacked Science hero media has an explicit full width. Its 70svh height cap can no longer shrink the automatic width through the 5:4 aspect ratio on short tablet screens. The regression sweep checks portrait and landscape phone, tablet and desktop sizes, including 768×600 and 900×600.
 
+The shop collection introduction breaks after “From your first sip to your everyday essentials.” so “Explore matcha…” starts on its own line while remaining free to wrap on smaller screens.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
