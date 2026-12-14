@@ -3,6 +3,7 @@ import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ProductImageTemplates from '../components/ProductImageTemplates.astro';
+import { deliveryCopy } from '../data/content';
 import { img } from '../data/images';
 ---
 <SiteLayout title="Checkout — Mako">
@@ -29,21 +30,29 @@ import { img } from '../data/images';
         <a class="btn btn--lime" href={url('/shop')}>Find your daily ritual <span aria-hidden="true">→</span></a>
       </div>
 
-      <div data-when="ready" class="checkout__ready">
+      <form data-when="ready" class="checkout__ready" data-delivery>
         <section class="order" aria-labelledby="order-title">
           <h2 id="order-title" class="order__title">Order summary</h2>
           <ul class="clines" role="list" data-lines></ul>
           <div class="order__row"><span>Subtotal</span><strong data-subtotal></strong></div>
         </section>
         <div class="place">
-          <button class="btn btn--forest btn--block" type="button" data-place>Place order</button>
+          <fieldset class="delivery"><legend>{deliveryCopy.title}</legend>
+            {([
+              ['name','name',true], ['street','address-line1',true], ['apartment','address-line2',false],
+              ['city','address-level2',true], ['region','address-level1',false], ['postalCode','postal-code',false],
+              ['country','country-name',true], ['phone','tel',false],
+            ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}<input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : 'text'} required={required} maxlength={160} /></label>)}
+          </fieldset>
+          <button class="btn btn--forest btn--block" type="submit" data-place>Place order</button>
           <a class="btn btn--outline btn--block" href={url('/cart')}>Back to bag</a>
         </div>
-      </div>
+      </form>
 
       <div data-when="done" class="checkout__done" tabindex="-1" data-done>
         <h2 class="done__title" data-done-title></h2>
         <p class="done__body" data-done-body></p>
+        <section class="delivery-summary"><h3>{deliveryCopy.summary}</h3><address data-delivery-summary></address></section>
         <ul class="clines clines--done" role="list" data-done-lines aria-label="Items in this order"></ul>
         <div class="order__row"><span>Order total</span><strong data-done-total></strong></div>
         <a class="btn btn--lime" href={url('/shop')}>Back to the shop</a>
@@ -60,6 +69,8 @@ import { img } from '../data/images';
 </SiteLayout>
 
 <script>
+  import { deliveryCopy } from '../data/content';
+  import type { DeliveryAddress } from '../lib/commerce';
   import { setLineImage } from '../lib/line-image';
   import { cart, catalog, checkout } from '../lib/commerce';
   import type { CartItem } from '../lib/cart';
@@ -109,8 +120,18 @@ import { img } from '../data/images';
 
   toast.querySelector('[data-toast-close]')!.addEventListener('click', hideToast);
 
-  root.querySelector('[data-place]')!.addEventListener('click', () => {
-    const result = checkout.placeOrder();
+  const deliveryForm = root.querySelector<HTMLFormElement>('[data-delivery]')!;
+  deliveryForm.addEventListener('input', event => {
+    if (event.target instanceof HTMLInputElement) event.target.setCustomValidity('');
+  });
+  deliveryForm.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const input of deliveryForm.querySelectorAll<HTMLInputElement>('input[required]')) {
+      input.setCustomValidity(input.value.trim() ? '' : deliveryCopy.required);
+    }
+    if (!deliveryForm.reportValidity()) return;
+    const address = Object.fromEntries(new FormData(deliveryForm)) as unknown as DeliveryAddress;
+    const result = checkout.placeOrder(address);
     if (!result.ok) {
       renderReady();
       return;
@@ -127,6 +148,9 @@ import { img } from '../data/images';
       title.textContent = 'Thank you for your order.';
       body.textContent = 'Your order is confirmed and your bag has been cleared.';
     }
+    const addressLines = result.deliveryAddress;
+    root.querySelector('[data-delivery-summary]')!.textContent = [addressLines.name, addressLines.street, addressLines.apartment, [addressLines.city,addressLines.region,addressLines.postalCode].filter(Boolean).join(', '),addressLines.country,addressLines.phone].filter(Boolean).join('\n');
+    deliveryForm.reset();
     root.querySelector('[data-done-lines]')!.replaceChildren(...lines(result.items));
     root.querySelector('[data-done-total]')!.textContent = formatUSD(result.total);
     root.querySelector<HTMLElement>('[data-done]')!.focus();
@@ -188,6 +212,13 @@ import { img } from '../data/images';
     gap: clamp(24px, 4vw, 48px);
     align-items: start;
   }
+
+  .delivery { border:0; padding:0; margin:0 0 14px; min-width:0; display:grid; gap:16px; }
+  .delivery legend { font-family:var(--font-display); font-size:22px; font-weight:500; margin-bottom:18px; }
+  .delivery label { display:grid; gap:7px; font-size:14px; }
+  .delivery input { width:100%; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--forest); font:inherit; font-size:16px; }
+  .delivery input:focus-visible { outline:2px solid var(--forest); outline-offset:2px; }
+  .delivery-summary address { white-space:pre-line; font-style:normal; overflow-wrap:anywhere; margin-top:8px; }
 
   .order {
     padding: 24px;
