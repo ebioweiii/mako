@@ -16,9 +16,15 @@ Science uses a full-width local ingredient hero with the same image-led desktop 
 
 The Why Mako CTA uses a 480px desktop banner, smaller heading and tighter spacing. Four photos are paired left/right, with a faded white square-line grid along the sides and a clear centre for the two actions. Mobile uses compact top/bottom image rows. Science retains its existing banner treatment; floating motion and reduced-motion support are shared.
 
-### Science resource cards
+### Science research links
 
-Science’s source section has a centred heading and two image-led research-source cards without category labels, linking to the existing NCCIH and ISSN citations. The newly added internal evidence-guide card has been removed. The ingredient cards omit the numbered note row; their source links remain below the descriptions. Science now uses the same compact illustrated CTA, paired photos and faded side grids as Why Mako.
+The standalone “Read the sources” section and its hero jump link are removed. Research references remain on the Matcha and Creatine ingredient cards. Science keeps its compact illustrated CTA and evidence timeline.
+
+### Science tablet hero width
+
+The stacked Science hero media has an explicit full width. Its 70svh height cap can no longer shrink the automatic width through the 5:4 aspect ratio on short tablet screens. The regression sweep checks portrait and landscape phone, tablet and desktop sizes, including 768×600 and 900×600.
+
+The shop collection introduction breaks after “From your first sip to your everyday essentials.” so “Explore matcha…” starts on its own line while remaining free to wrap on smaller screens.
 
 ### Photo clarity
 
@@ -55,7 +61,7 @@ src/
   layouts/SiteLayout.astro      shared <head>, header, footer, offer modal
   pages/index.astro             homepage (section order follows the brief)
   pages/why-mako.astro          daily-ritual brand story
-  pages/science.astro           ingredient guides, sources and FAQ
+  pages/science.astro           ingredient guides, evidence timeline and FAQ
   pages/shop/index.astro        six distinct demo products with search and pagination (ShopCard.astro); the title stays on one line at every width
   pages/shop/mako-daily-5g.astro product page: bounded gallery + scrollable panel; ?supply=<slug> preselects a supply
   pages/shop/[product].astro    five additional product pages plus original legacy redirects

@@ -26,7 +26,8 @@ export const shopAll = {
   title: 'Find your daily ritual.',
   eyebrow: 'The Mako collection',
   // PLACEHOLDER — approved demo concepts; names and prices are not live merchant inventory.
-  intro: 'From your first sip to your everyday essentials. Explore matcha, shakers and a kit to bring it all together.',
+  intro: 'From your first sip to your everyday essentials.',
+  introMore: 'Explore matcha, shakers and a kit to bring it all together.',
   searchLabel: 'Search products',
   searchPlaceholder: 'Try matcha, vanilla or shaker',
   emptyTitle: 'No rituals found.',
@@ -258,13 +259,6 @@ export const sciencePage = {
     { tag: 'Ingredient guide', title: 'Matcha, a closer look.', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/science#matcha', cta: 'Explore matcha' },
     { tag: 'Ingredient guide', title: 'What’s in the 5g?', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/science#creatine', cta: 'Explore creatine' },
     { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/why-mako#daily-ritual', cta: 'Find your rhythm' },
-  ],
-  readSource: 'Read source',
-  sourcesTitle: 'Read the sources.',
-  sourcesIntro: 'These resources discuss the ingredients, not a clinical evaluation of Mako Daily 5G.',
-  sources: [
-    { title: 'Green Tea', image: 'matcha', publisher: 'National Center for Complementary and Integrative Health', href: 'https://www.nccih.nih.gov/health/green-tea' },
-    { title: 'Safety and efficacy of creatine supplementation in exercise, sport, and medicine', image: '5g', publisher: 'International Society of Sports Nutrition position stand · 2017', href: 'https://doi.org/10.1186/s12970-017-0173-z' },
   ],
   faqTitle: 'Your questions, answered.',
   nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
