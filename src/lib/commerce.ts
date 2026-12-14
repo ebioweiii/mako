@@ -29,11 +29,15 @@ export interface CartAdapter {
   count(items?: CartItem[]): number;
 }
 
-export type CheckoutResult = { ok: true; firstOrder: boolean; items: CartItem[]; total: number } | { ok: false; reason: 'empty' };
+export interface DeliveryAddress {
+  name: string; street: string; apartment: string; city: string;
+  region: string; postalCode: string; country: string; phone: string;
+}
+export type CheckoutResult = { ok: true; firstOrder: boolean; items: CartItem[]; total: number; deliveryAddress: DeliveryAddress } | { ok: false; reason: 'empty' | 'address' };
 
 export interface CheckoutAdapter {
   /** Demo: completes locally, takes no payment, ships nothing. */
-  placeOrder(): CheckoutResult;
+  placeOrder(address: DeliveryAddress): CheckoutResult;
 }
 
 export const catalog: CatalogAdapter = {
@@ -52,13 +56,15 @@ export const cart: CartAdapter = {
 };
 
 export const checkout: CheckoutAdapter = {
-  placeOrder() {
+  placeOrder(address) {
+    const deliveryAddress = Object.fromEntries(Object.entries(address).map(([key,value]) => [key,value.trim()])) as unknown as DeliveryAddress;
+    if (!deliveryAddress.name || !deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.country) return { ok: false, reason: 'address' };
     const items = demoCart.readCart();
     if (!items.length) return { ok: false, reason: 'empty' };
     const total = demoCart.subtotal(items);
     const firstOrder = !demoCart.hasCompletedFirstOrder();
     if (firstOrder) demoCart.markFirstOrderComplete();
     demoCart.clearCart();
-    return { ok: true, firstOrder, items, total };
+    return { ok: true, firstOrder, items, total, deliveryAddress };
   },
 };

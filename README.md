@@ -277,3 +277,7 @@ The Why Mako principles heading has an explicit two-line break. Its three timeli
 Why Mako uses its own garden-ritual hero with quiet space behind desktop text and a right-focused mobile crop. Timeline photos now fill the entire inner panel with cover crops, keeping the botanical border and existing scroll interaction.
 
 Why Mako’s closing CTA now uses soft 3D matcha drink, whisk and tea-leaf illustrations around the centred copy. Science retains its current photo objects. The existing on-screen floating motion, hidden-tab pause and reduced-motion fallback are preserved.
+
+### Checkout delivery address
+
+Checkout requires a name, street, city and country before completing a local order; apartment, region, postal code and phone are optional. Native field validation and trimmed-value validation preserve the bag on incomplete submissions. The confirmation shows the address as plain text. Address details stay in memory for that page only, are not written to browser storage and are not sent to a fulfilment service. Commerce remains a local demo. Product detail Add to Bag buttons align with the price; the collection notice is removed.

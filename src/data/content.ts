@@ -41,7 +41,6 @@ export const shopProductCopy = {
   add: 'Add to bag',
   added: 'Added to your bag.',
   back: 'Explore all products',
-  notice: 'Demo collection. Sample products and prices; no payment or shipment is created.',
   description: 'A closer look',
   more: 'Keep exploring',
 };
@@ -262,4 +261,12 @@ export const sciencePage = {
   ],
   faqTitle: 'Your questions, answered.',
   nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
+};
+
+
+export const deliveryCopy = {
+  title: 'Delivery address', summary: 'Deliver to',
+  name: 'Full name', street: 'Street address', apartment: 'Apartment, suite, etc. (optional)',
+  city: 'City', region: 'State / region (optional)', postalCode: 'Postal code (optional)',
+  country: 'Country', phone: 'Phone (optional)', required: 'Please complete this field.',
 };

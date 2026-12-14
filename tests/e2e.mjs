@@ -12,6 +12,10 @@ const context = async (options = {}) => {
   return ctx;
 };
 
+const fillDelivery = async p => {
+  for (const [name,value] of Object.entries({name:'Alex Example',street:'12 Example Road',apartment:'Flat 2',city:'Lagos',region:'Lagos',postalCode:'100001',country:'Nigeria',phone:'+234 800 000 0000'})) await p.fill(`[data-delivery] [name="${name}"]`,value);
+};
+
 // ---------- Demo commerce flow ----------
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });
@@ -42,11 +46,22 @@ const context = async (options = {}) => {
   ok('checkout image loaded', await p.$eval('.cline__thumb img', (i) => i.complete && i.naturalWidth > 0));
   ok('no demo wording at checkout', !/demo/i.test(await p.innerText('main')));
   await p.click('[data-place]');
+  ok('checkout rejects an empty delivery address without clearing bag', await p.getAttribute('[data-checkout]','data-state') === 'ready' && await p.evaluate(()=>localStorage.getItem('mako-demo-cart-v1') !== null));
+  await fillDelivery(p);
+  await p.fill('[data-delivery] [name="street"]','   ');
+  await p.click('[data-place]');
+  ok('checkout rejects a whitespace-only street', await p.getAttribute('[data-checkout]','data-state') === 'ready');
+  await fillDelivery(p);
+  await p.fill('[data-delivery] [name="apartment"]','<b>Flat 2</b>');
+  await p.screenshot({path:out+'/checkout-address.jpg',type:'jpeg',quality:75});
+  await p.click('[data-place]');
   await p.waitForTimeout(600);
   ok('first-order congratulations', (await p.textContent('[data-done-title]')).includes('Congratulations'));
   ok('confetti canvas present', (await p.$$('canvas')).length === 1);
   ok('toast visible', await p.isVisible('[data-toast]'));
   await p.screenshot({ path: out + '/flow-celebrate.jpg', type: 'jpeg', quality: 60 });
+  ok('confirmation includes delivery address as plain text', (await p.textContent('[data-delivery-summary]')).includes('12 Example Road') && (await p.textContent('[data-delivery-summary]')).includes('Nigeria') && await p.locator('[data-delivery-summary] b').count() === 0);
+  ok('delivery address is not persisted', !(await p.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).includes('12 Example Road'));
   ok('bag cleared', (await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1'))) === null);
   ok('first-order flag set', (await p.evaluate(() => localStorage.getItem('mako-first-demo-order-complete'))) === '1');
   await p.waitForTimeout(4600);
@@ -59,6 +74,7 @@ const context = async (options = {}) => {
   await p.click('[data-once]');
   await p.goto(base + '/checkout', { waitUntil: 'networkidle' });
   ok('one-time adds $124', (await p.textContent('[data-subtotal]')) === '$124');
+  await fillDelivery(p);
   await p.click('[data-place]'); await p.waitForTimeout(400);
   ok('second order: plain thank-you', (await p.textContent('[data-done-title]')).startsWith('Thank you'));
   ok('second order: no confetti/toast', (await p.$$('canvas')).length === 0 && !(await p.isVisible('[data-toast]')));
@@ -495,11 +511,14 @@ const context = async (options = {}) => {
   ok('distinct product opens its own detail page', (await p.locator('h1').innerText()) === 'Steel Shaker' && (await p.locator('.detail__price').innerText()).includes('$22'));
   await p.locator('[data-single-product] button').click();
   ok('new product detail adds correct item', await p.textContent('[data-bag-count]') === '3' && (await p.textContent('[data-product-status]')).includes('Added'));
+  ok('product detail has no demo collection notice', !(await p.locator('main').innerText()).includes('Demo collection'));
+  ok('add button aligns with price', await p.evaluate(()=>Math.abs(document.querySelector('.detail__price').getBoundingClientRect().left-document.querySelector('[data-single-product] button').getBoundingClientRect().left)<1));
   await p.goto(base + '/cart',{waitUntil:'networkidle'});
   ok('mixed bag keeps distinct products and prices', await p.locator('.line').count() === 3 && await p.textContent('[data-subtotal]') === '$130');
   ok('mixed bag uses matching product photos', await p.$$eval('.line__thumb img', images => images.every(i => i.complete && i.naturalWidth > 0) && new Set(images.map(i => i.currentSrc)).size === 3));
   await p.goto(base + '/checkout',{waitUntil:'networkidle'});
   ok('checkout keeps mixed products and thumbnails', await p.locator('.cline').count() === 3 && await p.textContent('[data-subtotal]') === '$130' && await p.$$eval('.cline__thumb img', images => new Set(images.map(i => i.currentSrc)).size === 3));
+  await fillDelivery(p);
   await p.click('[data-place]');
   ok('mixed-product demo order completes and clears bag', await p.locator('[data-done]').isVisible() && await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1') === null));
   await p.goto(base + '/shop',{waitUntil:'networkidle'});

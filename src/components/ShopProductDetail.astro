@@ -27,7 +27,6 @@ const related = SHOP_PRODUCTS.filter(p => p.id !== product.id).slice(0,3);
         <button class="btn btn--forest btn--block" type="submit">{shopProductCopy.add} <Icon name="arrow-right" class="detail__arrow" /></button>
         <p class="detail__status" role="status" aria-live="polite" data-product-status></p>
       </form>
-      <p class="detail__notice">{shopProductCopy.notice}</p>
       <details open><summary>{shopProductCopy.description}</summary><p>{product.detail}</p></details>
       <a class="detail__back" href={url('/shop')}>{shopProductCopy.back} →</a>
     </div>
@@ -67,8 +66,8 @@ const related = SHOP_PRODUCTS.filter(p => p.id !== product.id).slice(0,3);
   .detail__price { font-size:32px; margin-block:32px; font-family:var(--font-display); }
   .detail__price span { display:block; color:var(--ink-muted); font-size:14px; margin-top:8px; }
   :global(.detail__arrow) { width:18px; height:18px; display:inline-block; vertical-align:middle; }
-  .detail__copy form { padding:3px; }
-  .detail__copy .btn { justify-content:space-between; }
+  .detail__copy form { padding:0; }
+  .detail__copy .btn { justify-content:space-between; margin-inline:0; transform-origin:left center; }
   .detail__status { font-size:14px; min-height:20px; margin-top:14px; }
   .detail__notice { font-size:12px; line-height:1.5; color:var(--ink-muted); max-width:48ch; margin-bottom:24px; }
   .detail__copy details { border-block:1px solid var(--line); padding-block:22px; }
