@@ -62,7 +62,7 @@ src/
   pages/index.astro             homepage (section order follows the brief)
   pages/why-mako.astro          daily-ritual brand story
   pages/science.astro           ingredient guides, evidence timeline and FAQ
-  pages/shop/index.astro        six distinct demo products with search and pagination (ShopCard.astro)
+  pages/shop/index.astro        six distinct demo products with search and pagination (ShopCard.astro); the title stays on one line at every width
   pages/shop/mako-daily-5g.astro product page: bounded gallery + scrollable panel; ?supply=<slug> preselects a supply
   pages/shop/[product].astro    five additional product pages plus original legacy redirects
   pages/cart.astro, checkout.astro

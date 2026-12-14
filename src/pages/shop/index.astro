@@ -46,7 +46,7 @@ import { shopAll } from '../../data/content';
   }
 
   .shopall__head {
-    max-width: 760px;
+    max-width: none;
     margin: 0 auto 36px;
     text-align: center;
   }
@@ -54,13 +54,17 @@ import { shopAll } from '../../data/content';
   .shopall__title {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(44px, 5.4vw, 96px);
+    /* always one line: the usual size, shrunk to the screen width on small screens */
+    font-size: min(clamp(44px, 5.4vw, 96px), calc((100vw - 48px) / 9.2));
+    white-space: nowrap;
     line-height: var(--lh-title);
     letter-spacing: -0.03em;
     margin-bottom: 20px;
   }
 
   .shopall__intro {
+    max-width: 760px;
+    margin-inline: auto;
     font-size: clamp(16px, 0.4vw + 13px, 19px);
     line-height: 1.5;
     color: var(--ink-muted);
