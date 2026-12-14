@@ -277,3 +277,7 @@ The Why Mako principles heading has an explicit two-line break. Its three timeli
 Why Mako uses its own garden-ritual hero with quiet space behind desktop text and a right-focused mobile crop. Timeline photos now fill the entire inner panel with cover crops, keeping the botanical border and existing scroll interaction.
 
 Why Mako’s closing CTA now uses soft 3D matcha drink, whisk and tea-leaf illustrations around the centred copy. Science retains its current photo objects. The existing on-screen floating motion, hidden-tab pause and reduced-motion fallback are preserved.
+
+### Journal reading pages
+
+Homepage story cards and the Science “A little more behind the scoop” cards open dedicated `/blog/` articles. The entire card is clickable, with a single keyboard link per card. Four articles share a responsive reading layout, original local photography, related reading and the site footer. Content lives in `content.ts`; articles work without JavaScript.
