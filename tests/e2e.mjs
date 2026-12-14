@@ -120,7 +120,7 @@ const context = async (options = {}) => {
   ok('FAQ expands', await second.evaluate((d) => d.open));
   await second.locator('summary').click(); await p.waitForTimeout(450);
   ok('FAQ collapses', !(await second.evaluate((d) => d.open)));
-  // study carousel: centred, looping, 3D tilt (centre flat, neighbours turned in), only the centred card shows its button
+  // Study carousel stays flat while centring and looping; only the active card shows its button.
   await p.locator('#study-track').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   const study = () => p.evaluate(() => {
     const t = document.querySelector('#study-track'); const a = t.querySelector('.study.is-active'); const r = a.getBoundingClientRect(); const tr = t.getBoundingClientRect();
@@ -131,18 +131,20 @@ const context = async (options = {}) => {
   const s0 = await study();
   ok('study carousel starts centred on the featured card', s0.stat === '+11.35 kg' && s0.real && s0.off < 2, JSON.stringify(s0));
   ok('only the centred study card shows Get started', s0.ctas.length === 1 && s0.ctas[0], JSON.stringify(s0.ctas));
-  ok('study cards either side turn in towards the centred one', Math.abs(s0.ry) < 0.5 && s0.prevRy > 30 && s0.nextRy < -30, JSON.stringify(s0));
+  ok('all study cards stay flat', await p.locator('#study-track .study').evaluateAll(cards=>cards.every(c=>getComputedStyle(c).transform==='none')));
   await p.click('.studies [data-carousel-next]');
   await p.waitForTimeout(350);
   const s1 = await study();
-  ok('study carousel animates and cards swing round while moving', s1.x > s0.x && Math.abs(s1.ry) > 5, JSON.stringify(s1));
+  ok('study carousel scrolls smoothly while cards stay flat', s1.x > s0.x && await p.locator('#study-track .study').evaluateAll(cards=>cards.every(c=>getComputedStyle(c).transform==='none')), JSON.stringify(s1));
   // wait for the step to finish (slower on CI)
   await p.waitForFunction(() => !document.querySelector('#study-track').classList.contains('is-animating'), null, { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(100);
+  await p.waitForFunction(()=>[...document.querySelectorAll('#study-track .study__cta')].filter(c=>getComputedStyle(c).visibility==='visible').length===1,null,{timeout:1500});
   const s2 = await study();
   ok('study carousel lands centred on the next card, facing forward', s2.stat === '2–4 lb' && s2.real && s2.off < 2 && Math.abs(s2.ry) < 0.5 && s2.ctas.length === 1 && s2.ctas[0], JSON.stringify(s2));
   for (let i = 0; i < 3; i++) { await p.click('.studies [data-carousel-next]'); await p.waitForTimeout(1200); }
   const s3 = await study();
   ok('study carousel loops past the last card', s3.stat === '2–4 lb' && s3.real && s3.off < 2, JSON.stringify(s3));
+  ok('study cards and arrows fit beneath navigation at 1440x900',await p.locator('.studies').evaluate(e=>{const header=document.querySelector('.site-header').getBoundingClientRect().height;const track=e.querySelector('#study-track').getBoundingClientRect();const controls=e.querySelector('.carousel-controls').getBoundingClientRect();return controls.bottom-track.top+header+48<=innerHeight;}));
   // autoplay steps on its own once the pointer leaves (no keyboard focus)
   await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement.blur());
   await p.waitForFunction(() => document.querySelector('#study-track .study.is-active .study__stat').textContent !== '2–4 lb', null, { timeout: 12000 });
@@ -230,6 +232,15 @@ const context = async (options = {}) => {
   await ctx.close();
 }
 
+// Research cards and arrow controls must fit together below the sticky header.
+{
+  const ctx=await context({reducedMotion:'reduce'});const p=await ctx.newPage();
+  for(const [width,height] of [[1467,756],[1146,756],[900,600],[390,844]]){
+    await p.setViewportSize({width,height});await p.goto(base+'/',{waitUntil:'networkidle'});
+    ok(`study carousel and arrows fit the viewport at ${width}x${height}`,await p.locator('.studies').evaluate(e=>e.getBoundingClientRect().height+document.querySelector('.site-header').getBoundingClientRect().height<=innerHeight));
+  }
+  await ctx.close();
+}
 // ---------- Product page panel + gallery ----------
 {
   const ctx = await context({ viewport: { width: 1440, height: 900 } });

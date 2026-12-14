@@ -20,6 +20,10 @@ The Why Mako CTA uses a 480px desktop banner, smaller heading and tighter spacin
 
 Science’s source section has a centred heading and two image-led research-source cards without category labels, linking to the existing NCCIH and ISSN citations. The newly added internal evidence-guide card has been removed. The ingredient cards omit the numbered note row; their source links remain below the descriptions. Science now uses the same compact illustrated CTA, paired photos and faded side grids as Why Mako.
 
+### Flat study carousel
+
+The homepage research cards stay flat while preserving centred looping, 900ms arrow transitions, native swipe/keyboard controls, active-card CTA and 4.5-second autoplay. A viewport-based card height capped at 440px and tighter section spacing keep the carousel and arrows together on common desktop/tablet screens. Reduced motion still steps instantly without autoplay.
+
 ### Photo clarity
 
 Large photographs use native-width responsive candidates at quality 90. Cropped cards advertise the full raster width behind the crop (including 6% hover zoom), so high-density screens can select sufficient detail. The purchase campaign uses the existing high-resolution track photograph instead of stretching the 1024px car photo. Original source detail remains the limit; the runner image intentionally contains motion blur.
