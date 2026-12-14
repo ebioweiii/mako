@@ -25,7 +25,7 @@ const REVEAL = [
   // why mako and science
   '.why-hero__copy > *', '.why-hero__visual', '.science-hero > div:first-child > *',
   '.brand-section-head > *', '.brand-kicker', '.brand-heading', '.brand-grid > *', '.why-steps__row > *',
-  '.brand-photo', '.why-story__copy > *', '.formula__grid > *', '.science-sources',
+  '.brand-photo', '.why-story__copy > *', '.formula__grid > *',
   '.faq-list', '.brand-cta__inner > *',
   '.ritual-timeline__head p', '.ritual-timeline__text', '.ritual-timeline__card',
   '.why-moments__head > *', '.why-moments__card',

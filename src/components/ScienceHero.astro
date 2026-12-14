@@ -12,7 +12,7 @@ import { photoWidths } from '../lib/images';
       <h1 id="science-page-title" class="science-hero__title science-hero__reveal">{copy.title[0]}<br />{copy.title[1]}</h1>
       <p class="science-hero__body science-hero__reveal">{copy.intro}</p>
       <nav class="science-jumps science-hero__reveal" aria-label="Explore the science">
-        <a href="#matcha">01 <span>Matcha</span></a><a href="#creatine">02 <span>Creatine</span></a><a href="#sources">03 <span>Sources</span></a>
+        <a href="#matcha">01 <span>Matcha</span></a><a href="#creatine">02 <span>Creatine</span></a>
       </nav>
     </div>
   </div>
@@ -54,7 +54,7 @@ import { photoWidths } from '../lib/images';
   /* Phones: photo under the header, copy on a forest panel below (as on the home page). */
   @media (max-width:900px) {
     .science-hero { display:block; height:auto; }
-    .science-hero__media { aspect-ratio:5 / 4; max-height:70svh; }
+    .science-hero__media { width:100%; aspect-ratio:5 / 4; max-height:70svh; }
     .science-hero__media :global(img) { object-position:100% center; }
     .science-hero__media::after { content:''; position:absolute; inset:auto 0 0; height:22%; background:linear-gradient(to bottom, transparent, var(--forest)); z-index:1; }
     .science-hero__inner { display:block; padding-top:8px; padding-bottom:40px; background:var(--forest); }

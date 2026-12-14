@@ -10,7 +10,6 @@ Every image is stored locally in `src/assets/` and served through Astro's image 
 
 `src/assets/mako/science/ingredient-hero.webp` is a generated editorial ingredient still life: matcha and white powder in cream bowls, tea leaves and a green drink. It illustrates the ingredient guide and is not a laboratory or supplier photograph. The original PNG is preserved at `/workspace/generated_images/exec-004bca6c-b018-476d-b885-ccef8b7ade60.png`.
 
-Science’s resource cards reuse the local `science-matcha-meets-muscle.png` and `science-5g-explained.png` images for the green-tea and creatine sources.
 
 Origins:
 
