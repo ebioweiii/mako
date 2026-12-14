@@ -11,7 +11,6 @@ import { img } from '../data/images';
 import { photoWidths, coverSizes } from '../lib/images';
 import { url } from '../lib/url';
 import '../styles/brand-pages.css';
-const resources = copy.sources.map(item=>({...item,cta:copy.readSource}));
 ---
 <SiteLayout title="The Science — Matcha + creatine — Mako" description={copy.intro} headerVariant="overlay" offer={false}>
   <ScienceHero />
@@ -33,13 +32,6 @@ const resources = copy.sources.map(item=>({...item,cta:copy.readSource}));
         <span class="science-guide__tag">{item.tag}</span><div class="science-guide__glass"><h3>{item.title}</h3><p>{item.body}</p><span class="science-guide__cta">{item.cta}<Icon name="arrow-right" /></span></div>
       </a>)}</div>
     </div>
-  </section>
-  <section id="sources" class="container brand-section brand-anchor" aria-labelledby="sources-title">
-    <header class="science-sources__head"><h2 id="sources-title" class="brand-heading">{copy.sourcesTitle}</h2><p>{copy.sourcesIntro}</p></header>
-    <ol class="science-sources" role="list">{resources.map(item => <li><a class="source-card" href={item.href} target="_blank" rel="noopener noreferrer">
-      <div class="source-card__copy"><h3>{item.title}</h3><p>{item.publisher}</p><span class="source-card__action">{item.cta}<Icon name="arrow-right" /></span></div>
-      <div class="source-card__media"><Image src={img.science[item.image]!} alt="" width={img.science[item.image]!.width} widths={photoWidths(img.science[item.image]!)} sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 32vw" quality={90} loading="lazy" /></div>
-    </a></li>)}</ol>
   </section>
   <section class="science-faq brand-section" aria-labelledby="science-faq-title"><div class="container science-faq__row"><h2 id="science-faq-title" class="brand-heading">{copy.faqTitle}</h2><FAQ compact id="science-questions" /></div></section>
   <BrandPageCTA illustrated title={copy.nextTitle} body={copy.nextBody} label={copy.shopCta} href="/shop" secondaryLabel={copy.nextSecondary} secondaryHref="/why-mako" />
@@ -65,22 +57,6 @@ const resources = copy.sources.map(item=>({...item,cta:copy.readSource}));
   .science-guide p { font-size:14px; color:rgb(255 255 255/.85); line-height:1.45; margin-bottom:22px; }
   .science-guide__cta { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 15px; border:1px solid rgb(255 255 255/.65); border-radius:999px; font-size:13px; }
   .science-guide__cta :global(.icon) { width:18px; height:18px; }
-  .science-sources__head { max-width:760px; margin:0 auto 48px; text-align:center; }
-  .science-sources__head p { max-width:58ch; margin:20px auto 0; color:var(--ink-muted); line-height:1.6; }
-  .science-sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:1100px; margin-inline:auto; }
-  .science-sources li { min-width:0; }
-  .source-card { display:flex; flex-direction:column; height:100%; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--cream); color:var(--forest); text-decoration:none; }
-  .source-card__copy { display:flex; flex-direction:column; flex:1; min-height:260px; padding:24px; }
-  .source-card h3 { font-family:var(--font-display); font-size:clamp(23px,2vw,29px); line-height:1.12; letter-spacing:-.025em; font-weight:500; overflow-wrap:anywhere; }
-  .source-card__copy p { color:var(--ink-muted); font-size:13px; line-height:1.5; margin:16px 0 22px; }
-  .source-card__action { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; font-size:13px; }
-  .source-card__action :global(.icon) { width:20px; height:20px; }
-  .source-card__media { aspect-ratio:16/10; overflow:hidden; background:var(--lime); }
-  .source-card__media :global(img) { width:100%; height:100%; object-fit:cover; transition:transform var(--zoom-dur) var(--ease-soft); }
-  .source-card:hover .source-card__media :global(img), .source-card:focus-visible .source-card__media :global(img) { transform:scale(var(--zoom-scale)); }
-  .source-card:focus-visible { outline:2px solid var(--forest); outline-offset:4px; }
-  @media(max-width:700px) { .science-sources { grid-template-columns:minmax(0,1fr); } .source-card__copy { min-height:0; } }
-  @media(prefers-reduced-motion:reduce) { .source-card__media :global(img) { transition:none; } }
   .science-faq { background:var(--linen); }
   .science-faq__row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,7vw,110px); }
   .science-faq__row h2 { max-width:10ch; }

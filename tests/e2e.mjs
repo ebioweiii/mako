@@ -593,7 +593,7 @@ const context = async (options = {}) => {
   ok('Why Mako navigation stays legible over the forest section',await p.locator('.site-header').evaluate(e=>getComputedStyle(e).color==='rgb(247, 241, 223)'));
 
   await p.locator('.nav').getByRole('link',{name:'Science',exact:true}).click();await p.waitForURL('**/science');
-  ok('Science navigation opens its own page',await p.locator('h1').count()===1 && await p.locator('#matcha, #creatine, #sources').count()===3);
+  ok('Science navigation opens its own page',await p.locator('h1').count()===1 && await p.locator('#matcha, #creatine').count()===2);
   ok('Science navigation has current-page state',await p.locator('.nav a[aria-current="page"]').getAttribute('href')==='/science');
   await p.waitForFunction(()=>document.querySelector('[data-science-hero]').classList.contains('is-revealed'));
   ok('Science hero uses a loaded full-width image and legible overlay header',await p.evaluate(()=>{const h=document.querySelector('[data-science-hero]');const i=h.querySelector('img');return i.complete && i.naturalWidth>0 && h.getBoundingClientRect().width===innerWidth && document.querySelector('.site-header').classList.contains('site-header--overlay');}));
@@ -605,8 +605,8 @@ const context = async (options = {}) => {
   const scienceP2=await p.$eval('.ritual-timeline__rail',e=>+e.style.getPropertyValue('--p'));
   ok('Science evidence rail advances with scroll',scienceP1>0 && scienceP2>scienceP1 && scienceP2<=1);
   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-  ok('Science source links reference the ingredient resources',await p.locator('.science-sources a[target="_blank"]').evaluateAll(links=>links.length===2 && links.every(a=>/^https:\/\//.test(a.href) && a.rel.includes('noopener'))));
-  ok('Science sources retain only the two research cards under a centred heading',await p.locator('#sources').evaluate(e=>e.querySelectorAll('.source-card').length===2 && e.querySelectorAll('.source-card__media img').length===2 && getComputedStyle(e.querySelector('header')).textAlign==='center' && e.querySelector('a[href$="#evidence-title"]')===null));
+  ok('Science ingredient links retain their research references',await p.locator('.ingredient-guide > a[target="_blank"]').evaluateAll(links=>links.length===2 && links.every(a=>/^https:\/\//.test(a.href) && a.rel.includes('noopener'))));
+  ok('Science omits the removed source section and Sources jump',await p.locator('#sources, .science-jumps a[href="#sources"]').count()===0);
   ok('Science ingredient cards omit the numbered note row and retain source links',await p.locator('.formula__grid').evaluate(e=>!e.querySelector('.ingredient-guide__top') && e.querySelectorAll('.ingredient-guide > .brand-link').length===2));
   ok('Science shares the compact illustrated CTA with faded side grids',await p.locator('.brand-cta').evaluate(e=>e.classList.contains('brand-cta--illustrated') && e.clientHeight<=520 && getComputedStyle(e,'::before').maskImage.includes('linear-gradient')));
   ok('new Science copy excludes old unsupported statistics and unrelated copy',!/10–20%|11\.35|AG1|gummy|cycle support/i.test(await p.locator('main').innerText()));
