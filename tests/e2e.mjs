@@ -453,6 +453,8 @@ const context = async (options = {}) => {
   ok('catalogue contains six distinct products', await p.locator('.scard').count() === 6 && new Set(await p.locator('.scard__name').allTextContents()).size === 6);
   ok('first page shows three of six products', await p.locator('.scard:visible').count() === 3 && (await p.textContent('[data-shop-count]')).includes('1–3 of 6'));
   ok('six distinct product images loaded', await p.$$eval('.scard__img', images => images.every(i => i.complete && i.naturalWidth > 0) && new Set(images.map(i => i.currentSrc)).size === 6));
+  { const oneLine = []; for (const w of [320, 360, 390, 768, 1024, 1440, 1920, 3440]) { await p.setViewportSize({ width: w, height: 900 }); oneLine.push(await p.$eval('.shopall__title', (h) => { const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect(); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1 && b.left >= 8 && b.right <= innerWidth - 8; })); } await p.setViewportSize({ width: 1440, height: 900 });
+    ok('shop heading "Find your daily ritual." stays on one line from 320px to 3440px', oneLine.every(Boolean)); }
   ok('shop heading omits removed demo line', !(await p.innerText('.shopall__head')).includes('Demo collection'));
   ok('product count accompanies pagination below the grid', await p.locator('[data-shop-count]').evaluate(e => e.parentElement.matches('[data-shop-footer]') && e.getBoundingClientRect().top >= document.querySelector('#shop-products').getBoundingClientRect().bottom));
   await p.hover('.scard:nth-child(2)'); await p.waitForTimeout(750);
