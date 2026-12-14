@@ -621,6 +621,16 @@ const context = async (options = {}) => {
   await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.screenshot({path:out+'/science-desktop.jpg',type:'jpeg',quality:80});
   ok('new brand pages have no page errors',errors.length===0,errors.join('; '));await ctx.close();
 }
+// The tablet height cap must not shrink the hero's automatic width.
+{
+  const ctx=await context({reducedMotion:'reduce'});const p=await ctx.newPage();
+  for(const [width,height] of [[390,844],[768,600],[820,1180],[900,600],[1024,768],[1440,900]]){
+    await p.setViewportSize({width,height});await p.goto(base+'/science',{waitUntil:'networkidle'});
+    await p.locator('[data-science-hero] img').evaluate(i=>i.decode());
+    ok(`Science hero image covers full width at ${width}x${height}`,await p.evaluate(()=>{const h=document.querySelector('[data-science-hero]').getBoundingClientRect();return ['.science-hero__media','.science-hero picture','.science-hero img'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return Math.abs(r.left-h.left)<1 && Math.abs(r.right-h.right)<1;});}));
+  }
+  await ctx.close();
+}
 for(const mode of ['no-js','reduced-motion']){
   const ctx=await b.newContext({viewport:{width:390,height:844},javaScriptEnabled:mode!=='no-js',reducedMotion:'reduce'});const p=await ctx.newPage();
   for(const route of ['/why-mako','/science']){

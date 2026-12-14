@@ -54,7 +54,7 @@ import { photoWidths } from '../lib/images';
   /* Phones: photo under the header, copy on a forest panel below (as on the home page). */
   @media (max-width:900px) {
     .science-hero { display:block; height:auto; }
-    .science-hero__media { aspect-ratio:5 / 4; max-height:70svh; }
+    .science-hero__media { width:100%; aspect-ratio:5 / 4; max-height:70svh; }
     .science-hero__media :global(img) { object-position:100% center; }
     .science-hero__media::after { content:''; position:absolute; inset:auto 0 0; height:22%; background:linear-gradient(to bottom, transparent, var(--forest)); z-index:1; }
     .science-hero__inner { display:block; padding-top:8px; padding-bottom:40px; background:var(--forest); }
