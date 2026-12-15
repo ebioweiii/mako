@@ -9,7 +9,7 @@ import { img } from '../data/images';
 <section id="science" class="science section" aria-labelledby="science-title" data-carousel>
   <div class="science__head container">
     <h2 id="science-title" class="science__title">{science.title}</h2>
-    <a class="btn btn--forest btn--sm science__all" href={url('/science')}>View all</a>
+    <a class="btn btn--forest btn--sm science__all" href={url('/blog')}>View all</a>
   </div>
   <ul id="science-track" class="scroller science__track" role="list" data-carousel-track tabindex="0" aria-label="Science stories, scrollable">
     {science.posts.map((p) => (

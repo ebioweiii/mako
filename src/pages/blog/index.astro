@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { journal } from '../../data/content';
+import { img } from '../../data/images';
+import { url } from '../../lib/url';
+import '../../styles/brand-pages.css';
+---
+<SiteLayout title="Journal — Mako" description={journal.intro}>
+  <section class="journal-index container brand-section">
+    <header><p class="brand-kicker">{journal.category}</p><h1 class="brand-title">{journal.title}</h1><p>{journal.intro}</p></header>
+    <div class="journal-grid">{journal.posts.map(post=><a class="journal-card" href={url(`/blog/${post.slug}`)}>
+      <Image src={img.science[post.image]!} alt="" width={800} widths={[400,800]} sizes="(max-width:640px) 92vw, 46vw" quality={90} />
+      <div><p class="brand-kicker">{post.category}</p><h2>{post.title}</h2><p>{post.intro}</p><span>{journal.read} →</span></div>
+    </a>)}</div>
+  </section>
+</SiteLayout>
+<style>
+  header { text-align:center; max-width:850px; margin:0 auto 56px; }
+  header > p:last-child { margin-top:24px; font-size:20px; color:var(--ink-muted); }
+  .journal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
+  .journal-card { min-width:0; color:var(--forest); text-decoration:none; border-radius:24px; overflow:hidden; background:var(--cream); }
+  .journal-card img { width:100%; height:clamp(240px,28vw,400px); object-fit:cover; }
+  .journal-card > div { padding:28px; display:grid; gap:18px; }
+  .journal-card h2 { font-size:clamp(28px,3vw,42px); line-height:1.1; }
+  .journal-card .brand-kicker { margin:0; }
+  .journal-card span { text-decoration:underline; text-underline-offset:4px; }
+  .journal-card:focus-visible { outline:3px solid var(--forest); outline-offset:4px; }
+  @media(max-width:640px) { .journal-grid { grid-template-columns:1fr; } }
+</style>

@@ -128,9 +128,9 @@ Behind the cards, `scripts/ascii-matcha.ts` draws a pond of matcha shapes made o
 
 With reduced motion it draws one still frame. Without JS nothing is drawn.
 
-### Why Mako grid zone
+### Why Mako milk background
 
-The ritual timeline and the moments share one faint grid (`.why-pond` in `why-mako.astro`). It is feathered at the top and bottom so it never starts on a hard line, and `scripts/grid-zone.ts` brings it up out of a blur (opacity, blur and a slight scale) when you scroll into it. Without JS or with reduced motion the grid simply shows.
+The ritual timeline and everyday moments share a plain light milk background (`--cream`). The grid lines and their entrance animation are removed; the scroll-driven timeline remains.
 
 ### Why Mako daily ritual steps
 
@@ -161,7 +161,7 @@ Without JS, or with reduced motion, the rail shows full and still.
 
 ### Ambient motion (Figma round 2)
 
-- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. There are no pause buttons (owner's decision).
+- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. The homepage film has a pause/play button; other moving sections keep their hover/focus pause behavior.
 - **Study cards** (`scripts/skew-carousel.ts`) sit in a centred, endless loop. The centred card is the active one and is the only card showing **Get started**. All cards face forward and remain flat as they slide. The row steps on its own every 4.5s; hover, keyboard focus and recent interaction hold it. Arrows, swipe, trackpad and arrow keys still work. With reduced motion there is no autoplay, and arrow steps are instant. Without JS it is a plain scroller and the featured card keeps its button.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
 - **Athlete section** opens from a small frame to full screen while scrolling, using the original stable photograph. There is no video or idle pan/zoom.
@@ -288,3 +288,7 @@ The homepage hero copy sits at the bottom with 40–72px of breathing room (40px
 ### Journal reading pages
 
 Homepage story cards and the Science “A little more behind the scoop” cards open dedicated `/blog/` articles. The entire card is clickable, with a single keyboard link per card. Four articles share a responsive reading layout, original local photography, related reading and the site footer. Content lives in `content.ts`; articles work without JavaScript.
+
+### Journal and hero playback
+
+`/blog` lists all four articles and is linked from the homepage View all and footer Journal link. Homepage and Science reading cards open the matching article; each article links back to the listing. The homepage film has an accessible pause/play icon that remembers a manual pause when leaving and returning to the hero. Reduced-motion and data-saving modes keep the still image and hide the video control.

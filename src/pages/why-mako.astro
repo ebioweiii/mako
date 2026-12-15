@@ -31,9 +31,8 @@ import '../styles/brand-pages.css';
       <p class="why-hero__tag why-hero__reveal">{copy.formula}</p>
     </div>
   </section>
-  <!-- One grid zone under the ritual timeline and the moments: it fades in through a blur as you arrive. -->
-  <div class="why-pond" data-grid-zone>
-    <span class="why-pond__grid" aria-hidden="true"></span>
+  <!-- A milk-colour field behind the scroll timeline and everyday moments. -->
+  <div class="why-pond" >
     <RitualTimeline />
     <WhyMoments />
   </div>
@@ -47,7 +46,6 @@ import '../styles/brand-pages.css';
 </SiteLayout>
 
 <script>
-  import '../scripts/grid-zone';
 
   // Hero entrance, as on the home page: once the photo has decoded it settles
   // from a slight zoom and the copy rises in. A fallback timer means the hero
@@ -100,39 +98,6 @@ import '../styles/brand-pages.css';
   .why-story__photo { aspect-ratio:5/6; }
   .why-story__copy > p:not(.brand-kicker) { max-width:43ch; margin-top:26px; font-size:18px; color:rgb(247 241 223/.82); }
   @media(max-width:800px) { .why-story__row { grid-template-columns:1fr; } .why-story__photo { max-height:650px; } }
-  .why-pond {
-    position: relative;
-    isolation: isolate;
-    overflow-x: clip; /* the grid grows a touch while it fades in; clip keeps the sticky heading working */
-  }
-
-  /* Faint grid, feathered top and bottom so it never starts on a hard line. */
-  .why-pond__grid {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgb(36 58 41 / 0.075) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(36 58 41 / 0.075) 1px, transparent 1px);
-    background-size: 15px 15px;
-    background-position: center top;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 220px, #000 calc(100% - 220px), transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 220px, #000 calc(100% - 220px), transparent);
-  }
-
-  /* Arriving: the grid comes up out of a blur. Needs JS (grid-zone.ts); otherwise it simply shows. */
-  :global(html.do-anim) .why-pond__grid {
-    opacity: 0;
-    filter: blur(10px);
-    scale: 1.03;
-    transition: opacity 1.4s var(--ease-out), filter 1.4s var(--ease-out), scale 1.6s var(--ease-out);
-  }
-
-  :global(html.do-anim) .why-pond.is-in .why-pond__grid {
-    opacity: 1;
-    filter: blur(0);
-    scale: 1;
-  }
+  .why-pond { position:relative; isolation:isolate; overflow-x:clip; background:var(--cream); }
 
 </style>

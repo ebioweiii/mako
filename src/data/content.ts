@@ -49,7 +49,7 @@ export const hero = {
   title: ['It’s Mako macha,', 'now with creatine.'],
   // PLACEHOLDER — needs approval (gummy / bloating / cycle copy from another product)
   body: 'Meet the first clinically-powered daily gummy designed to support bloating, improve mood, and more throughout all phases of your cycle.',
-  cta: 'Get started',
+  cta: 'Get started', pause: 'Pause background video', play: 'Play background video',
   imageAlt: 'Athlete drinking from a Mako shaker while holding a Mako tub against a clear blue sky',
 };
 
@@ -178,7 +178,7 @@ export const footer = {
     { title: 'Shop', links: [{ label: 'Shop all', href: url('/shop') }, { label: 'Mako Daily 5G', href: url('/shop/mako-daily-5g') }, { label: 'Reviews', href: url('/shop/mako-daily-5g') }, { label: 'Store Locator', href: url('/#find') }] },
     { title: 'Account', links: [{ label: 'Your Bag', href: url('/cart') }, { label: 'Checkout', href: url('/checkout') }] },
     { title: 'Support', links: [{ label: 'FAQ', href: url('/#faq') }, { label: 'Shipping & Returns', href: url('/#faq') }, { label: 'Support Center', href: url('/#faq') }] },
-    { title: 'Company', links: [{ label: 'About Us', href: url('/why-mako') }, { label: 'Science', href: url('/science') }, { label: 'Contact Us', href: url('/#faq') }] },
+    { title: 'Company', links: [{ label: 'About Us', href: url('/why-mako') }, { label: 'Science', href: url('/science') }, { label: 'Journal', href: url('/blog') }, { label: 'Contact Us', href: url('/#faq') }] },
   ],
   legal: '© 2026 Mako All Rights Reserved',
   legalLinks: ['Accessibility', 'Terms of Use', 'Privacy Policy'],
@@ -255,9 +255,9 @@ export const sciencePage = {
   ],
   readingTag: 'Keep learning', readingTitle: 'A little more behind the scoop.',
   reading: [
-    { tag: 'Ingredient guide', title: 'Matcha, a closer look.', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/blog/matcha-meets-muscle', cta: 'Explore matcha' },
-    { tag: 'Ingredient guide', title: 'What’s in the 5g?', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/blog/5g-explained', cta: 'Explore creatine' },
-    { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/blog/daily-ritual', cta: 'Find your rhythm' },
+    { tag: 'Ingredient guide', title: 'Matcha Meets Muscle', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/blog/matcha-meets-muscle', cta: 'Explore matcha' },
+    { tag: 'Ingredient guide', title: '5G: The Secret Explained', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/blog/5g-explained', cta: 'Explore creatine' },
+    { tag: 'The daily ritual', title: 'Rituals: Choosing What’s Best', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/blog/daily-ritual', cta: 'Find your rhythm' },
   ],
   faqTitle: 'Your questions, answered.',
   nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
@@ -273,7 +273,7 @@ export const deliveryCopy = {
 
 // Journal copy: ingredient context, without claims about trials of the finished formula.
 export const journal = {
-  back: 'Back to Science', related: 'Keep reading', read: 'Read article',
+  back: 'All articles', related: 'Keep reading', read: 'Read article', title: 'A little more behind the scoop.', intro: 'Explore ingredients, everyday routines and the thinking behind Mako.', category: 'The Mako Journal',
   posts: [
     { slug: 'routine-reset', title: 'Why Your Routine May Need a Reset', image: 'reset', category: 'Sports & Fitness', intro: 'A useful routine supports your day. It can change as your life changes.', sections: [
       { title: 'Start with what your day looks like.', paragraphs: ['Early starts, training sessions and rest days do not always follow the same pattern. Before adding another habit, look at the moments you already make time for: breakfast, a walk or getting ready for work.', 'Choose one familiar moment as your starting point. A small routine that fits your actual schedule is easier to return to than a long list of new rules.'] },

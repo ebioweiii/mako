@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 const base = 'http://localhost:4330';
 const widths = [360, 390, 768, 1024, 1280, 1440, 1920, 2560, 3440];
-const pages = ['/', '/why-mako', '/science', '/blog/routine-reset', '/blog/matcha-meets-muscle', '/blog/5g-explained', '/blog/daily-ritual', '/shop', '/shop/mako-daily-5g', '/shop/strawberry-matcha', '/shop/steel-shaker', '/cart', '/checkout'];
+const pages = ['/', '/why-mako', '/science', '/blog', '/blog/routine-reset', '/blog/matcha-meets-muscle', '/blog/5g-explained', '/blog/daily-ritual', '/shop', '/shop/mako-daily-5g', '/shop/strawberry-matcha', '/shop/steel-shaker', '/cart', '/checkout'];
 let failures = 0;
 const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 for (const w of widths) {

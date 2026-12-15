@@ -205,7 +205,7 @@ const fillDelivery = async p => {
   await p.mouse.move(5, 5); await p.waitForTimeout(400);
   const q1 = await tx(); await p.waitForTimeout(500);
   ok('marquee resumes after hover', q1 - (await tx()) > 5);
-  ok('no legacy ambient pause controls', (await p.locator('[data-motion-toggle], [data-marquee-toggle], [data-hero-toggle]').count()) === 0);
+  ok('no legacy ambient pause controls', (await p.locator('[data-motion-toggle], [data-marquee-toggle]').count()) === 0);
   // Ritual cards reveal the actual Framer product panel, without zooming the athlete photo.
   const card = p.locator('.benefit').first(); await card.scrollIntoViewIfNeeded();
   const box1 = await card.boundingBox(); await card.hover(); await p.waitForTimeout(800);
@@ -343,6 +343,17 @@ const fillDelivery = async p => {
   await p.waitForFunction(() => { const v = document.querySelector('[data-hero-video]'); return v && !v.paused && v.currentTime > 0.3; }, null, { timeout: 8000 }).catch(() => {});
   const film = await p.$eval('[data-hero]', (h) => { const v = h.querySelector('video'); return { playing: !v.paused, muted: v.muted, loop: v.loop, inline: v.playsInline, shown: h.querySelector('[data-hero-film]').classList.contains('is-playing') }; });
   ok('hero film plays muted, looped, inline', film.playing && film.muted && film.loop && film.inline && film.shown, JSON.stringify(film));
+  await p.getByRole('button',{name:'Pause background video',exact:true}).click();
+  const pausedTime = await p.locator('[data-hero-video]').evaluate(v=>v.currentTime);
+  await p.waitForTimeout(300);
+  ok('hero pause freezes the film and exposes Play',await p.locator('[data-hero-video]').evaluate((v,t)=>v.paused && Math.abs(v.currentTime-t)<.1,pausedTime) && await p.getByRole('button',{name:'Play background video',exact:true}).isVisible());
+  await p.locator('.ingredients').scrollIntoViewIfNeeded();
+  await p.locator('.hero').scrollIntoViewIfNeeded();await p.waitForTimeout(300);
+  ok('hero remembers manual pause after leaving and returning',await p.locator('[data-hero-video]').evaluate(v=>v.paused));
+  await p.getByRole('button',{name:'Play background video',exact:true}).click();
+  await p.waitForFunction(()=>!document.querySelector('[data-hero-video]').paused);
+  ok('hero Play resumes the film',true);
+
 
   await p.locator('.press').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
   const px = () => p.$eval('.press [data-marquee-track]', (t) => new DOMMatrix(getComputedStyle(t).transform).m41);
@@ -425,6 +436,7 @@ const fillDelivery = async p => {
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   ok('RM: hero visible immediately, no entrance', await p.$eval('[data-hero]', (h) => !document.documentElement.classList.contains('do-anim') && getComputedStyle(h.querySelector('.hero__title')).opacity === '1' && getComputedStyle(h.querySelector('.hero__title')).transform === 'none'));
   await p.waitForLoadState('networkidle'); await p.waitForTimeout(600);
+  ok('RM: hero playback control stays hidden',!(await p.locator('[data-hero-toggle]').isVisible()));
   ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
   await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
   ok('RM: athlete is a still photo', await p.$eval('[data-athlete]', e => !e.querySelector('video') && getComputedStyle(e.querySelector('.athlete__img')).animationName === 'none'));
@@ -618,7 +630,7 @@ const fillDelivery = async p => {
   ok('moments: letter-tile matcha shapes are drawn and drift', f1.painted > 200 && f2.sum !== f1.sum, JSON.stringify([f1.painted, f2.painted]));
   ok('moments: the pond ends well before the next section', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond').getBoundingClientRect(); const sec = document.querySelector('.why-moments').getBoundingClientRect(); return sec.bottom - pond.bottom >= 60; }));
   ok('moments: the pond sits behind the cards', await p.evaluate(() => { const pond = document.querySelector('.why-moments__pond'); const card = document.querySelector('.why-moments__card'); const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 40); return getComputedStyle(pond).zIndex === '-1' && card.contains(hit); }));
-  ok('why-mako: one grid zone under the ritual timeline and the moments, faded in', await p.evaluate(() => { const z = document.querySelector('[data-grid-zone]'); return z.contains(document.querySelector('.ritual-timeline')) && z.contains(document.querySelector('.why-moments')) && z.classList.contains('is-in') && getComputedStyle(z.querySelector('.why-pond__grid')).maskImage.includes('linear-gradient'); }));
+  ok('why-mako timeline uses milk background without grid lines', await p.locator('.why-pond').evaluate(e=>getComputedStyle(e).backgroundColor==='rgb(247, 241, 223)' && !e.querySelector('.why-pond__grid')));
   ok('moments: photos zoom only their image layer on hover', await p.locator('.why-moments__window').first().evaluate((e) => getComputedStyle(e.querySelector('img')).transitionProperty.includes('transform')));
   ok('why-mako: ritual steps are three numbered cards in flat brand colours', await p.evaluate(() => { const c = [...document.querySelectorAll('.why-steps__card')]; const cs = c.map((x) => getComputedStyle(x)); return c.length === 3 && cs.every((x) => x.backgroundImage === 'none') && new Set(cs.map((x) => x.backgroundColor)).size === 3 && c.map((x) => x.querySelector('.why-steps__n').textContent).join() === '01,02,03' && c.every((x) => x.querySelector('.why-steps__side')); }));
   ok('why-mako: each step photo sits in a clover shape below its text and loads', await p.evaluate(async () => { document.querySelector('#daily-ritual').scrollIntoView(); const cards = [...document.querySelectorAll('.why-steps__card')]; const imgs = cards.map((c) => c.querySelector('.why-steps__photo img')); await Promise.all(imgs.map((i) => i.decode().catch(() => {}))); return imgs.every((i) => i.naturalWidth > 0 && i.alt.length > 10) && cards.every((c) => { const ph = c.querySelector('.why-steps__photo'); return getComputedStyle(ph).maskImage.includes('circle') && ph.getBoundingClientRect().top >= c.querySelector('p').getBoundingClientRect().bottom; }); }));
@@ -829,6 +841,10 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   await story.click({ position: { x: 40, y: 40 } });
   await p.waitForURL('**/blog/routine-reset');
   ok('homepage story image opens full article', await p.locator('.journal h1').textContent() === 'Why Your Routine May Need a Reset');
+  await p.goto(base + '/blog');
+  ok('journal listing has all four article cards',await p.locator('.journal-card').count()===4);
+  const destinations=await p.locator('.journal-card').evaluateAll(cards=>cards.map(c=>c.getAttribute('href')));
+  for(const path of destinations) { const response=await p.goto(base+path); ok(`journal route ${path} resolves`,response.status()===200 && await p.locator('.journal__body').count()===1); }
   await p.goto(base + '/science');
   const links = await p.locator('.science-guide').evaluateAll(cards=>cards.map(c=>c.getAttribute('href')));
   ok('all Science reading cards link to unique articles', links.length === 3 && new Set(links).size === 3 && links.every(h=>h.startsWith('/blog/')));

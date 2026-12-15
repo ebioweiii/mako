@@ -12,7 +12,7 @@ const { post } = Astro.props;
 ---
 <SiteLayout title={`${post.title} — Mako Journal`} description={post.intro}>
   <article class="journal container">
-    <a class="brand-link" href={url('/science')}>← {journal.back}</a>
+    <a class="brand-link" href={url('/blog')}>← {journal.back}</a>
     <header><p class="brand-kicker">{post.category}</p><h1>{post.title}</h1><p class="journal__intro">{post.intro}</p></header>
     <Image class="journal__image" src={img.science[post.image]!} alt="" width={1200} quality={90} />
     <div class="journal__body">{post.sections.map(section => <section><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>)}
