@@ -222,6 +222,7 @@ const fillDelivery = async p => {
   ok('hero forest tint is 15%', await p.$eval('.hero__media', e => /(?:0\.15|15%)/.test(getComputedStyle(e, '::before').backgroundColor)));
   ok('hero forest tint', await p.$eval('.hero__media', e => getComputedStyle(e, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)'));
   ok('header stays pinned after scrolling', await p.$eval('.site-header', e => Math.abs(e.getBoundingClientRect().top) < 1 && e.classList.contains('is-scrolled')));
+  await p.locator('.bag').focus();
   await p.hover('.bag');
   ok('bag hover animates icon', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'bag-sway'));
   ok('sticky header stays transparent', await p.$eval('.site-header', e => getComputedStyle(e).backgroundColor === 'rgba(0, 0, 0, 0)'));
@@ -410,6 +411,7 @@ const fillDelivery = async p => {
   const hidden = await p.evaluate(() => [...document.querySelectorAll('main *, .approach *')].filter((e) => (e.style.opacity !== '' && Number(e.style.opacity) < 1) || e.classList.contains('rv')).map((e) => e.className));
   ok('every section has appeared after scrolling', hidden.length === 0, hidden.join(', '));
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(400);
+  await p.locator('a[href$="#find"]:visible').first().focus();
   await p.locator('a[href$="#find"]:visible').first().click(); await p.waitForTimeout(3000);
   ok('header anchor glides to its target', await p.$eval('#find', (e) => e.getBoundingClientRect().top < innerHeight && e.getBoundingClientRect().top > -5));
   ok('smooth scroll: no errors', errors.length === 0, errors.join('; '));
@@ -436,6 +438,7 @@ const fillDelivery = async p => {
   ok('RM: footer marquee stopped', (await p.$eval('.marquee__track:not([data-marquee-track])', (e) => getComputedStyle(e).animationName)) === 'none');
   ok('RM: contour stays still', await p.$eval('.winning', e => getComputedStyle(e, '::before').animationName === 'none'));
   await p.hover('.hero .btn'); await p.waitForTimeout(100);
+  await p.locator('.bag').focus();
   await p.hover('.bag');
   ok('RM: bag motion disabled', await p.$eval('.bag__icon', e => getComputedStyle(e).animationName === 'none'));
   await p.hover('.hero .btn');
@@ -788,6 +791,31 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   ok('blocked localStorage: offer uses session fallback', await p.evaluate(() => sessionStorage.getItem('mako-offer-seen-v1') === '1'));
   ok('blocked storage: modal has no page errors', errors.length === 0, errors.join('; '));
   await ctx.close();
+}
+
+// Scroll-only navigation preserves keyboard access and stable layout.
+{
+  const ctx = await context({ viewport:{width:1467,height:756}, reducedMotion:'reduce' });
+  const p = await ctx.newPage();
+  await p.goto(base+'/',{waitUntil:'networkidle'});
+  const opacity = () => p.locator('.site-header .bar').evaluate(e=>getComputedStyle(e).opacity);
+  ok('navigation is hidden while idle',await opacity()==='0');
+  ok('hero copy sits above its bottom edge with breathing room',await p.locator('.hero').evaluate(e=>{const h=e.getBoundingClientRect(),c=e.querySelector('.hero__copy').getBoundingClientRect();return h.bottom-c.bottom>=40&&h.bottom-c.bottom<=73&&c.top>h.top+h.height*.35;}));
+  await p.evaluate(()=>scrollTo({top:300,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-nav-active'));
+  ok('scrolling reveals navigation',await opacity()==='1');
+  await p.waitForTimeout(1200);
+  ok('navigation hides after scrolling stops',await opacity()==='0');
+  await p.locator('.nav__link').first().focus();
+  await p.waitForTimeout(1200);
+  ok('keyboard focus reveals and holds navigation',await opacity()==='1');
+  await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(1200);
+  ok('navigation hides after focus leaves',await opacity()==='0');
+  await ctx.close();
+  const plain=await b.newContext({javaScriptEnabled:false});const reader=await plain.newPage();
+  await reader.goto(base+'/');
+  ok('navigation stays visible without JavaScript',await reader.locator('.site-header .bar').evaluate(e=>getComputedStyle(e).opacity==='1'));
+  await plain.close();
 }
 
 await b.close();
