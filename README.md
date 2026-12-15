@@ -285,3 +285,6 @@ Checkout requires a name, street, city and country before completing a local ord
 ### Hero position and navigation while scrolling
 
 The homepage hero copy sits at the bottom with 40–72px of breathing room (40px on the stacked mobile layout). With JavaScript, the navigation row appears during scrolling and fades after one second of inactivity. Pointer interaction or keyboard focus keeps it available; keyboard focus reveals it even at rest. The announcement and header layout space remain stable. Without JavaScript navigation stays visible, and reduced motion removes the fade/slide transition.
+### Journal reading pages
+
+Homepage story cards and the Science “A little more behind the scoop” cards open dedicated `/blog/` articles. The entire card is clickable, with a single keyboard link per card. Four articles share a responsive reading layout, original local photography, related reading and the site footer. Content lives in `content.ts`; articles work without JavaScript.

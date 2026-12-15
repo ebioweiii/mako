@@ -143,12 +143,12 @@ export const productCampaign = {
 
 export const science = {
   title: 'Get the scoop on the science',
-  // Homepage story cards lead to the relevant guide on the Science or Why Mako page.
+  // Story cards open dedicated, readable journal articles.
   posts: [
-    { tag: 'Sports & Fitness', title: 'Why Your Routine May Need a Reset', img: 'reset', href: '/why-mako#daily-ritual' },
-    { tag: 'Wellness & Lifestyle', title: 'Matcha Meets Muscle', img: 'matcha', href: '/science#matcha' },
-    { tag: 'Sports & Fitness', title: '5G: The Secret Explained', img: '5g', href: '/science#creatine' },
-    { tag: 'Wellness & Lifestyle', title: 'Rituals: Choosing What’s Best', img: 'rituals', href: '/why-mako#daily-ritual' },
+    { tag: 'Sports & Fitness', title: 'Why Your Routine May Need a Reset', img: 'reset', href: '/blog/routine-reset' },
+    { tag: 'Wellness & Lifestyle', title: 'Matcha Meets Muscle', img: 'matcha', href: '/blog/matcha-meets-muscle' },
+    { tag: 'Sports & Fitness', title: '5G: The Secret Explained', img: '5g', href: '/blog/5g-explained' },
+    { tag: 'Wellness & Lifestyle', title: 'Rituals: Choosing What’s Best', img: 'rituals', href: '/blog/daily-ritual' },
   ],
 };
 
@@ -255,9 +255,9 @@ export const sciencePage = {
   ],
   readingTag: 'Keep learning', readingTitle: 'A little more behind the scoop.',
   reading: [
-    { tag: 'Ingredient guide', title: 'Matcha, a closer look.', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/science#matcha', cta: 'Explore matcha' },
-    { tag: 'Ingredient guide', title: 'What’s in the 5g?', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/science#creatine', cta: 'Explore creatine' },
-    { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/why-mako#daily-ritual', cta: 'Find your rhythm' },
+    { tag: 'Ingredient guide', title: 'Matcha, a closer look.', body: 'Understand the green-tea ingredient and its caffeine content.', image: 'matcha', href: '/blog/matcha-meets-muscle', cta: 'Explore matcha' },
+    { tag: 'Ingredient guide', title: 'What’s in the 5g?', body: 'Meet creatine monohydrate and its place in ingredient research.', image: '5g', href: '/blog/5g-explained', cta: 'Explore creatine' },
+    { tag: 'The daily ritual', title: 'Make it work for your day.', body: 'A simpler approach to building a routine you want to return to.', image: 'rituals', href: '/blog/daily-ritual', cta: 'Find your rhythm' },
   ],
   faqTitle: 'Your questions, answered.',
   nextTitle: 'Find your daily ritual.', nextBody: 'Explore Mako Daily 5G and the rest of the collection.', shopCta: 'Shop Mako', nextSecondary: 'Why Mako?',
@@ -269,4 +269,31 @@ export const deliveryCopy = {
   name: 'Full name', street: 'Street address', apartment: 'Apartment, suite, etc. (optional)',
   city: 'City', region: 'State / region (optional)', postalCode: 'Postal code (optional)',
   country: 'Country', phone: 'Phone (optional)', required: 'Please complete this field.',
+};
+
+// Journal copy: ingredient context, without claims about trials of the finished formula.
+export const journal = {
+  back: 'Back to Science', related: 'Keep reading', read: 'Read article',
+  posts: [
+    { slug: 'routine-reset', title: 'Why Your Routine May Need a Reset', image: 'reset', category: 'Sports & Fitness', intro: 'A useful routine supports your day. It can change as your life changes.', sections: [
+      { title: 'Start with what your day looks like.', paragraphs: ['Early starts, training sessions and rest days do not always follow the same pattern. Before adding another habit, look at the moments you already make time for: breakfast, a walk or getting ready for work.', 'Choose one familiar moment as your starting point. A small routine that fits your actual schedule is easier to return to than a long list of new rules.'] },
+      { title: 'Keep the preparation simple.', paragraphs: ['Put what you need within reach. A clean shaker, your product and the serving directions on its label can make preparation feel less like another task.', 'Follow the directions on your Mako pack. Consider your total caffeine intake from matcha, coffee and other drinks when choosing a time that suits you.'] },
+      { title: 'Make room to adjust.', paragraphs: ['Notice what is practical and enjoyable, rather than treating every missed day as a failure. If your schedule changes, move the habit with it.', 'Your daily ritual belongs alongside food, rest and movement. It does not need to become the centre of your day.'] },
+    ] },
+    { slug: 'matcha-meets-muscle', title: 'Matcha Meets Muscle', image: 'matcha', category: 'Ingredient guide', intro: 'Two ingredients, one drink. Get to know matcha and the context behind the combination.', sections: [
+      { title: 'What is matcha?', paragraphs: ['Matcha is powdered green tea made from Camellia sinensis. The powder is mixed into a drink rather than steeped and removed like loose tea.', 'Matcha contains caffeine. The amount in a drink depends on the product and serving, so consider other sources of caffeine in your day and your own sensitivity.'] },
+      { title: 'Why pair it with creatine?', paragraphs: ['Mako brings matcha and creatine monohydrate into one preparation. That makes the combination part of a daily ritual, while the two ingredients still have different properties.', 'Research about an individual ingredient is not the same as a clinical trial of the finished Mako formula. Study participants, dose and outcomes all matter when interpreting a finding.'] },
+      { title: 'Find your way to drink it.', paragraphs: ['Use the serving and mixing directions on your pack. Choose a time that works for your routine, keeping caffeine in mind.', 'If you are unsure whether the ingredients suit you, seek personal guidance from a qualified health professional.'] },
+    ], source: { label: 'NCCIH: Green tea', href: 'https://www.nccih.nih.gov/health/green-tea' } },
+    { slug: '5g-explained', title: '5G: The Secret Explained', image: '5g', category: 'Ingredient guide', intro: 'The 5g refers to creatine monohydrate per scoop in the current Mako Daily formula.', sections: [
+      { title: 'Meet creatine monohydrate.', paragraphs: ['Creatine is a compound involved in the body’s energy system. Creatine monohydrate is the form used in Mako Daily.', 'Ingredient research often looks at repeated, short bursts of high-intensity exercise alongside training. Results need to be read in the context of the study, rather than treated as a promise for every person.'] },
+      { title: 'A serving is not a research result.', paragraphs: ['The current formula lists 5g of creatine monohydrate per scoop. Always check your own pack for its ingredient list and serving directions.', 'A dose printed on a label does not establish that a finished product has been clinically tested. The ingredients studied, duration, participants and measures used can differ.'] },
+      { title: 'Keep the bigger routine in view.', paragraphs: ['Food, training and rest all form part of a routine. A supplement is one choice within that routine.', 'Follow your product label. If you have questions about suitability or how a supplement fits your circumstances, ask a qualified health professional.'] },
+    ], source: { label: 'ISSN: Creatine position stand', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/' } },
+    { slug: 'daily-ritual', title: 'Rituals: Choosing What’s Best', image: 'rituals', category: 'Wellness & Lifestyle', intro: 'The best place to start is a moment that already feels like yours.', sections: [
+      { title: 'Choose a familiar moment.', paragraphs: ['A daily ritual can be as simple as preparing a drink before you head out. It might belong with breakfast, after a walk or during a quiet pause.', 'Choose a time that fits your day and your caffeine preferences. There is no need to copy someone else’s schedule.'] },
+      { title: 'Mix it your way.', paragraphs: ['Start with the serving directions on your product label and prepare your drink according to the pack instructions.', 'Keep your equipment clean and ready to use. Giving the preparation a regular place can make it easier to remember without turning it into a complicated system.'] },
+      { title: 'Let consistency be flexible.', paragraphs: ['Some days will look different. Adjust your routine to fit, and return to it when it makes sense for you.', 'A little moment is still a moment. Enjoy the process of making space for yourself, alongside the other things that support your day.'] },
+    ] },
+  ],
 };

@@ -818,6 +818,33 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   await plain.close();
 }
 
+
+// Journal cards navigate to real reading pages, including clicks on the image.
+{
+  const ctx = await context({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const p = await ctx.newPage();
+  await p.goto(base + '/');
+  const story = p.locator('.story').first();
+  await story.scrollIntoViewIfNeeded();
+  await story.click({ position: { x: 40, y: 40 } });
+  await p.waitForURL('**/blog/routine-reset');
+  ok('homepage story image opens full article', await p.locator('.journal h1').textContent() === 'Why Your Routine May Need a Reset');
+  await p.goto(base + '/science');
+  const links = await p.locator('.science-guide').evaluateAll(cards=>cards.map(c=>c.getAttribute('href')));
+  ok('all Science reading cards link to unique articles', links.length === 3 && new Set(links).size === 3 && links.every(h=>h.startsWith('/blog/')));
+  await p.locator('.science-guide').first().click({ position: { x: 40, y: 40 } });
+  await p.waitForURL('**/blog/matcha-meets-muscle');
+  ok('Science reading card image opens full article', await p.locator('.journal__body section').count() === 3);
+  await ctx.close();
+  const plain = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const reader = await plain.newPage();
+  for (const slug of ['routine-reset','matcha-meets-muscle','5g-explained','daily-ritual']) {
+    const response = await reader.goto(base + '/blog/' + slug);
+    ok(`article ${slug} is readable without JavaScript`, response.status() === 200 && await reader.locator('.journal__body p').count() >= 6);
+  }
+  await plain.close();
+}
+
 await b.close();
 console.log(results.join('\n'));
 console.log(`\n${results.filter((r) => r.startsWith('PASS')).length}/${results.length} passed`);
