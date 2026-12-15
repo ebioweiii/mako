@@ -35,6 +35,7 @@
   --font-body: 'Mona Sans', 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Layout */
+  --section-space:clamp(32px,4vw,56px);
   --gutter: clamp(20px, 1.2vw + 12px, 28px);
   --max-wide: 1600px;
   --radius-card: 16px;

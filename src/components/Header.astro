@@ -41,7 +41,6 @@ const currentIndex = nav.findIndex((item) => item.href === path);
           <defs><clipPath id="cart-drink"><path d="M5 9h18l-2 20H7Z" /></clipPath></defs>
           <g clip-path="url(#cart-drink)"><path d="M5 9h18v20H5Z" fill="currentColor" opacity=".08"/><path class="bag__fill" d="M4 9h20v21H4Z" fill="var(--lime)" /></g>
           <path d="M5 9h18l-2 20H7L5 9Zm-1-4h20v4H4V5Zm6 0V2h8v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-          <path d="M11 18h6M14 15v6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
         </svg>
         <span class="bag__label">My cart</span>
         <span class="bag__count" data-bag-count hidden></span>
@@ -82,22 +81,26 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   const bar = header?.querySelector<HTMLElement>('.bar');
   let idleTimer = 0;
   let pointerInside = false;
-  const hideWhenIdle = () => {
+  let lastScrollY = window.scrollY;
+  const showWhenIdle = () => {
     window.clearTimeout(idleTimer);
     idleTimer = window.setTimeout(() => {
-      if (!pointerInside && !bar?.contains(document.activeElement)) header?.classList.remove('is-nav-active');
+      header?.classList.add('is-nav-active');
     }, 1000);
   };
   const showForScroll = () => {
-    header?.classList.add('is-nav-active');
-    hideWhenIdle();
+    const nextY = window.scrollY;
+    const upwards = nextY < lastScrollY;
+    if (Math.abs(nextY-lastScrollY)>1) header?.classList.toggle('is-nav-active',upwards || nextY<=0 || pointerInside || !!bar?.contains(document.activeElement));
+    lastScrollY = nextY;
+    showWhenIdle();
   };
-  header?.classList.add('has-scroll-nav');
+  header?.classList.add('has-scroll-nav','is-nav-active');
   window.addEventListener('scroll', showForScroll, { passive:true });
   bar?.addEventListener('pointerenter', () => { pointerInside = true; });
-  bar?.addEventListener('pointerleave', () => { pointerInside = false; hideWhenIdle(); });
+  bar?.addEventListener('pointerleave', () => { pointerInside = false; showWhenIdle(); });
   bar?.addEventListener('focusin', () => { header?.classList.add('is-nav-active'); window.clearTimeout(idleTimer); });
-  bar?.addEventListener('focusout', hideWhenIdle);
+  bar?.addEventListener('focusout', showWhenIdle);
   window.addEventListener('pagehide', () => window.clearTimeout(idleTimer));
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
@@ -247,12 +250,12 @@ const currentIndex = nav.findIndex((item) => item.href === path);
 
   .bag {
     position: relative;
-    display: inline-grid;
-    place-items: center;
-    min-width: 38px;
-    min-width:50px;
-    height:56px;
-    padding:3px 7px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    height:40px;
+    padding:0 10px;
     border-radius: 6px;
     background: var(--forest);
     color: var(--white);
@@ -262,8 +265,9 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     transition: transform var(--btn-dur) var(--ease-out);
   }
 
+  .bag__icon { width:21px; height:27px; flex:none; }
   .bag__fill { transform:scaleY(var(--cart-fill,0)); transform-origin:14px 30px; transition:transform 500ms var(--ease-soft); }
-  .bag__label { font-size:9px; line-height:1; white-space:nowrap; }
+  .bag__label { font-size:12px; line-height:1; white-space:nowrap; }
   @media(prefers-reduced-motion:reduce) { .bag__fill { transition:none; } }
 
   .bag:hover,
@@ -290,6 +294,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   /* Auto height + padding so the pill is never clipped by the bar. */
   .find {
     min-height: 40px;
+    height:40px;
     padding: 8px 18px;
     border: 2px solid var(--lime);
     font-size: 15px;
@@ -340,6 +345,9 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   }
 
   @media (max-width: 400px) {
+    .bag { padding-inline:6px; gap:4px; }
+    .bag__label { font-size:10px; }
+    .bag__icon { width:18px; height:24px; }
     .find {
       padding: 7px 12px;
       font-size: 13px;

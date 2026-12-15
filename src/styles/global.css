@@ -138,7 +138,7 @@ button {
 }
 
 .section {
-  padding-block: clamp(56px, 6vw, 96px);
+  padding-block: var(--section-space);
 }
 
 .display {
@@ -176,7 +176,7 @@ button {
    side clearance (see .btn--block). */
 
 .btn {
-  --btn-bg: var(--cream);
+  --btn-bg: var(--lime);
   --btn-fg: var(--forest);
   --btn-border: transparent;
   display: inline-flex;

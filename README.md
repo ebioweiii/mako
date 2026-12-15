@@ -240,7 +240,7 @@ These items were carried over verbatim to keep the layout, and each is marked `P
 
 ### Homepage visual polish
 
-The navigation stays visible while scrolling, with a transparent background throughout scrolling; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma, and the athlete on a wide cream card. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
+The navigation hides while scrolling down and appears at rest or when scrolling up, with a transparent background; controls switch to dark text after the hero. The bag icon plays a short sway on hover or keyboard focus (disabled with reduced motion). Hero typography uses tighter leading and a 15% forest tint over the photo/film. The winning-side section uses a lime background with the brand contour from Figma, and the athlete on a wide cream card. Science story cards have frosted glass footers; other card rows retain their image-only zoom on hover and focus.
 
 Browser checks default to Google Chrome. To use another installed Chromium executable, set `CHROME_PATH`, for example `CHROME_PATH=/usr/bin/chromium npm run test:e2e` (also supported by `test:overflow`).
 
@@ -284,7 +284,7 @@ Checkout requires a name, street, city and country before completing a local ord
 
 ### Hero position and navigation while scrolling
 
-The homepage hero copy sits at the bottom with 40–72px of breathing room (40px on the stacked mobile layout). With JavaScript, the navigation row appears during scrolling and fades after one second of inactivity. Pointer interaction or keyboard focus keeps it available; keyboard focus reveals it even at rest. The announcement and header layout space remain stable. Without JavaScript navigation stays visible, and reduced motion removes the fade/slide transition.
+The homepage hero copy sits at the bottom with 40–72px of breathing room (40px on the stacked mobile layout). With JavaScript, the navigation row hides during downward scrolling and appears after one second of inactivity or when scrolling upward. Pointer interaction or keyboard focus keeps it available; keyboard focus reveals it even at rest. The announcement and header layout space remain stable. Without JavaScript navigation stays visible, and reduced motion removes the fade/slide transition.
 ### Journal reading pages
 
 Homepage story cards and the Science “A little more behind the scoop” cards open dedicated `/blog/` articles. The entire card is clickable, with a single keyboard link per card. Four articles share a responsive reading layout, original local photography, related reading and the site footer. Content lives in `content.ts`; articles work without JavaScript.
@@ -302,3 +302,13 @@ The scroll-only navigation row has no backdrop blur; it remains transparent whil
 ### Filling My cart illustration
 
 The header uses an inline Mako shaker illustration in forest, milk and secondary lime. It is labelled “My cart”, retains the exact item-count badge and fills by one sixth per item, capped at six items for the visual only. Quantity changes and removals update the illustration; an empty cart resets it. The accessible label always announces the exact count. Reduced motion removes the fill transition. No artwork or service is loaded remotely.
+
+### Cart row and study spacing
+
+My cart lays out its shaker and label horizontally at the same 40px height as Find near you. The decorative plus is removed; fill and count behavior remain. The study carousel uses shared `--section-space` top padding (32–56px) and taller viewport-based cards up to 500px, with a shorter-screen adjustment so controls stay reachable.
+
+Standard homepage content sections and shared editorial sections now use the same responsive section spacing token; full-bleed campaigns retain their internal composition.
+
+### Updated navigation direction and CTA colour
+
+Navigation is visible at rest, hides during downward scrolling, and reappears after one second idle or immediately on upward scrolling. Pointer/keyboard interaction keeps it available. Default filled CTAs now use the secondary light green, including Winning Side, whose thin forest border distinguishes it from its green background.

@@ -220,6 +220,7 @@ const fillDelivery = async p => {
   ok('keyboard focus reveals product and Shop now', await card.locator('.benefit__cta').isVisible());
   ok('ritual shop links use base path', (await card.locator('.benefit__cta').getAttribute('href')).endsWith('/shop/mako-daily-5g'));
   // Homepage styling and keyboard-accessible card interactions.
+  ok('winning CTA uses light green',await p.locator('.winning__cta').evaluate(e=>getComputedStyle(e).backgroundColor==='rgb(184, 217, 78)'));
   ok('hero tighter leading', await p.$eval('#hero-title', e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize) < 1.08));
   ok('hero forest tint is 15%', await p.$eval('.hero__media', e => /(?:0\.15|15%)/.test(getComputedStyle(e, '::before').backgroundColor)));
   ok('hero forest tint', await p.$eval('.hero__media', e => getComputedStyle(e, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)'));
@@ -813,7 +814,7 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   const p = await ctx.newPage();
   await p.goto(base+'/',{waitUntil:'networkidle'});
   const opacity = () => p.locator('.site-header .bar').evaluate(e=>getComputedStyle(e).opacity);
-  ok('navigation is hidden while idle',await opacity()==='0');
+  ok('navigation is visible while idle',await opacity()==='1');
   ok('desktop first viewport includes press logos',await p.locator('.press__logo').first().evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
   ok('ingredient guides link to matching Science sections',JSON.stringify(await p.locator('.ingredients .details a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))))===JSON.stringify(['/science#creatine','/science#matcha']));
   ok('ingredient guides have distinct relevant copy',await p.locator('.ingredients .details').evaluate(e=>!e.textContent.includes('AG1') && new Set([...e.querySelectorAll('article p')].map(x=>x.textContent)).size===2));
@@ -821,15 +822,17 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
 
   ok('hero copy sits above its bottom edge with breathing room',await p.locator('.hero').evaluate(e=>{const h=e.getBoundingClientRect(),c=e.querySelector('.hero__copy').getBoundingClientRect();return h.bottom-c.bottom>=40&&h.bottom-c.bottom<=73&&c.top>h.top+h.height*.2;}));
   await p.evaluate(()=>scrollTo({top:300,behavior:'instant'}));
-  await p.waitForFunction(()=>document.querySelector('.site-header').classList.contains('is-nav-active'));
-  ok('scrolling reveals navigation',await opacity()==='1');
+  await p.waitForFunction(()=>!document.querySelector('.site-header').classList.contains('is-nav-active'));
+  ok('scrolling down hides navigation',await opacity()==='0');
   await p.waitForTimeout(1200);
-  ok('navigation hides after scrolling stops',await opacity()==='0');
+  ok('navigation shows after scrolling stops',await opacity()==='1');
+  await p.evaluate(()=>scrollTo({top:200,behavior:'instant'}));await p.waitForTimeout(100);
+  ok('scrolling back up reveals navigation',await opacity()==='1');
   await p.locator('.nav__link').first().focus();
   await p.waitForTimeout(1200);
   ok('keyboard focus reveals and holds navigation',await opacity()==='1');
   await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(1200);
-  ok('navigation hides after focus leaves',await opacity()==='0');
+  ok('navigation remains available after focus leaves',await opacity()==='1');
   await ctx.close();
   const plain=await b.newContext({javaScriptEnabled:false});const reader=await plain.newPage();
   await reader.goto(base+'/');
