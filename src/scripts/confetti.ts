@@ -3,7 +3,7 @@
  * `duration` ms (≈4.8s), cleans itself up, and does nothing when the user
  * prefers reduced motion. Returns a stop function.
  */
-const COLORS = ['#B8D94E', '#243A29', '#F7F1DF', '#789447', '#FFFEF9'];
+const COLORS = ['#B8D94E', '#243A29', '#F7F1DF', '#B8D94E', '#FFFEF9'];
 
 export function launchConfetti(duration = 4800): () => void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};

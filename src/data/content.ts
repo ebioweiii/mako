@@ -105,10 +105,9 @@ export const ingredients = {
     { name: 'Creatine Monohydrate', amount: '5g' },
   ],
   other: 'Other ingredients: Natural Flavor, Sunflower, Lecithin (for improved mixability)',
-  // PLACEHOLDER — needs approval: duplicated text referencing AG1.
   details: [
-    { title: 'Creatine Monohydrate 5G', body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.' },
-    { title: 'Ceremonial-grade Matcha', body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.' },
+    { title: 'Creatine Monohydrate 5G', body: 'Creatine supports the body’s energy system. Each scoop of Mako Daily contains 5g of creatine monohydrate. Explore how the ingredient is studied alongside training.', href: '/science#creatine' },
+    { title: 'Ceremonial-grade Matcha', body: 'Matcha is powdered green tea made from Camellia sinensis. Mako Daily contains 1.5g per scoop. Learn about matcha, its caffeine content and what to consider in your routine.', href: '/science#matcha' },
   ],
 };
 

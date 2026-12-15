@@ -17,7 +17,8 @@
 :root {
   /* Brand */
   --forest: #243a29;
-  --lime: #b8d94e;
+  --secondary-green: #b8d94e; /* Research CTA lime: shared secondary green */
+  --lime: var(--secondary-green);
   --cream: #f7f1df;
   --paper: #fffef9;
   --white: #ffffff;
@@ -26,7 +27,7 @@
   --stone: #f0ede7; /* study + ingredients */
   --linen: #f7f5f1; /* community + FAQ */
   --sand: #edebe4; /* science */
-  --olive: #789447; /* campaign purchase card */
+  --olive: var(--secondary-green); /* compatibility alias for secondary surfaces */
   --ink-muted: rgb(36 58 41 / 0.72);
   --line: rgb(36 58 41 / 0.18);
 

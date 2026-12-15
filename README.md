@@ -292,3 +292,13 @@ Homepage story cards and the Science “A little more behind the scoop” cards 
 ### Journal and hero playback
 
 `/blog` lists all four articles and is linked from the homepage View all and footer Journal link. Homepage and Science reading cards open the matching article; each article links back to the listing. The homepage film has an accessible pause/play icon that remembers a manual pause when leaving and returning to the hero. Reduced-motion and data-saving modes keep the still image and hide the video control.
+
+### Homepage composition and ingredient guides
+
+Desktop hero height follows the viewport with 140px reserved for the beginning of the press strip (520px minimum, 820px maximum). The film is shifted up 24px and the still crop is raised; stacked mobile framing remains unchanged. Secondary interface greens share `--secondary-green` (`#b8d94e`), including former olive campaign/ritual surfaces with forest text for contrast. Homepage ingredient cards use ingredient-specific copy and link directly to the Science page sections. The journal listing and four full articles are included in this update.
+
+The scroll-only navigation row has no backdrop blur; it remains transparent while visible.
+
+### Filling My cart illustration
+
+The header uses an inline Mako shaker illustration in forest, milk and secondary lime. It is labelled “My cart”, retains the exact item-count badge and fills by one sixth per item, capped at six items for the visual only. Quantity changes and removals update the illustration; an empty cart resets it. The accessible label always announces the exact count. Reduced motion removes the fill transition. No artwork or service is loaded remotely.
