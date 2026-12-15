@@ -281,3 +281,7 @@ Why Mako’s closing CTA now uses soft 3D matcha drink, whisk and tea-leaf illus
 ### Checkout delivery address
 
 Checkout requires a name, street, city and country before completing a local order; apartment, region, postal code and phone are optional. Native field validation and trimmed-value validation preserve the bag on incomplete submissions. The confirmation shows the address as plain text. Address details stay in memory for that page only, are not written to browser storage and are not sent to a fulfilment service. Commerce remains a local demo. Product detail Add to Bag buttons align with the price; the collection notice is removed.
+
+### Hero position and navigation while scrolling
+
+The homepage hero copy sits at the bottom with 40–72px of breathing room (40px on the stacked mobile layout). With JavaScript, the navigation row appears during scrolling and fades after one second of inactivity. Pointer interaction or keyboard focus keeps it available; keyboard focus reveals it even at rest. The announcement and header layout space remain stable. Without JavaScript navigation stays visible, and reduced motion removes the fade/slide transition.

@@ -71,6 +71,27 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     header.classList.toggle('is-over-dark', overDark());
     header.classList.toggle('is-on-light', !!hero && hero.getBoundingClientRect().bottom <= header.offsetHeight && !overDark());
   };
+  // Only the navigation row fades; its layout space and announcement stay stable.
+  const bar = header?.querySelector<HTMLElement>('.bar');
+  let idleTimer = 0;
+  let pointerInside = false;
+  const hideWhenIdle = () => {
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      if (!pointerInside && !bar?.contains(document.activeElement)) header?.classList.remove('is-nav-active');
+    }, 1000);
+  };
+  const showForScroll = () => {
+    header?.classList.add('is-nav-active');
+    hideWhenIdle();
+  };
+  header?.classList.add('has-scroll-nav');
+  window.addEventListener('scroll', showForScroll, { passive:true });
+  bar?.addEventListener('pointerenter', () => { pointerInside = true; });
+  bar?.addEventListener('pointerleave', () => { pointerInside = false; hideWhenIdle(); });
+  bar?.addEventListener('focusin', () => { header?.classList.add('is-nav-active'); window.clearTimeout(idleTimer); });
+  bar?.addEventListener('focusout', hideWhenIdle);
+  window.addEventListener('pagehide', () => window.clearTimeout(idleTimer));
   syncHeader();
   window.addEventListener('scroll', syncHeader, { passive: true });
   window.addEventListener('resize', syncHeader);
@@ -146,6 +167,24 @@ const currentIndex = nav.findIndex((item) => item.href === path);
     align-items: center;
     gap: 16px;
     padding-block: 16px;
+  }
+
+  .has-scroll-nav { pointer-events:none; }
+  .has-scroll-nav .announce { pointer-events:auto; }
+  .has-scroll-nav .bar {
+    opacity:0;
+    transform:translateY(-8px);
+    pointer-events:none;
+    transition:opacity 220ms ease, transform 220ms ease;
+  }
+  .has-scroll-nav.is-nav-active .bar,
+  .has-scroll-nav .bar:focus-within {
+    opacity:1;
+    transform:none;
+    pointer-events:auto;
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .has-scroll-nav .bar { transition:none; transform:none; }
   }
 
   .logo {

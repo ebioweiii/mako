@@ -221,10 +221,10 @@ import { img } from '../data/images';
     z-index: 1;
     max-width: none; /* copy stays anchored to the left gutter at every width */
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     /* clears the overlaid announcement bar + navigation */
     padding-top: 110px;
-    padding-bottom: 48px;
+    padding-bottom: clamp(40px, 5vw, 72px);
   }
 
   /* Anchored to the left gutter; width tied to the sky area left of the model. */
