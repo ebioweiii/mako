@@ -36,9 +36,13 @@ import { img } from '../data/images';
       </div>
     </div>
   </div>
+  <button class="hero__toggle" type="button" aria-label={hero.pause} data-hero-toggle hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="hero__pause"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></g><path class="hero__play" d="m8 5 11 7-11 7z" fill="currentColor" /></svg>
+  </button>
 </section>
 
 <script>
+  import { hero as heroCopy } from '../data/content';
   /**
    * Hero film + entrance reveal.
    *
@@ -59,22 +63,36 @@ import { img } from '../data/images';
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
     const animate = document.documentElement.classList.contains('do-anim');
 
+    const toggle = hero.querySelector<HTMLButtonElement>('[data-hero-toggle]')!;
+    let manuallyPaused = false;
+    let inView = true;
+    const syncToggle = () => {
+      toggle.setAttribute('aria-label', video.paused ? heroCopy.play : heroCopy.pause);
+      toggle.dataset.paused = String(video.paused);
+    };
+    video.addEventListener('pause', syncToggle);
+    video.addEventListener('playing', () => { toggle.hidden = reduce.matches || saveData; syncToggle(); });
+    toggle.addEventListener('click', () => {
+      manuallyPaused = !video.paused;
+      if (manuallyPaused) video.pause(); else startFilm();
+      syncToggle();
+    });
     // ---- Film ----
     const playing = new Promise<void>((resolve) => {
       video.addEventListener('playing', () => { film.classList.add('is-playing'); resolve(); });
     });
     const startFilm = () => {
-      if (reduce.matches || saveData) return;
+      if (reduce.matches || saveData || manuallyPaused || !inView || document.hidden) return;
       video.preload = 'auto';
       video.play().catch(() => { /* autoplay refused: the still stays */ });
     };
-    reduce.addEventListener('change', () => { if (reduce.matches) video.pause(); else startFilm(); });
+    reduce.addEventListener('change', () => { toggle.hidden = reduce.matches || saveData; if (reduce.matches) video.pause(); else startFilm(); });
     // Don't spend battery decoding video that is off-screen.
     new IntersectionObserver(([entry]) => {
-      if (reduce.matches || saveData) return;
-      if (entry!.isIntersecting) video.play().catch(() => {});
-      else video.pause();
+      inView = entry!.isIntersecting;
+      if (inView) startFilm(); else video.pause();
     }).observe(hero);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else startFilm(); });
     startFilm();
 
     // ---- Entrance ----
@@ -98,18 +116,14 @@ import { img } from '../data/images';
 </script>
 
 <style>
-  /*
-   * Desktop: the hero follows the source photo's own proportions (4095×2267),
-   * so the athlete's head is never cropped on wide screens. Height is capped
-   * relative to the viewport on very wide/short screens, where the crop
-   * anchors to the top of the frame (sky) and keeps the head in view.
-   */
+  /* Desktop reserves the first 140px below the hero for a glimpse of the press
+     strip. The crop and film shift lift the athlete while keeping the copy clear. */
   .hero {
     position: relative;
     display: grid;
     background: #004385;
     color: var(--white);
-    height: clamp(600px, calc(100vw / 1.806), max(100svh, 820px));
+    height: clamp(520px, calc(100svh - 140px), 820px);
     overflow: hidden;
   }
 
@@ -167,7 +181,7 @@ import { img } from '../data/images';
 
   .hero__media :global(img) {
     object-fit: cover;
-    object-position: 72% 18%;
+    object-position: 72% 40%;
   }
 
 
@@ -203,7 +217,7 @@ import { img } from '../data/images';
    */
   @media (min-width: 901px) {
     .hero__film {
-      transform: scale(1.16);
+      transform: translateY(-24px) scale(1.16);
       transform-origin: 0 0;
     }
   }
@@ -213,9 +227,14 @@ import { img } from '../data/images';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 72% 18%;
+    object-position: 72% 40%;
   }
 
+  .hero__toggle { position:absolute; right:var(--gutter); bottom:24px; z-index:3; width:44px; height:44px; display:grid; place-items:center; border:1px solid rgb(255 255 255/.6); border-radius:50%; color:var(--white); background:rgb(36 58 41/.55); cursor:pointer; }
+  .hero__toggle[hidden] { display:none; }
+  .hero__play, .hero__toggle[data-paused='true'] .hero__pause { display:none; }
+  .hero__toggle[data-paused='true'] .hero__play { display:block; }
+  .hero__toggle:focus-visible { outline:3px solid var(--lime); outline-offset:4px; }
   .hero__inner {
     position: relative;
     z-index: 1;

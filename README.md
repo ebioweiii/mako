@@ -128,9 +128,9 @@ Behind the cards, `scripts/ascii-matcha.ts` draws a pond of matcha shapes made o
 
 With reduced motion it draws one still frame. Without JS nothing is drawn.
 
-### Why Mako grid zone
+### Why Mako milk background
 
-The ritual timeline and the moments share one faint grid (`.why-pond` in `why-mako.astro`). It is feathered at the top and bottom so it never starts on a hard line, and `scripts/grid-zone.ts` brings it up out of a blur (opacity, blur and a slight scale) when you scroll into it. Without JS or with reduced motion the grid simply shows.
+The ritual timeline and everyday moments share a plain light milk background (`--cream`). The grid lines and their entrance animation are removed; the scroll-driven timeline remains.
 
 ### Why Mako daily ritual steps
 
@@ -161,7 +161,7 @@ Without JS, or with reduced motion, the rail shows full and still.
 
 ### Ambient motion (Figma round 2)
 
-- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. There are no pause buttons (owner's decision).
+- `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. The homepage film has a pause/play button; other moving sections keep their hover/focus pause behavior.
 - **Study cards** (`scripts/skew-carousel.ts`) sit in a centred, endless loop. The centred card is the active one and is the only card showing **Get started**. All cards face forward and remain flat as they slide. The row steps on its own every 4.5s; hover, keyboard focus and recent interaction hold it. Arrows, swipe, trackpad and arrow keys still work. With reduced motion there is no autoplay, and arrow steps are instant. Without JS it is a plain scroller and the featured card keeps its button.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
 - **Athlete section** opens from a small frame to full screen while scrolling, using the original stable photograph. There is no video or idle pan/zoom.
@@ -285,3 +285,20 @@ Checkout requires a name, street, city and country before completing a local ord
 ### Hero position and navigation while scrolling
 
 The homepage hero copy sits at the bottom with 40–72px of breathing room (40px on the stacked mobile layout). With JavaScript, the navigation row appears during scrolling and fades after one second of inactivity. Pointer interaction or keyboard focus keeps it available; keyboard focus reveals it even at rest. The announcement and header layout space remain stable. Without JavaScript navigation stays visible, and reduced motion removes the fade/slide transition.
+### Journal reading pages
+
+Homepage story cards and the Science “A little more behind the scoop” cards open dedicated `/blog/` articles. The entire card is clickable, with a single keyboard link per card. Four articles share a responsive reading layout, original local photography, related reading and the site footer. Content lives in `content.ts`; articles work without JavaScript.
+
+### Journal and hero playback
+
+`/blog` lists all four articles and is linked from the homepage View all and footer Journal link. Homepage and Science reading cards open the matching article; each article links back to the listing. The homepage film has an accessible pause/play icon that remembers a manual pause when leaving and returning to the hero. Reduced-motion and data-saving modes keep the still image and hide the video control.
+
+### Homepage composition and ingredient guides
+
+Desktop hero height follows the viewport with 140px reserved for the beginning of the press strip (520px minimum, 820px maximum). The film is shifted up 24px and the still crop is raised; stacked mobile framing remains unchanged. Secondary interface greens share `--secondary-green` (`#b8d94e`), including former olive campaign/ritual surfaces with forest text for contrast. Homepage ingredient cards use ingredient-specific copy and link directly to the Science page sections. The journal listing and four full articles are included in this update.
+
+The scroll-only navigation row has no backdrop blur; it remains transparent while visible.
+
+### Filling My cart illustration
+
+The header uses an inline Mako shaker illustration in forest, milk and secondary lime. It is labelled “My cart”, retains the exact item-count badge and fills by one sixth per item, capped at six items for the visual only. Quantity changes and removals update the illustration; an empty cart resets it. The accessible label always announces the exact count. Reduced motion removes the fill transition. No artwork or service is loaded remotely.
