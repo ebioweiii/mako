@@ -4,7 +4,7 @@ This file is for coding agents (Codex, Claude Code and similar). Humans should s
 
 This is a static Astro and TypeScript rebuild of the Mako website, with a **demo-only** shop.
 
-- **Live client preview:** https://ebioweiii.github.io/mako/ (GitHub Pages)
+- **Live client preview:** https://makodaily.com (GitHub Pages with a custom domain; DNS is managed at Hostinger). The old https://ebioweiii.github.io/mako/ address forwards there.
 - **Deploys:** every merge to `main` deploys through `.github/workflows/deploy.yml`. Merging is publishing, so `main` must always be shippable.
 
 ## How to make a change
@@ -52,7 +52,7 @@ If your environment has no Chrome, still run `npm run build` and leave the brows
 
 **Links and paths**
 
-- The site is served from the sub-path `/mako/`. Write every internal link or public-file URL with `url()` from `src/lib/url.ts`, for example `href={url('/shop')}`. In client scripts, prefix `import.meta.env.BASE_URL` instead. A bare `"/shop"` breaks on the live site.
+- The site is served from the root of makodaily.com, but local tools and other hosts may still use a sub-path. Write every internal link or public-file URL with `url()` from `src/lib/url.ts`, for example `href={url('/shop')}`. In client scripts, prefix `import.meta.env.BASE_URL` instead. Never write a bare `"/shop"`.
 
 **Commerce**
 

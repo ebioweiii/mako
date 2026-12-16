@@ -2,7 +2,7 @@
 
 This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, Why Mako at `/why-mako`, Science at `/science`, the shop-all grid at `/shop`, the product page at `/shop/mako-daily-5g`, the bag at `/cart` and the checkout at `/checkout`. Commerce is **demo only** behind the scenes: nothing calls a backend, no payment is taken and no account is created. The site no longer labels the bag and checkout as a demo (owner's decision, 2026-12-04).
 
-The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://ebioweiii.github.io/mako/. Every page is marked `noindex`, and no domain was changed.
+The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://makodaily.com (custom domain; DNS at Hostinger points `@` to GitHub's four Pages addresses and `www` to `ebioweiii.github.io`). The old https://ebioweiii.github.io/mako/ address forwards there. Every page is marked `noindex`, and no domain was changed.
 
 ### Why Mako routine photographs
 
@@ -56,7 +56,7 @@ npm run test:e2e         # 89 interaction checks; writes screenshots to docs/scr
 npm run test:overflow    # horizontal-overflow sweep: 360 → 3440px on every route
 ```
 
-`dist/` is plain static HTML, CSS, JS and images, so any static host will serve it. Each push to `main` redeploys the preview through `.github/workflows/deploy.yml`, which builds with `BASE_PATH=/mako`. Internal links go through `url()` in `src/lib/url.ts`, so they work both at the root and under a sub-path. `public/_redirects` sends `/shop/*` to `/shop` on Netlify and Cloudflare Pages. A small set of known legacy slugs is also prerendered as redirects in `src/pages/shop/[product].astro`.
+`dist/` is plain static HTML, CSS, JS and images, so any static host will serve it. Each push to `main` redeploys the preview through `.github/workflows/deploy.yml`, which builds for `https://makodaily.com` with `BASE_PATH=/`. Internal links go through `url()` in `src/lib/url.ts`, so they work both at the root and under a sub-path. `public/_redirects` sends `/shop/*` to `/shop` on Netlify and Cloudflare Pages. A small set of known legacy slugs is also prerendered as redirects in `src/pages/shop/[product].astro`.
 
 ## Structure
 
