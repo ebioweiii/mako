@@ -122,3 +122,5 @@ Reused on Why Mako: the step cards use `community-ashley-tub.png`, `product-life
 
 ### Matcha CTA illustrations (2026-12-12)
 `src/assets/mako/cta/{drink,whisk,leaves}.webp` are generated transparent 3D illustrations: an iced matcha latte, cream bamboo whisk and sculpted green tea leaves. They replace the photographic floats on Why Mako only. No labels or product claims are added. Original PNGs are preserved in `/workspace/generated_images/`; WebP conversion preserves alpha.
+
+The 5G journal lead uses existing `community-scoop-tub.png` (2748×4096), framed without cropping. The existing discount-badge SVG is reused over claimed-offer shop cards.

@@ -21,11 +21,11 @@ const related = SHOP_PRODUCTS.filter(p => p.id !== product.id).slice(0,3);
       <p class="detail__category">{product.category}</p>
       <h1>{product.name}</h1>
       <p class="detail__description">{product.description}</p>
-      <p class="detail__price">{formatUSD(product.price)}<span>{product.size}</span></p>
+      <p class="detail__price"><del data-offer-original hidden>{formatUSD(product.price)}</del> <strong data-offer-price data-base-price={product.price}>{formatUSD(product.price)}</strong><span>{product.size}</span></p>
       <form action={url('/cart')} method="get" data-single-product>
         <input type="hidden" name="add" value={product.supplySlug} />
         <button class="btn btn--forest btn--block" type="submit">{shopProductCopy.add} <Icon name="arrow-right" class="detail__arrow" /></button>
-        <p class="detail__status" role="status" aria-live="polite" data-product-status></p>
+        <p class="detail__status visually-hidden" data-product-status></p>
       </form>
       <details open><summary>{shopProductCopy.description}</summary><p>{product.detail}</p></details>
       <a class="detail__back" href={url('/shop')}>{shopProductCopy.back} →</a>

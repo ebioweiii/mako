@@ -252,12 +252,14 @@ const fillDelivery = async p => {
   await ctx.close();
 }
 
-// Research cards and arrow controls must fit together below the sticky header.
+// Taller research cards retain reachable arrow controls at each viewport.
 {
   const ctx=await context({reducedMotion:'reduce'});const p=await ctx.newPage();
   for(const [width,height] of [[1467,756],[1146,756],[900,600],[390,844]]){
     await p.setViewportSize({width,height});await p.goto(base+'/',{waitUntil:'networkidle'});
-    ok(`study carousel and arrows fit the viewport at ${width}x${height}`,await p.locator('.studies').evaluate(e=>e.getBoundingClientRect().height+document.querySelector('.site-header').getBoundingClientRect().height<=innerHeight));
+    ok(`study cards have the taller framing at ${width}x${height}`,await p.locator('.study').first().evaluate(e=>e.getBoundingClientRect().height>=(innerWidth>900?420:360)));
+    await p.locator('.studies .carousel-controls').scrollIntoViewIfNeeded();
+    ok(`study arrows remain reachable at ${width}x${height}`,await p.locator('.studies .carousel-controls').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=document.querySelector('.site-header').getBoundingClientRect().height && r.bottom<=innerHeight;}));
   }
   await ctx.close();
 }
@@ -869,6 +871,33 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
     ok(`article ${slug} is readable without JavaScript`, response.status() === 200 && await reader.locator('.journal__body p').count() >= 6);
   }
   await plain.close();
+}
+
+// Claimed first-order prices remain consistent through the local checkout.
+{
+  const ctx=await context({viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await ctx.newPage();
+  await p.goto(base+'/science',{waitUntil:'networkidle'});await p.click('[data-offer-trigger]');await p.click('[data-offer-claim]');
+  await p.waitForURL('**/shop?offer=welcome25');
+  ok('claim opens discounted shop with overlapping badges',await p.locator('.scard:visible [data-offer-sticker]:visible').count()===3 && await p.locator('.scard [data-offer-price]').first().textContent()==='$74.25');
+  await p.locator('.scard').nth(1).locator('[data-shop-add]').click();
+  ok('add shows rounded toast and View bag',await p.locator('[data-bag-toast]').isVisible() && await p.locator('[data-bag-toast] a').textContent().then(t=>t.includes('View bag')));
+  ok('reduced motion skips product flight',await p.locator('.bag-flight').count()===0);
+  await p.locator('[data-bag-toast] a').click();await p.waitForURL('**/cart');
+  ok('claimed offer carries to bag',await p.textContent('[data-subtotal]')==='$6');
+  await p.goto(base+'/checkout',{waitUntil:'networkidle'});ok('claimed offer carries to checkout',await p.textContent('[data-subtotal]')==='$6');
+  await fillDelivery(p);await p.click('[data-place]');ok('offer confirmation retains discounted total',await p.textContent('[data-done-total]')==='$6');
+  await p.goto(base+'/shop?offer=welcome25',{waitUntil:'networkidle'});
+  ok('completed first order cannot claim again',await p.locator('[data-offer-sticker]:visible').count()===0 && await p.locator('.scard [data-offer-price]').first().textContent()==='$99');
+  await p.goto(base+'/blog/5g-explained',{waitUntil:'networkidle'});
+  ok('5G lead is high-resolution and uncropped',await p.locator('.journal__image').evaluate(i=>getComputedStyle(i).objectFit==='contain' && i.getAttribute('srcset').includes('2748w')));
+  ok('related reading uses shared photo/glass story cards',await p.locator('.journal-related .story').count()===3 && await p.locator('.journal-related .story__foot').count()===3);
+  await ctx.close();
+}
+{
+  const ctx=await context({viewport:{width:1440,height:900}});const p=await ctx.newPage();await p.goto(base+'/shop/iced-matcha-latte',{waitUntil:'networkidle'});await p.locator('[data-single-product] button').click();
+  ok('product add animates toward cart',await p.locator('.bag-flight').count()===1);await p.waitForTimeout(900);
+  ok('product flight cleans up while toast remains',await p.locator('.bag-flight').count()===0 && await p.locator('[data-bag-toast]').isVisible());
+  await p.locator('[data-bag-toast-close]').click();ok('bag toast can be dismissed',!(await p.locator('[data-bag-toast]').isVisible()));await ctx.close();
 }
 
 await b.close();

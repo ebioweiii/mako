@@ -296,3 +296,5 @@ export const journal = {
     ] },
   ],
 };
+
+export const bagToastCopy = { added: "Added to your bag", view: "View bag", close: "Dismiss bag message" };

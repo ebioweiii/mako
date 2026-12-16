@@ -5,14 +5,18 @@ import { photoWidths, coverSizes } from '../lib/images';
 import CarouselControls from './CarouselControls.astro';
 import { science, journal } from '../data/content';
 import { img } from '../data/images';
+interface Props { posts?: typeof science.posts; title?: string; sectionId?: string; related?: boolean }
+const { posts = science.posts, title = science.title, sectionId = 'science', related = false } = Astro.props;
+const titleId = `${sectionId}-title`;
+const trackId = `${sectionId}-track`;
 ---
-<section id="science" class="science section" aria-labelledby="science-title" data-carousel>
+<section id={sectionId} class:list={["science", "section", {"journal-related":related}]} aria-labelledby={titleId} data-carousel>
   <div class="science__head container">
-    <h2 id="science-title" class="science__title">{science.title}</h2>
+    <h2 id={titleId} class="science__title">{title}</h2>
     <a class="btn btn--forest btn--sm science__all" href={url('/blog')}>View all</a>
   </div>
-  <ul id="science-track" class="scroller science__track" role="list" data-carousel-track tabindex="0" aria-label="Science stories, scrollable">
-    {science.posts.map((p) => (
+  <ul id={trackId} class="scroller science__track" role="list" data-carousel-track tabindex="0" aria-label="Science stories, scrollable">
+    {posts.map((p) => (
       <li class="story zoom-card">
         <a class="story__link" href={url(p.href)} aria-label={`${journal.read}: ${p.title}`}></a>
         <div class="zoom-card__media">
@@ -26,7 +30,7 @@ import { img } from '../data/images';
       </li>
     ))}
   </ul>
-  <CarouselControls label="story" controls="science-track" />
+  <CarouselControls label="story" controls={trackId} />
 </section>
 
 <script>
@@ -88,7 +92,8 @@ import { img } from '../data/images';
   }
 
   .story__link { position:absolute; inset:0; z-index:2; }
-  .story:focus-within { outline:3px solid var(--forest); outline-offset:4px; }
+  .story:has(.story__link:focus-visible) { outline:3px solid var(--forest); outline-offset:4px; }
+  .story__link:focus { outline:none; }
   .story__link { color:inherit; text-decoration:none; }
 
   .story__tag {
@@ -108,6 +113,7 @@ import { img } from '../data/images';
   }
 
   .story__title {
+    min-height:2.1em;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: clamp(26px, 1.2vw + 14px, 34px);
@@ -151,6 +157,8 @@ import { img } from '../data/images';
       display: none;
     }
   }
+
+  @media(max-width:1180px) { .story__title { min-height:3.15em; } }
 
   @media (max-width: 720px) {
     .story {

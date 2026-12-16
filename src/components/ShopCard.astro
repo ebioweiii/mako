@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
 import { productHref, formatUSD, type ShopProduct } from '../data/products';
-import { shopImages } from '../data/images';
+import { img, shopImages } from '../data/images';
 import { photoWidths } from '../lib/images';
 interface Props { product: ShopProduct }
 const { product } = Astro.props;
@@ -12,13 +12,14 @@ const href = url(productHref(product));
 const cutout = ['daily', 'shaker'].includes(product.imageKey);
 ---
 <li class="scard" data-shop-card data-search={`${product.name} ${product.category} ${product.description}`}>
+  <Image class="scard__offer" src={img.offerBadge} alt="25% discount" width={100} data-offer-sticker hidden />
   <a class:list={['scard__media', { 'scard__media--lime': product.imageKey === 'daily', 'scard__media--cutout': cutout }]} href={href} tabindex="-1" aria-hidden="true">
     <span class="scard__badge">{product.category}</span>
     <Image src={image} alt={product.imageAlt} width={image.width} widths={photoWidths(image)} quality={90} sizes="(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 31vw" loading="eager" class="scard__img" />
     <span class="scard__explore">Find your ritual <Icon name="arrow-right" class="scard__arrow" /></span>
   </a>
   <div class="scard__body">
-    <div class="scard__heading"><h2 class="scard__name"><a href={href}>{product.name}</a></h2><p class="scard__price">{formatUSD(product.price)}{product.id === 'mako-daily-5g' && <span>/mo</span>}</p></div>
+    <div class="scard__heading"><h2 class="scard__name"><a href={href}>{product.name}</a></h2><p class="scard__price"><del data-offer-original hidden>{formatUSD(product.price)}</del> <span data-offer-price data-base-price={product.price}>{formatUSD(product.price)}</span>{product.id === 'mako-daily-5g' && <span>/mo</span>}</p></div>
     <p class="scard__blurb">{product.description}</p>
     <div class="scard__actions">
       <button class="btn btn--forest btn--sm" type="button" data-shop-add={product.supplySlug}>Add to cart<span class="visually-hidden">: {product.name}</span></button>
@@ -27,7 +28,11 @@ const cutout = ['daily', 'shaker'].includes(product.imageKey);
   </div>
 </li>
 <style>
-  .scard { display:grid; grid-template-rows:auto 1fr; gap:20px; min-width:0; }
+  .scard { position:relative; display:grid; grid-template-rows:auto 1fr; gap:20px; min-width:0; }
+  .scard :global(.scard__offer) { position:absolute; right:12px; top:-30px; width:96px; height:96px; z-index:3; transform:rotate(9deg); }
+  .scard :global(.scard__offer[hidden]) { display:none; }
+  .scard__price del { display:block; font-size:13px; color:var(--ink-muted); }
+  .scard__price [data-offer-price] { font-size:20px; color:var(--forest); }
   .scard[hidden] { display:none; }
   .scard__media { position:relative; display:block; aspect-ratio:4/5; border-radius:var(--radius-lg); overflow:hidden; isolation:isolate; background:var(--cream); }
   .scard__media--lime { background:var(--lime); }

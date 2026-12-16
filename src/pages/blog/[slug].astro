@@ -2,6 +2,8 @@
 import '../../styles/brand-pages.css';
 import { Image } from 'astro:assets';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import ScienceStories from '../../components/ScienceStories.astro';
+import { photoWidths } from '../../lib/images';
 import { journal } from '../../data/content';
 import { img } from '../../data/images';
 import { url } from '../../lib/url';
@@ -9,32 +11,28 @@ export function getStaticPaths() {
   return journal.posts.map(post => ({ params: { slug: post.slug }, props: { post } }));
 }
 const { post } = Astro.props;
+const articleImage = post.slug === '5g-explained' ? img.community.scoop! : img.science[post.image]!;
 ---
 <SiteLayout title={`${post.title} — Mako Journal`} description={post.intro}>
   <article class="journal container">
     <a class="brand-link" href={url('/blog')}>← {journal.back}</a>
     <header><p class="brand-kicker">{post.category}</p><h1>{post.title}</h1><p class="journal__intro">{post.intro}</p></header>
-    <Image class="journal__image" src={img.science[post.image]!} alt="" width={1200} quality={90} />
+    <Image class="journal__image" src={articleImage} alt={post.slug === '5g-explained' ? 'A full Mako Daily 5G tub held beneath a scoop of matcha' : ''} width={articleImage.width} widths={photoWidths(articleImage)} sizes="(max-width:720px) 92vw, 720px" quality={95} />
     <div class="journal__body">{post.sections.map(section => <section><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p>{paragraph}</p>)}</section>)}
       {'source' in post && post.source && <p><a class="brand-link" href={post.source.href} target="_blank" rel="noopener noreferrer">{post.source.label} ↗</a></p>}
     </div>
   </article>
-  <section class="journal-related container"><h2>{journal.related}</h2><div>{journal.posts.filter(p=>p.slug!==post.slug).map(p=><a href={url(`/blog/${p.slug}`)}><span class="brand-kicker">{p.category}</span><h3>{p.title}</h3><span>{journal.read} →</span></a>)}</div></section>
+  <ScienceStories related title={journal.related} sectionId="related-reading" posts={journal.posts.filter(p=>p.slug!==post.slug).map(p=>({tag:p.category,title:p.title,img:p.image,href:`/blog/${p.slug}`}))} />
 </SiteLayout>
 <style>
   .journal { padding-block:48px 64px; }
   header { max-width:900px; margin:48px auto 32px; text-align:center; }
   h1 { font-size:clamp(38px,5.5vw,76px); line-height:1.05; letter-spacing:-.04em; margin:16px 0 24px; }
   .journal__intro { max-width:650px; margin:auto; font-size:clamp(18px,2vw,23px); color:var(--ink-muted); }
-  .journal__image { width:100%; height:clamp(260px,45vw,540px); object-fit:cover; object-position:center 40%; border-radius:24px; }
+  .journal__image { width:100%; height:clamp(360px,75svh,780px); object-fit:contain; background:var(--cream); border-radius:24px; }
   .journal__body { max-width:720px; margin:48px auto 0; font-size:18px; line-height:1.75; }
   .journal__body section + section { margin-top:40px; }
   .journal__body h2 { font-size:clamp(26px,3vw,34px); line-height:1.15; margin-bottom:20px; }
   .journal__body p + p { margin-top:18px; }
-  .journal-related { padding-block:32px 72px; }
-  .journal-related h2 { font-size:36px; margin-bottom:24px; }
-  .journal-related > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
-  .journal-related a { display:grid; gap:20px; padding:28px; border-radius:20px; background:var(--cream); color:var(--forest); text-decoration:none; }
-  .journal-related h3 { font-size:26px; line-height:1.15; }
-  @media(max-width:720px) { .journal-related > div { grid-template-columns:1fr; } .journal { padding-top:28px; } }
+  @media(max-width:720px) { .journal { padding-top:28px; } }
 </style>

@@ -312,3 +312,17 @@ Standard homepage content sections and shared editorial sections now use the sam
 ### Updated navigation direction and CTA colour
 
 Navigation is visible at rest, hides during downward scrolling, and reappears after one second idle or immediately on upward scrolling. Pointer/keyboard interaction keeps it available. Default filled CTAs now use the secondary light green, including Winning Side, whose thin forest border distinguishes it from its green background.
+
+### Taller research photography
+
+Study cards now have 100px more height at 1467×756 (576px), with desktop height capped at 640px and smaller-screen height capped at 600px. On short screens the arrows can sit below the first viewport and remain available by scrolling. Flat looping, active-card CTA, autoplay, swipe and reduced-motion navigation are preserved.
+
+Blog story cards reserve consistent title space so their glass-panel dividers align. Mouse clicks no longer leave a card outline; keyboard focus retains a visible ring. My cart uses the shared pill shape.
+
+### Claimed offer and article imagery
+
+Claim your offer opens `/shop?offer=welcome25` and activates a session-only first-order 25% discount. Shop cards show the existing discount sticker overlapping their top edge, original prices and discounted prices. Bag and checkout use the same rounded unit prices; completing an order redeems the offer. Completed first-order visitors cannot claim it again. Blocked storage falls back to page memory. Commerce remains local/demo. Articles reuse ScienceStories for related reading, and their lead images use contain framing. The 5G article uses the existing 2748×4096 scoop-and-tub photograph instead of stretching the 677px source.
+
+### Add-to-bag feedback
+
+All commerce-adapter add actions show a rounded toast with the product name, a View bag link and a dismiss button. It stays for 6.5 seconds, waits on hover or keyboard focus, and resets for repeated adds. A 700ms product thumbnail flight heads toward the cart when the source image is visible; reduced motion skips the flight. Inline product feedback is retained only for nonvisual compatibility.
