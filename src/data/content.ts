@@ -316,3 +316,5 @@ export const checkoutFlowCopy = {
   stages:['Confirmed','Preparing','On the way','Delivered'], previewNext:'Preview next stage', previewRestart:'Restart preview',
   firstRitualTitle:'Make your first cup your own.', firstRitual:['Start with the serving directions on your pack.','Mix according to the label instructions.','Take a moment. Enjoy your matcha ritual.'],
 };
+
+export const shopOfferCopy = { badge: '25% off' };

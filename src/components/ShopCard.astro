@@ -3,7 +3,8 @@ import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { url } from '../lib/url';
 import { productHref, formatUSD, type ShopProduct } from '../data/products';
-import { img, shopImages } from '../data/images';
+import { shopImages } from '../data/images';
+import { shopOfferCopy } from '../data/content';
 import { photoWidths } from '../lib/images';
 interface Props { product: ShopProduct }
 const { product } = Astro.props;
@@ -12,9 +13,8 @@ const href = url(productHref(product));
 const cutout = ['daily', 'shaker'].includes(product.imageKey);
 ---
 <li class="scard" data-shop-card data-search={`${product.name} ${product.category} ${product.description}`}>
-  <Image class="scard__offer" src={img.offerBadge} alt="25% discount" width={100} data-offer-sticker hidden />
+  <span class="scard__offer" data-offer-sticker hidden>{shopOfferCopy.badge}</span>
   <a class:list={['scard__media', { 'scard__media--lime': product.imageKey === 'daily', 'scard__media--cutout': cutout }]} href={href} tabindex="-1" aria-hidden="true">
-    <span class="scard__badge">{product.category}</span>
     <Image src={image} alt={product.imageAlt} width={image.width} widths={photoWidths(image)} quality={90} sizes="(max-width: 640px) 92vw, (max-width: 1080px) 46vw, 31vw" loading="eager" class="scard__img" />
     <span class="scard__explore">Find your ritual <Icon name="arrow-right" class="scard__arrow" /></span>
   </a>
@@ -29,8 +29,8 @@ const cutout = ['daily', 'shaker'].includes(product.imageKey);
 </li>
 <style>
   .scard { position:relative; display:grid; grid-template-rows:auto 1fr; gap:20px; min-width:0; }
-  .scard :global(.scard__offer) { position:absolute; right:12px; top:-30px; width:96px; height:96px; z-index:3; transform:rotate(9deg); }
-  .scard :global(.scard__offer[hidden]) { display:none; }
+  .scard__offer { position:absolute; left:18px; top:18px; z-index:3; padding:9px 15px; border-radius:999px; background:var(--lime); color:var(--forest); font-family:var(--font-display); font-size:14px; line-height:1; font-weight:600; text-transform:uppercase; pointer-events:none; }
+  .scard__offer[hidden] { display:none; }
   .scard__price del { display:block; font-size:13px; color:var(--ink-muted); }
   .scard__price [data-offer-price] { font-size:20px; color:var(--forest); }
   .scard[hidden] { display:none; }
@@ -39,7 +39,6 @@ const cutout = ['daily', 'shaker'].includes(product.imageKey);
   .scard__media :global(.scard__img) { width:100%; height:100%; object-fit:cover; transition:transform var(--zoom-dur) var(--ease-soft); }
   .scard__media--cutout :global(.scard__img) { object-fit:contain; padding:17%; }
   .scard:hover :global(.scard__img), .scard:focus-within :global(.scard__img) { transform:scale(var(--zoom-scale)); }
-  .scard__badge { position:absolute; z-index:1; top:18px; left:18px; padding:7px 13px; border:1px solid rgb(36 58 41/.12); border-radius:999px; background:rgb(255 254 249/.8); backdrop-filter:blur(12px); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
   .scard__explore { position:absolute; left:18px; right:18px; bottom:18px; display:flex; justify-content:space-between; padding:15px 18px; border-radius:999px; background:rgb(255 254 249/.65); backdrop-filter:blur(18px); opacity:0; transform:translateY(8px); transition:opacity 350ms var(--ease-out),transform 350ms var(--ease-out); }
   .scard:hover .scard__explore, .scard:focus-within .scard__explore { opacity:1; transform:none; }
   .scard__body { display:flex; flex-direction:column; gap:12px; }
