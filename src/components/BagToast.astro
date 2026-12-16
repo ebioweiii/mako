@@ -1,0 +1,53 @@
+---
+import { url } from '../lib/url';
+import { bagToastCopy as copy } from '../data/content';
+---
+<aside class="bag-toast" data-bag-toast hidden aria-label={copy.added}>
+  <div role="status" aria-live="polite" aria-atomic="true"><strong>{copy.added}</strong><p data-bag-toast-name></p></div>
+  <a href={url('/cart')}>{copy.view} →</a>
+  <button type="button" aria-label={copy.close} data-bag-toast-close>×</button>
+</aside>
+<script>
+  const toast = document.querySelector<HTMLElement>('[data-bag-toast]')!;
+  const reduce = window.matchMedia('(prefers-reduced-motion:reduce)');
+  let timer = 0;
+  let flight: HTMLImageElement | null = null;
+  const dismiss = () => { toast.hidden=true; window.clearTimeout(timer); };
+  toast.addEventListener('pointerenter',()=>window.clearTimeout(timer));
+  toast.addEventListener('focusin',()=>window.clearTimeout(timer));
+  const schedule = () => { window.clearTimeout(timer);timer=window.setTimeout(()=>{if(!toast.contains(document.activeElement))dismiss();},6500); };
+  toast.addEventListener('pointerleave',schedule);
+  toast.addEventListener('focusout',schedule);
+  toast.querySelector('[data-bag-toast-close]')!.addEventListener('click',dismiss);
+  window.addEventListener('mako:cart-added',event=>{
+    const detail=(event as CustomEvent<{name:string}>).detail;
+    toast.querySelector('[data-bag-toast-name]')!.textContent=detail.name;
+    toast.hidden=false;schedule();
+    flight?.remove();flight=null;
+    if(reduce.matches)return;
+    const card=document.activeElement?.closest('[data-shop-card]');
+    const source=(card?.querySelector('img.scard__img') ?? document.querySelector('.detail__media img, .gallery__slide.is-active img, .gallery__stage img')) as HTMLImageElement|null;
+    const target=document.querySelector('.bag__icon');
+    if(!source||!target)return;
+    const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+    if(from.bottom<0||from.top>innerHeight)return;
+    const clone=document.createElement('img');clone.src=source.currentSrc;clone.alt='';clone.setAttribute('aria-hidden','true');clone.className='bag-flight';
+    const x=Math.max(0,Math.min(innerWidth-80,from.left+from.width/2-40));
+    const y=Math.max(20,Math.min(innerHeight-100,from.top+from.height/2-50));
+    Object.assign(clone.style,{left:`${x}px`,top:`${y}px`});document.body.append(clone);flight=clone;
+    const dx=to.left+to.width/2-x-40,dy=to.top+to.height/2-y-50;
+    const animation=clone.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${Math.min(dy*.5,-80)}px) scale(.65)`,opacity:.9},{transform:`translate(${dx}px,${dy}px) scale(.1)`,opacity:0}],{duration:700,easing:'cubic-bezier(.3,0,.5,1)'});
+    animation.finished.finally(()=>{clone.remove();if(flight===clone)flight=null;});
+  });
+  window.addEventListener('pagehide',()=>{window.clearTimeout(timer);flight?.remove();});
+</script>
+<style>
+  .bag-toast { position:fixed; right:24px; bottom:24px; z-index:90; display:flex; align-items:center; gap:24px; max-width:calc(100vw - 32px); padding:20px 18px 20px 24px; border-radius:22px; background:var(--forest); color:var(--cream); box-shadow:0 12px 40px rgb(0 0 0/.2); }
+  .bag-toast[hidden] { display:none; }
+  .bag-toast strong { font-size:17px; }
+  .bag-toast p { font-size:13px; margin-top:5px; max-width:28ch; }
+  .bag-toast a { color:var(--lime); white-space:nowrap; text-underline-offset:4px; }
+  .bag-toast button { border:0; background:none; color:inherit; font-size:26px; width:32px; height:40px; cursor:pointer; flex:none; }
+  :global(.bag-flight) { position:fixed; width:80px; height:100px; object-fit:contain; border-radius:16px; pointer-events:none; z-index:89; }
+  @media(max-width:600px) { .bag-toast { right:16px; left:16px; bottom:16px; gap:12px; padding:16px; flex-wrap:wrap; } .bag-toast div { flex:1 1 60%; } .bag-toast button { position:absolute; top:10px; right:10px; } .bag-toast p { padding-right:20px; } }
+</style>

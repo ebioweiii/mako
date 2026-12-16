@@ -108,6 +108,7 @@ const currentIndex = nav.findIndex((item) => item.href === path);
   window.addEventListener('mako:header-sync', syncHeader);
   renderCount();
   window.addEventListener(CART_EVENT, renderCount);
+  window.addEventListener('mako:cart-added',()=>{header?.classList.add('is-nav-active');showWhenIdle();});
   window.addEventListener('storage', renderCount);
 </script>
 

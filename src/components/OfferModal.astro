@@ -19,8 +19,8 @@ const { autoOpen = false } = Astro.props;
       <h2 id="offer-title" class="offer__title">{offer.title[0]}<br />{offer.title[1]}</h2>
       <p id="offer-body" class="offer__body">{offer.body}</p>
       <div class="btn-pair">
-        <a class="btn btn--forest" href={url('/shop')} data-offer-claim>{offer.cta}</a>
-        <a class="btn btn--lime btn--icon" href={url('/shop')} tabindex="-1" aria-hidden="true"><Icon name="arrow-right" /></a>
+        <a class="btn btn--forest" href={url('/shop?offer=welcome25')} data-offer-claim>{offer.cta}</a>
+        <a class="btn btn--lime btn--icon" href={url('/shop?offer=welcome25')} tabindex="-1" aria-hidden="true"><Icon name="arrow-right" /></a>
       </div>
       <button class="offer__dismiss" type="button" data-offer-close>{offer.dismiss}</button>
     </div>

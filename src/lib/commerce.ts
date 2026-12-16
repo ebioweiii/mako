@@ -11,6 +11,7 @@
  */
 
 import { SUPPLIES, EXTRA_SUPPLIES, findSupply, type Supply } from '../data/products';
+import { offerPrice, redeemOffer } from './promotion';
 import * as demoCart from './cart';
 import type { CartItem } from './cart';
 
@@ -46,12 +47,17 @@ export const catalog: CatalogAdapter = {
 };
 
 export const cart: CartAdapter = {
-  read: demoCart.readCart,
-  add: demoCart.addToCart,
+  read: () => demoCart.readCart().map(item => ({...item, price:offerPrice(item.price)})),
+  add: (slug, quantity = 1) => {
+    const items = demoCart.addToCart(slug,quantity);
+    const supply = findSupply(slug);
+    if (supply) window.dispatchEvent(new CustomEvent('mako:cart-added',{detail:{slug,name:supply.name}}));
+    return items;
+  },
   setQuantity: demoCart.setQuantity,
   remove: demoCart.removeItem,
   clear: demoCart.clearCart,
-  subtotal: demoCart.subtotal,
+  subtotal: items => demoCart.subtotal(items ?? cart.read()),
   count: demoCart.cartCount,
 };
 
@@ -59,11 +65,12 @@ export const checkout: CheckoutAdapter = {
   placeOrder(address) {
     const deliveryAddress = Object.fromEntries(Object.entries(address).map(([key,value]) => [key,value.trim()])) as unknown as DeliveryAddress;
     if (!deliveryAddress.name || !deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.country) return { ok: false, reason: 'address' };
-    const items = demoCart.readCart();
+    const items = cart.read();
     if (!items.length) return { ok: false, reason: 'empty' };
     const total = demoCart.subtotal(items);
     const firstOrder = !demoCart.hasCompletedFirstOrder();
     if (firstOrder) demoCart.markFirstOrderComplete();
+    redeemOffer();
     demoCart.clearCart();
     return { ok: true, firstOrder, items, total, deliveryAddress };
   },
