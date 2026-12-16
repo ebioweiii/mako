@@ -64,7 +64,8 @@ const fillDelivery = async p => {
   if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   await p.waitForTimeout(600);
   ok('first-order congratulations', (await p.textContent('[data-done-title]')).includes('Congratulations'));
-  ok('confetti canvas present', (await p.$$('canvas')).length === 1);
+  await p.locator('[data-confetti]').waitFor({state:'attached'});
+  ok('confetti canvas present', (await p.$$('[data-confetti]')).length === 1);
   ok('toast visible', await p.isVisible('[data-toast]'));
   await p.screenshot({ path: out + '/flow-celebrate.jpg', type: 'jpeg', quality: 60 });
   ok('confirmation includes delivery address as plain text', (await p.textContent('[data-delivery-summary]')).includes('12 Example Road') && (await p.textContent('[data-delivery-summary]')).includes('Nigeria') && await p.locator('[data-delivery-summary] b').count() === 0);
@@ -72,7 +73,8 @@ const fillDelivery = async p => {
   ok('bag cleared', (await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1'))) === null);
   ok('first-order flag set', (await p.evaluate(() => localStorage.getItem('mako-first-demo-order-complete'))) === '1');
   await p.waitForTimeout(4600);
-  ok('confetti gone after ~4.8s', (await p.$$('canvas')).length === 0);
+  await p.locator('[data-confetti]').waitFor({state:'detached',timeout:2000});
+  ok('confetti gone after ~4.8s', (await p.$$('[data-confetti]')).length === 0);
   ok('toast still up at ~5.2s', await p.isVisible('[data-toast]'));
   await p.waitForTimeout(1700);
   ok('toast auto-dismissed by ~6.9s', !(await p.isVisible('[data-toast]')));
@@ -86,7 +88,7 @@ const fillDelivery = async p => {
   await p.click('[data-shipping]');
   if(await p.locator('[data-place]').isVisible())await p.click('[data-place]'); await p.waitForTimeout(400);
   ok('second order: plain thank-you', (await p.textContent('[data-done-title]')).startsWith('Thank you'));
-  ok('second order: no confetti/toast', (await p.$$('canvas')).length === 0 && !(await p.isVisible('[data-toast]')));
+  ok('second order: no confetti/toast', (await p.$$('[data-confetti]')).length === 0 && !(await p.isVisible('[data-toast]')));
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
   ok('empty My cart illustration resets',await p.locator('[data-bag-link]').evaluate(e=>Number(e.style.getPropertyValue('--cart-fill'))===0 && e.getAttribute('aria-label')==='My cart, empty'));
   ok('empty bag state + shop link', (await p.getAttribute('[data-bag]', 'data-state')) === 'empty' && (await p.getAttribute('.bag__empty a', 'href')) === '/shop');
