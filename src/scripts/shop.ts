@@ -66,7 +66,7 @@ pages.addEventListener('click', event => {
 document.querySelector('[data-shop-reset]')!.addEventListener('click', () => { search.value = ''; page = 1; render(); search.focus(); });
 window.addEventListener('popstate', () => { readURL(); render(); });
 
-// The shared BagToast handles the single add-to-bag confirmation.
+// The shared CartDrawer opens after a commerce-adapter add.
 document.querySelectorAll<HTMLButtonElement>('[data-shop-add]').forEach(button => button.addEventListener('click', () => {
   const supply = catalog.getSupply(button.dataset.shopAdd!);
   if (supply) cart.add(supply.slug,1);

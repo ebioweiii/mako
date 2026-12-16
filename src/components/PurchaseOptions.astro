@@ -1,4 +1,5 @@
 ---
+import { checkoutFlowCopy as copy } from '../data/content';
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
@@ -11,7 +12,7 @@ const once = SUPPLIES.find((s) => s.kind === 'one-time')!;
 <!-- Without JS the form posts to /cart?add=…, where the bag script adds it. -->
 <form class="purchase" action={url('/cart')} method="get" data-purchase>
   <fieldset class="options">
-    <legend class="visually-hidden">Choose your supply</legend>
+    <legend class="options__legend">{copy.choose}</legend>
     {subs.map((s) => (
       <label class:list={['option', { 'option--featured': s.defaultSelected }]}>
         <input class="visually-hidden option__input" type="radio" name="add" value={s.slug} checked={s.defaultSelected} />
@@ -46,15 +47,19 @@ const once = SUPPLIES.find((s) => s.kind === 'one-time')!;
         )}
       </label>
     ))}
+    <label class="option">
+      <input class="visually-hidden option__input" type="radio" name="add" value={once.slug} />
+      <span class="option__top"><span class="option__name">{copy.once}</span></span>
+      <span class="option__price"><strong>{once.displayPrice}</strong></span>
+      <span class="option__meta">{once.billingNote}</span>
+    </label>
   </fieldset>
 
   <div class="actions">
     <button class="btn btn--forest btn--block purchase__add" type="submit">Add to cart</button>
-    <button class="purchase__once" type="submit" name="add" value={once.slug} data-once>
-      Buy once for {once.billingNote}
-    </button>
+
   </div>
-  <p class="purchase__status" role="status" aria-live="polite" data-purchase-status></p>
+  <p class="purchase__status visually-hidden" data-purchase-status></p>
 </form>
 
 <script>
@@ -93,6 +98,7 @@ const once = SUPPLIES.find((s) => s.kind === 'one-time')!;
 </script>
 
 <style>
+  .options__legend { font-size:14px; font-weight:600; margin-bottom:16px; }
   .options {
     border: 0;
     margin: 0;

@@ -13,7 +13,7 @@ const context = async (options = {}) => {
 };
 
 const fillDelivery = async p => {
-  for (const [name,value] of Object.entries({name:'Alex Example',street:'12 Example Road',apartment:'Flat 2',city:'Lagos',region:'Lagos',postalCode:'100001',country:'Nigeria',phone:'+234 800 000 0000'})) await p.fill(`[data-delivery] [name="${name}"]`,value);
+  for (const [name,value] of Object.entries({email:'alex@example.test',name:'Alex Example',street:'12 Example Road',apartment:'Flat 2',city:'Lagos',region:'Lagos',postalCode:'100001',country:'Nigeria',phone:'+234 800 000 0000'})) await p.fill(`[data-delivery] [name="${name}"]`,value);
 };
 
 // ---------- Demo commerce flow ----------
@@ -23,10 +23,13 @@ const fillDelivery = async p => {
   const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
   ok('90-day selected by default', await p.isChecked('input[value="daily-5g-90"]'));
+  if(await p.locator('[data-cart-drawer]').isVisible())await p.locator('[data-drawer-close]').click();
   await p.click('.purchase__add');
+  ok('subscription add opens bag',await p.locator('[data-cart-drawer]').isVisible());
   ok('add confirmation shown', (await p.textContent('[data-purchase-status]')).includes('90-day supply'));
   ok('bag count = 1', (await p.textContent('[data-bag-count]')) === '1');
   ok('My cart illustration fills with item count',await p.locator('[data-bag-link]').evaluate(e=>Math.abs(Number(e.style.getPropertyValue('--cart-fill'))-1/6)<.001 && e.getAttribute('aria-label')==='My cart, 1 item'));
+  if(await p.locator('[data-cart-drawer]').isVisible())await p.locator('[data-drawer-close]').click();
   await p.click('.purchase__add');
   ok('same supply increments qty', (await p.textContent('[data-purchase-status]')).includes('×2'));
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
@@ -46,16 +49,19 @@ const fillDelivery = async p => {
   ok('checkout shows item', (await p.getAttribute('[data-checkout]', 'data-state')) === 'ready' && (await p.textContent('[data-subtotal]')) === '$267');
   ok('checkout image loaded', await p.$eval('.cline__thumb img', (i) => i.complete && i.naturalWidth > 0));
   ok('no demo wording at checkout', !/demo/i.test(await p.innerText('main')));
-  await p.click('[data-place]');
+  await p.click('[data-shipping]');
+  if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   ok('checkout rejects an empty delivery address without clearing bag', await p.getAttribute('[data-checkout]','data-state') === 'ready' && await p.evaluate(()=>localStorage.getItem('mako-demo-cart-v1') !== null));
   await fillDelivery(p);
   await p.fill('[data-delivery] [name="street"]','   ');
-  await p.click('[data-place]');
+  await p.click('[data-shipping]');
+  if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   ok('checkout rejects a whitespace-only street', await p.getAttribute('[data-checkout]','data-state') === 'ready');
   await fillDelivery(p);
   await p.fill('[data-delivery] [name="apartment"]','<b>Flat 2</b>');
   await p.screenshot({path:out+'/checkout-address.jpg',type:'jpeg',quality:75});
-  await p.click('[data-place]');
+  await p.click('[data-shipping]');
+  if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   await p.waitForTimeout(600);
   ok('first-order congratulations', (await p.textContent('[data-done-title]')).includes('Congratulations'));
   ok('confetti canvas present', (await p.$$('canvas')).length === 1);
@@ -72,11 +78,13 @@ const fillDelivery = async p => {
   ok('toast auto-dismissed by ~6.9s', !(await p.isVisible('[data-toast]')));
   // second order
   await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
-  await p.click('[data-once]');
+  await p.locator('.option').filter({has:p.locator('input[value="daily-5g-once"]')}).click();
+  await p.click('.purchase__add');
   await p.goto(base + '/checkout', { waitUntil: 'networkidle' });
   ok('one-time adds $124', (await p.textContent('[data-subtotal]')) === '$124');
   await fillDelivery(p);
-  await p.click('[data-place]'); await p.waitForTimeout(400);
+  await p.click('[data-shipping]');
+  if(await p.locator('[data-place]').isVisible())await p.click('[data-place]'); await p.waitForTimeout(400);
   ok('second order: plain thank-you', (await p.textContent('[data-done-title]')).startsWith('Thank you'));
   ok('second order: no confetti/toast', (await p.$$('canvas')).length === 0 && !(await p.isVisible('[data-toast]')));
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
@@ -106,6 +114,7 @@ const fillDelivery = async p => {
   await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
   const p = await ctx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(base + '/shop/mako-daily-5g', { waitUntil: 'networkidle' });
+  if(await p.locator('[data-cart-drawer]').isVisible())await p.locator('[data-drawer-close]').click();
   await p.click('.purchase__add');
   ok('storage blocked: add still works in-memory', (await p.textContent('[data-bag-count]')) === '1');
   await p.goto(base + '/cart', { waitUntil: 'networkidle' });
@@ -524,8 +533,10 @@ const fillDelivery = async p => {
   ok('show six retains its product count', await p.locator('[data-shop-count]').isVisible() && (await p.textContent('[data-shop-count]')).includes('1–6 of 6'));
   ok('show six displays full collection without redundant pagination', await p.locator('.scard:visible').count() === 6 && !(await p.locator('[data-shop-pagination]').isVisible()));
   await p.click('[data-shop-add="daily-5g-30"]');
+  await p.locator('[data-drawer-close]').click();
   ok('original Daily 5G still adds from catalogue', await p.textContent('[data-bag-count]') === '1');
   await p.click('[data-shop-add="strawberry-matcha-once"]');
+  await p.locator('[data-drawer-close]').click();
   await p.getByRole('heading', {name:'Steel Shaker',exact:true}).getByRole('link').click();
   await p.waitForURL('**/shop/steel-shaker');
   ok('distinct product opens its own detail page', (await p.locator('h1').innerText()) === 'Steel Shaker' && (await p.locator('.detail__price').innerText()).includes('$22'));
@@ -539,7 +550,8 @@ const fillDelivery = async p => {
   await p.goto(base + '/checkout',{waitUntil:'networkidle'});
   ok('checkout keeps mixed products and thumbnails', await p.locator('.cline').count() === 3 && await p.textContent('[data-subtotal]') === '$130' && await p.$$eval('.cline__thumb img', images => new Set(images.map(i => i.currentSrc)).size === 3));
   await fillDelivery(p);
-  await p.click('[data-place]');
+  await p.click('[data-shipping]');
+  if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   ok('mixed-product demo order completes and clears bag', await p.locator('[data-done]').isVisible() && await p.evaluate(() => localStorage.getItem('mako-demo-cart-v1') === null));
   await p.goto(base + '/shop',{waitUntil:'networkidle'});
   await p.locator('.scard').first().locator('.scard__name a').click();
@@ -880,12 +892,12 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   await p.waitForURL('**/shop?offer=welcome25');
   ok('claim opens discounted shop with overlapping badges',await p.locator('.scard:visible [data-offer-sticker]:visible').count()===3 && await p.locator('.scard [data-offer-price]').first().textContent()==='$74.25');
   await p.locator('.scard').nth(1).locator('[data-shop-add]').click();
-  ok('add shows rounded toast and View bag',await p.locator('[data-bag-toast]').isVisible() && await p.locator('[data-bag-toast] a').textContent().then(t=>t.includes('View bag')));
-  ok('reduced motion skips product flight',await p.locator('.bag-flight').count()===0);
-  await p.locator('[data-bag-toast] a').click();await p.waitForURL('**/cart');
+  ok('add opens side bag with checkout action',await p.locator('[data-cart-drawer]').isVisible() && await p.locator('[data-drawer-continue]').isVisible());
+  ok('reduced motion skips drawer entrance animation',await p.locator('[data-cart-drawer]').evaluate(e=>getComputedStyle(e).animationName==='none'));
+  await p.locator('[data-drawer-checkout] a').click();await p.waitForURL('**/cart');
   ok('claimed offer carries to bag',await p.textContent('[data-subtotal]')==='$6');
   await p.goto(base+'/checkout',{waitUntil:'networkidle'});ok('claimed offer carries to checkout',await p.textContent('[data-subtotal]')==='$6');
-  await fillDelivery(p);await p.click('[data-place]');ok('offer confirmation retains discounted total',await p.textContent('[data-done-total]')==='$6');
+  await fillDelivery(p);await p.click('[data-shipping]');await p.click('[data-place]');ok('offer confirmation retains discounted total',await p.textContent('[data-done-total]')==='$6');
   await p.goto(base+'/shop?offer=welcome25',{waitUntil:'networkidle'});
   ok('completed first order cannot claim again',await p.locator('[data-offer-sticker]:visible').count()===0 && await p.locator('.scard [data-offer-price]').first().textContent()==='$99');
   await p.goto(base+'/blog/5g-explained',{waitUntil:'networkidle'});
@@ -895,9 +907,35 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
 }
 {
   const ctx=await context({viewport:{width:1440,height:900}});const p=await ctx.newPage();await p.goto(base+'/shop/iced-matcha-latte',{waitUntil:'networkidle'});await p.locator('[data-single-product] button').click();
-  ok('product add animates toward cart',await p.locator('.bag-flight').count()===1);await p.waitForTimeout(900);
-  ok('product flight cleans up while toast remains',await p.locator('.bag-flight').count()===0 && await p.locator('[data-bag-toast]').isVisible());
-  await p.locator('[data-bag-toast-close]').click();ok('bag toast can be dismissed',!(await p.locator('[data-bag-toast]').isVisible()));await ctx.close();
+  ok('product add opens accessible side bag',await p.locator('[data-cart-drawer]').isVisible());
+  await p.keyboard.press('Escape');
+  ok('Escape closes bag and restores add-button focus',!(await p.locator('[data-cart-drawer]').isVisible()) && await p.locator('[data-single-product] button').evaluate(e=>e===document.activeElement));
+  await ctx.close();
+}
+
+// Drawer edits and review remain usable on a small screen.
+{
+  const ctx=await context({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const p=await ctx.newPage();
+  await p.goto(base+'/shop/mako-daily-5g',{waitUntil:'networkidle'});
+  await p.locator('.purchase__add').click();
+  await p.locator('[data-drawer-action="plus"]').click();
+  ok('drawer quantity updates total',await p.textContent('[data-drawer-total]')==='$534');
+  await p.locator('[data-drawer-lines] select').selectOption('daily-5g-once');
+  ok('drawer plan switch preserves quantity',await p.textContent('[data-drawer-total]')==='$248');
+  await p.locator('[data-drawer-email]').fill('alex@example.test');
+  await p.locator('[data-drawer-continue]').click();await p.waitForURL('**/checkout');
+  ok('drawer email transfers once',await p.inputValue('[data-delivery] [name="email"]')==='alex@example.test' && await p.evaluate(()=>sessionStorage.getItem('mako-checkout-contact'))===null);
+  ok('confirm unavailable before shipping review',!await p.locator('[data-place]').isVisible());
+  await fillDelivery(p);await p.click('[data-shipping]');
+  ok('shipping review contains entered address',await p.locator('[data-shipping-review]').innerText().then(t=>t.includes('12 Example Road')));
+  await p.locator('[data-edit-delivery]').click();
+  ok('editing preserves delivery details',await p.inputValue('[data-delivery] [name="street"]')==='12 Example Road');
+  await p.click('[data-shipping]');await p.click('[data-place]');
+  ok('first order includes first-cup tips',await p.locator('[data-first-ritual]').isVisible());
+  await p.locator('[data-journey-next]').click();
+  ok('matcha tracking explicitly previews next stage',await p.textContent('[data-journey-status]')==='Preview: Preparing');
+  await ctx.close();
 }
 
 await b.close();

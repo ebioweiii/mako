@@ -54,7 +54,7 @@ const { autoOpen = false } = Astro.props;
     .filter(el => el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
 
   function open(trigger: HTMLElement | null) {
-    if (!root || !dialog || root.classList.contains('is-open')) return;
+    if (!root || !dialog || root.classList.contains('is-open') || document.querySelector('dialog[open]')) return;
     window.clearTimeout(autoTimer);
     window.clearTimeout(closeTimer);
     remember();

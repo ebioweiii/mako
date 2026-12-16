@@ -2,15 +2,15 @@
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import ProductImageTemplates from '../components/ProductImageTemplates.astro';
-import { deliveryCopy } from '../data/content';
+import CheckoutJourney from '../components/CheckoutJourney.astro';
+import { checkoutFlowCopy as copy, deliveryCopy } from '../data/content';
 import { img } from '../data/images';
 ---
 <SiteLayout title="Checkout — Mako">
   <section class="page container">
+    <nav class="checkout-progress" aria-label="Checkout progress"><ol><li aria-current="step" data-checkout-step="information">{copy.information}</li><li data-checkout-step="shipping">{copy.shipping}</li><li data-checkout-step="confirmation">{copy.confirmation}</li></ol></nav>
     <h1 id="checkout-title" class="page__title" tabindex="-1">One more step.</h1>
 
-    <ProductImageTemplates />
     <template id="checkout-line-tpl">
       <li class="cline">
         <span class="cline__thumb"><Image src={img.tubCutout} alt="" width={160} widths={[80, 160]} sizes="64px" /></span>
@@ -30,7 +30,7 @@ import { img } from '../data/images';
         <a class="btn btn--lime" href={url('/shop')}>Find your daily ritual <span aria-hidden="true">→</span></a>
       </div>
 
-      <form data-when="ready" class="checkout__ready" data-delivery>
+      <form data-when="ready" class="checkout__ready" data-delivery data-step="information">
         <section class="order" aria-labelledby="order-title">
           <h2 id="order-title" class="order__title">Order summary</h2>
           <ul class="clines" role="list" data-lines></ul>
@@ -39,12 +39,14 @@ import { img } from '../data/images';
         <div class="place">
           <fieldset class="delivery"><legend>{deliveryCopy.title}</legend>
             {([
-              ['name','name',true], ['street','address-line1',true], ['apartment','address-line2',false],
+              ['email','email',true], ['name','name',true], ['street','address-line1',true], ['apartment','address-line2',false],
               ['city','address-level2',true], ['region','address-level1',false], ['postalCode','postal-code',false],
               ['country','country-name',true], ['phone','tel',false],
-            ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}<input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : 'text'} required={required} maxlength={160} /></label>)}
+            ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}<input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : key === 'email' ? 'email' : 'text'} required={required} maxlength={160} /></label>)}
           </fieldset>
-          <button class="btn btn--forest btn--block" type="submit" data-place>Place order</button>
+          <section class="shipping-review" data-shipping-review hidden aria-labelledby="shipping-title"><p class="shipping-review__tag">{copy.shipping}</p><h2 id="shipping-title">{copy.shippingTitle}</h2><address data-review-address></address><button type="button" class="shipping-review__edit" data-edit-delivery>{copy.edit}</button><div class="shipping-review__method"><strong>{copy.method}</strong><p>{copy.shippingNote}</p><p>{copy.estimate}</p></div><p class="shipping-review__preview">{copy.preview}</p></section>
+          <button class="btn btn--forest btn--block" type="button" data-shipping>{copy.continue} →</button>
+          <button class="btn btn--forest btn--block" type="submit" data-place hidden>{copy.confirm}</button>
           <a class="btn btn--outline btn--block" href={url('/cart')}>Back to bag</a>
         </div>
       </form>
@@ -55,6 +57,7 @@ import { img } from '../data/images';
         <section class="delivery-summary"><h3>{deliveryCopy.summary}</h3><address data-delivery-summary></address></section>
         <ul class="clines clines--done" role="list" data-done-lines aria-label="Items in this order"></ul>
         <div class="order__row"><span>Order total</span><strong data-done-total></strong></div>
+        <CheckoutJourney />
         <a class="btn btn--lime" href={url('/shop')}>Back to the shop</a>
       </div>
     </div>
@@ -69,7 +72,7 @@ import { img } from '../data/images';
 </SiteLayout>
 
 <script>
-  import { deliveryCopy } from '../data/content';
+  import { checkoutFlowCopy as copy, deliveryCopy } from '../data/content';
   import type { DeliveryAddress } from '../lib/commerce';
   import { setLineImage } from '../lib/line-image';
   import { cart, catalog, checkout } from '../lib/commerce';
@@ -124,8 +127,29 @@ import { img } from '../data/images';
   deliveryForm.addEventListener('input', event => {
     if (event.target instanceof HTMLInputElement) event.target.setCustomValidity('');
   });
+  const fieldset=deliveryForm.querySelector<HTMLFieldSetElement>('.delivery')!;
+  const review=deliveryForm.querySelector<HTMLElement>('[data-shipping-review]')!;
+  const shippingButton=deliveryForm.querySelector<HTMLButtonElement>('[data-shipping]')!;
+  const confirmButton=deliveryForm.querySelector<HTMLButtonElement>('[data-place]')!;
+  const setStep=(step:string)=>document.querySelectorAll<HTMLElement>('[data-checkout-step]').forEach(el=>{if(el.dataset.checkoutStep===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
+  try { const contact=sessionStorage.getItem('mako-checkout-contact');sessionStorage.removeItem('mako-checkout-contact');if(contact)deliveryForm.querySelector<HTMLInputElement>('[name=email]')!.value=contact; }catch{}
+  const addressText=(address:DeliveryAddress)=>[address.email,address.name,address.street,address.apartment,[address.city,address.region,address.postalCode].filter(Boolean).join(', '),address.country,address.phone].filter(Boolean).join('\n');
+  function validate(){
+    for(const input of deliveryForm.querySelectorAll<HTMLInputElement>('input[required]'))input.setCustomValidity(input.value.trim()?'':deliveryCopy.required);
+    return deliveryForm.reportValidity();
+  }
+  function showReview(){
+    if(!validate())return;
+    const address=Object.fromEntries(new FormData(deliveryForm)) as unknown as DeliveryAddress;
+    deliveryForm.querySelector('[data-review-address]')!.textContent=addressText(address);
+    fieldset.hidden=true;review.hidden=false;shippingButton.hidden=true;confirmButton.hidden=false;deliveryForm.dataset.step='shipping';setStep('shipping');
+    review.setAttribute('tabindex','-1');review.focus();
+  }
+  shippingButton.addEventListener('click',showReview);
+  deliveryForm.querySelector('[data-edit-delivery]')!.addEventListener('click',()=>{fieldset.hidden=false;review.hidden=true;shippingButton.hidden=false;confirmButton.hidden=true;deliveryForm.dataset.step='information';setStep('information');deliveryForm.querySelector<HTMLInputElement>('input')!.focus();});
   deliveryForm.addEventListener('submit', event => {
     event.preventDefault();
+    if(deliveryForm.dataset.step!=='shipping'){showReview();return;}
     for (const input of deliveryForm.querySelectorAll<HTMLInputElement>('input[required]')) {
       input.setCustomValidity(input.value.trim() ? '' : deliveryCopy.required);
     }
@@ -140,16 +164,17 @@ import { img } from '../data/images';
     const title = root.querySelector<HTMLElement>('[data-done-title]')!;
     const body = root.querySelector<HTMLElement>('[data-done-body]')!;
     if (result.firstOrder) {
-      title.textContent = 'Congratulations on your first Mako order!';
-      body.textContent = 'Welcome to the daily ritual. Your order is confirmed and your bag has been cleared.';
+      title.textContent = copy.firstTitle;
+      body.textContent = copy.firstBody;
       stopConfetti = launchConfetti(CONFETTI_MS);
       showToast();
     } else {
-      title.textContent = 'Thank you for your order.';
-      body.textContent = 'Your order is confirmed and your bag has been cleared.';
+      title.textContent = copy.returningTitle;
+      body.textContent = copy.returningBody;
     }
-    const addressLines = result.deliveryAddress;
-    root.querySelector('[data-delivery-summary]')!.textContent = [addressLines.name, addressLines.street, addressLines.apartment, [addressLines.city,addressLines.region,addressLines.postalCode].filter(Boolean).join(', '),addressLines.country,addressLines.phone].filter(Boolean).join('\n');
+    root.querySelector('[data-delivery-summary]')!.textContent = addressText(result.deliveryAddress);
+    setStep('confirmation');
+    (root.querySelector('[data-first-ritual]') as HTMLElement).hidden=!result.firstOrder;
     deliveryForm.reset();
     root.querySelector('[data-done-lines]')!.replaceChildren(...lines(result.items));
     root.querySelector('[data-done-total]')!.textContent = formatUSD(result.total);
@@ -167,7 +192,7 @@ import { img } from '../data/images';
 
 <style>
   .page {
-    max-width: calc(980px + 2 * var(--gutter));
+    max-width: calc(1200px + 2 * var(--gutter));
     padding-top: clamp(40px, 5vw, 72px);
     padding-bottom: clamp(56px, 6vw, 96px);
   }
@@ -208,11 +233,23 @@ import { img } from '../data/images';
   }
 
   .checkout__ready {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
     gap: clamp(24px, 4vw, 48px);
     align-items: start;
   }
 
+  .checkout-progress ol {display:flex;gap:24px;list-style:none;padding:0;margin-bottom:28px;font-size:13px;color:var(--ink-muted);flex-wrap:wrap;}
+  .checkout-progress [aria-current] {color:var(--forest);font-weight:600;text-decoration:underline;text-underline-offset:6px;}
+  .delivery[hidden],.shipping-review[hidden],[data-place][hidden],[data-shipping][hidden] {display:none;}
+  .shipping-review {padding:28px;background:var(--cream);border-radius:24px;}
+  .shipping-review:focus {outline:none;}
+  .shipping-review h2 {font-size:30px;line-height:1.1;margin-bottom:22px;}
+  .shipping-review__tag {font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;}
+  .shipping-review address {white-space:pre-line;font-style:normal;line-height:1.6;overflow-wrap:anywhere;}
+  .shipping-review__edit {border:0;background:none;font:inherit;font-size:14px;text-decoration:underline;color:var(--forest);padding:0;margin-top:16px;cursor:pointer;}
+  .shipping-review__method {margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
+  .shipping-review__method p {font-size:14px;line-height:1.5;margin-top:12px;color:var(--ink-muted);}
+  .shipping-review__preview {font-size:12px;margin-top:24px;}
   .delivery { border:0; padding:0; margin:0 0 14px; min-width:0; display:grid; gap:16px; }
   .delivery legend { font-family:var(--font-display); font-size:22px; font-weight:500; margin-bottom:18px; }
   .delivery label { display:grid; gap:7px; font-size:14px; }
@@ -221,6 +258,7 @@ import { img } from '../data/images';
   .delivery-summary address { white-space:pre-line; font-style:normal; overflow-wrap:anywhere; margin-top:8px; }
 
   .order {
+    grid-column:2; grid-row:1; position:sticky; top:130px;
     padding: 24px;
     border-radius: 16px;
     background: var(--linen);
@@ -289,6 +327,7 @@ import { img } from '../data/images';
 
 
   .place {
+    grid-column:1; grid-row:1;
     display: grid;
     gap: 10px;
   }
@@ -365,7 +404,8 @@ import { img } from '../data/images';
     outline-color: var(--lime);
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {
+    .order,.place {grid-column:auto;grid-row:auto;position:static;}
     .checkout__ready {
       grid-template-columns: 1fr;
     }
