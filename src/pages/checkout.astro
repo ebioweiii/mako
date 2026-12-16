@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CheckoutJourney from '../components/CheckoutJourney.astro';
 import { checkoutFlowCopy as copy, deliveryCopy } from '../data/content';
+import { countries } from '../data/countries';
 import { img } from '../data/images';
 ---
 <SiteLayout title="Checkout — Mako">
@@ -42,7 +43,7 @@ import { img } from '../data/images';
               ['email','email',true], ['name','name',true], ['street','address-line1',true], ['apartment','address-line2',false],
               ['city','address-level2',true], ['region','address-level1',false], ['postalCode','postal-code',false],
               ['country','country-name',true], ['phone','tel',false],
-            ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}<input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : key === 'email' ? 'email' : 'text'} required={required} maxlength={160} /></label>)}
+            ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}{key === 'country' ? <select name="country" autocomplete="shipping country-name" required><option value="">{deliveryCopy.countryPlaceholder}</option>{countries.map(country=><option value={country.name}>{country.name}</option>)}</select> : <input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : key === 'email' ? 'email' : 'text'} required={required} maxlength={160} />}</label>)}
           </fieldset>
           <section class="shipping-review" data-shipping-review hidden aria-labelledby="shipping-title"><p class="shipping-review__tag">{copy.shipping}</p><h2 id="shipping-title">{copy.shippingTitle}</h2><address data-review-address></address><button type="button" class="shipping-review__edit" data-edit-delivery>{copy.edit}</button><div class="shipping-review__method"><strong>{copy.method}</strong><p>{copy.shippingNote}</p><p>{copy.estimate}</p></div><p class="shipping-review__preview">{copy.preview}</p></section>
           <button class="btn btn--forest btn--block" type="button" data-shipping>{copy.continue} →</button>
@@ -125,7 +126,7 @@ import { img } from '../data/images';
 
   const deliveryForm = root.querySelector<HTMLFormElement>('[data-delivery]')!;
   deliveryForm.addEventListener('input', event => {
-    if (event.target instanceof HTMLInputElement) event.target.setCustomValidity('');
+    if ((event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) event.target.setCustomValidity('');
   });
   const fieldset=deliveryForm.querySelector<HTMLFieldSetElement>('.delivery')!;
   const review=deliveryForm.querySelector<HTMLElement>('[data-shipping-review]')!;
@@ -135,7 +136,7 @@ import { img } from '../data/images';
   try { const contact=sessionStorage.getItem('mako-checkout-contact');sessionStorage.removeItem('mako-checkout-contact');if(contact)deliveryForm.querySelector<HTMLInputElement>('[name=email]')!.value=contact; }catch{}
   const addressText=(address:DeliveryAddress)=>[address.email,address.name,address.street,address.apartment,[address.city,address.region,address.postalCode].filter(Boolean).join(', '),address.country,address.phone].filter(Boolean).join('\n');
   function validate(){
-    for(const input of deliveryForm.querySelectorAll<HTMLInputElement>('input[required]'))input.setCustomValidity(input.value.trim()?'':deliveryCopy.required);
+    for(const input of deliveryForm.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]'))input.setCustomValidity(input.value.trim()?'':deliveryCopy.required);
     return deliveryForm.reportValidity();
   }
   function showReview(){
@@ -150,7 +151,7 @@ import { img } from '../data/images';
   deliveryForm.addEventListener('submit', event => {
     event.preventDefault();
     if(deliveryForm.dataset.step!=='shipping'){showReview();return;}
-    for (const input of deliveryForm.querySelectorAll<HTMLInputElement>('input[required]')) {
+    for (const input of deliveryForm.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[required], select[required]')) {
       input.setCustomValidity(input.value.trim() ? '' : deliveryCopy.required);
     }
     if (!deliveryForm.reportValidity()) return;
@@ -253,8 +254,8 @@ import { img } from '../data/images';
   .delivery { border:0; padding:0; margin:0 0 14px; min-width:0; display:grid; gap:16px; }
   .delivery legend { font-family:var(--font-display); font-size:22px; font-weight:500; margin-bottom:18px; }
   .delivery label { display:grid; gap:7px; font-size:14px; }
-  .delivery input { width:100%; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--forest); font:inherit; font-size:16px; }
-  .delivery input:focus-visible { outline:2px solid var(--forest); outline-offset:2px; }
+  .delivery :is(input,select) { width:100%; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--forest); font:inherit; font-size:16px; }
+  .delivery :is(input,select):focus-visible { outline:2px solid var(--forest); outline-offset:2px; }
   .delivery-summary address { white-space:pre-line; font-style:normal; overflow-wrap:anywhere; margin-top:8px; }
 
   .order {

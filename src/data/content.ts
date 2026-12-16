@@ -267,7 +267,7 @@ export const deliveryCopy = {
   title: 'Delivery address', summary: 'Deliver to',
   name: 'Full name', street: 'Street address', apartment: 'Apartment, suite, etc. (optional)',
   city: 'City', region: 'State / region (optional)', postalCode: 'Postal code (optional)',
-  email: 'Email address', country: 'Country', phone: 'Phone (optional)', required: 'Please complete this field.',
+  email: 'Email address', country: 'Country', countryPlaceholder: 'Select a country', phone: 'Phone (optional)', required: 'Please complete this field.',
 };
 
 // Journal copy: ingredient context, without claims about trials of the finished formula.
