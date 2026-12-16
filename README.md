@@ -326,3 +326,5 @@ Claim your offer opens `/shop?offer=welcome25` and activates a session-only firs
 ### Add-to-bag feedback
 
 All commerce-adapter add actions show a rounded toast with the product name, a View bag link and a dismiss button. It stays for 6.5 seconds, waits on hover or keyboard focus, and resets for repeated adds. A 700ms product thumbnail flight heads toward the cart when the source image is visible; reduced motion skips the flight. Inline product feedback is retained only for nonvisual compatibility.
+
+The shop collection uses only the shared bottom-right BagToast for add confirmations. The older centred shop status pill and its timer are removed.
