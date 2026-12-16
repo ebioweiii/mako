@@ -88,7 +88,8 @@ import { img } from '../data/images';
   }
 
   .story__link { position:absolute; inset:0; z-index:2; }
-  .story:focus-within { outline:3px solid var(--forest); outline-offset:4px; }
+  .story:has(.story__link:focus-visible) { outline:3px solid var(--forest); outline-offset:4px; }
+  .story__link:focus { outline:none; }
   .story__link { color:inherit; text-decoration:none; }
 
   .story__tag {
@@ -108,6 +109,7 @@ import { img } from '../data/images';
   }
 
   .story__title {
+    min-height:2.1em;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: clamp(26px, 1.2vw + 14px, 34px);
@@ -151,6 +153,8 @@ import { img } from '../data/images';
       display: none;
     }
   }
+
+  @media(max-width:1180px) { .story__title { min-height:3.15em; } }
 
   @media (max-width: 720px) {
     .story {

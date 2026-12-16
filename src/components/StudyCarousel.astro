@@ -34,7 +34,7 @@ import { img } from '../data/images';
     background: linear-gradient(to bottom, #fffdfb, var(--stone));
     padding-block:var(--section-space) 24px;
     --study-w:clamp(280px,38vw,620px);
-    --study-h:clamp(280px,calc(100svh - 280px),500px);
+    --study-h:clamp(420px,calc(100svh - 180px),640px);
   }
 
   .study {
@@ -118,7 +118,7 @@ import { img } from '../data/images';
     line-height: 1.3;
   }
 
-  @media(max-width:900px) { .studies { --study-h:clamp(260px,calc(100svh - 310px),500px); } }
+  @media(max-width:900px) { .studies { --study-h:clamp(360px,calc(100svh - 240px),600px); } }
 
   @media (max-width: 720px) {
     .studies {

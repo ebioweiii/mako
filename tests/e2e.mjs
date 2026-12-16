@@ -252,12 +252,14 @@ const fillDelivery = async p => {
   await ctx.close();
 }
 
-// Research cards and arrow controls must fit together below the sticky header.
+// Taller research cards retain reachable arrow controls at each viewport.
 {
   const ctx=await context({reducedMotion:'reduce'});const p=await ctx.newPage();
   for(const [width,height] of [[1467,756],[1146,756],[900,600],[390,844]]){
     await p.setViewportSize({width,height});await p.goto(base+'/',{waitUntil:'networkidle'});
-    ok(`study carousel and arrows fit the viewport at ${width}x${height}`,await p.locator('.studies').evaluate(e=>e.getBoundingClientRect().height+document.querySelector('.site-header').getBoundingClientRect().height<=innerHeight));
+    ok(`study cards have the taller framing at ${width}x${height}`,await p.locator('.study').first().evaluate(e=>e.getBoundingClientRect().height>=(innerWidth>900?420:360)));
+    await p.locator('.studies .carousel-controls').scrollIntoViewIfNeeded();
+    ok(`study arrows remain reachable at ${width}x${height}`,await p.locator('.studies .carousel-controls').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=document.querySelector('.site-header').getBoundingClientRect().height && r.bottom<=innerHeight;}));
   }
   await ctx.close();
 }
