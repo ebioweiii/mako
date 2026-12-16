@@ -29,7 +29,7 @@ const cutout = ['daily', 'shaker'].includes(product.imageKey);
 </li>
 <style>
   .scard { position:relative; display:grid; grid-template-rows:auto 1fr; gap:20px; min-width:0; }
-  .scard :global(.scard__offer) { position:absolute; right:12px; top:-30px; width:96px; height:96px; z-index:3; transform:rotate(9deg); }
+  .scard :global(.scard__offer) { position:absolute; right:-8px; top:-30px; width:96px; height:96px; z-index:3; transform:rotate(9deg); }
   .scard :global(.scard__offer[hidden]) { display:none; }
   .scard__price del { display:block; font-size:13px; color:var(--ink-muted); }
   .scard__price [data-offer-price] { font-size:20px; color:var(--forest); }
