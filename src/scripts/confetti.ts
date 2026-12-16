@@ -10,6 +10,7 @@ export function launchConfetti(duration = 4800): () => void {
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
+  canvas.dataset.confetti = '';
   Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '70' });
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d');
@@ -43,11 +44,13 @@ export function launchConfetti(duration = 4800): () => void {
   const start = performance.now();
   let raf = 0;
   let stopped = false;
+  let endTimer = 0;
 
   const stop = () => {
     if (stopped) return;
     stopped = true;
     cancelAnimationFrame(raf);
+    window.clearTimeout(endTimer);
     window.removeEventListener('resize', resize);
     window.removeEventListener('pagehide', stop);
     canvas.remove();
@@ -75,6 +78,7 @@ export function launchConfetti(duration = 4800): () => void {
     }
     raf = requestAnimationFrame(frame);
   };
+  endTimer = window.setTimeout(stop, duration);
   raf = requestAnimationFrame(frame);
   window.addEventListener('pagehide', stop);
   return stop;

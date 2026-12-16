@@ -325,4 +325,14 @@ Claim your offer opens `/shop?offer=welcome25` and activates a session-only firs
 
 ### Add-to-bag feedback
 
-All commerce-adapter add actions show a rounded toast with the product name, a View bag link and a dismiss button. It stays for 6.5 seconds, waits on hover or keyboard focus, and resets for repeated adds. A 700ms product thumbnail flight heads toward the cart when the source image is visible; reduced motion skips the flight. Inline product feedback is retained only for nonvisual compatibility.
+Add-to-bag feedback now uses the slide-out bag described below, replacing the earlier toast and thumbnail flight. Inline product feedback is retained only for nonvisual compatibility.
+
+The shop collection uses only the shared bottom-right BagToast for add confirmations. The older centred shop status pill and its timer are removed.
+
+Shared shop product details no longer draw horizontal borders above or below “A closer look”, preventing a divider from touching the Add to bag button.
+
+### Slide-out bag and checkout journey
+
+Adding any product opens a native modal side bag. It supports quantity changes, removal, and switching Mako Daily between the existing subscription supplies and a one-time purchase. The header cart opens the same panel; Escape and backdrop dismiss it and return focus. Reduced motion skips the panel and item entrances. This replaces the add-to-bag toast and thumbnail flight described above.
+
+The optional email in the panel passes to checkout through sessionStorage and is removed immediately on arrival. Checkout requires contact email and delivery details, then shows a separate shipping/address review with an Edit action before confirmation. Delivery details remain in memory and are never saved to browser storage. The first completed order shows a welcome and first-cup tips; later orders show a returning-customer thank-you. A matcha glass fills when the visitor explicitly previews delivery stages. This is labelled as a preview, with no invented ETA, live tracking, payment, shipment or recurring charge. Real fulfilment and billing remain future commerce-adapter work.

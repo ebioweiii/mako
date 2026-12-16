@@ -31,7 +31,7 @@ export interface CartAdapter {
 }
 
 export interface DeliveryAddress {
-  name: string; street: string; apartment: string; city: string;
+  email: string; name: string; street: string; apartment: string; city: string;
   region: string; postalCode: string; country: string; phone: string;
 }
 export type CheckoutResult = { ok: true; firstOrder: boolean; items: CartItem[]; total: number; deliveryAddress: DeliveryAddress } | { ok: false; reason: 'empty' | 'address' };
@@ -64,7 +64,7 @@ export const cart: CartAdapter = {
 export const checkout: CheckoutAdapter = {
   placeOrder(address) {
     const deliveryAddress = Object.fromEntries(Object.entries(address).map(([key,value]) => [key,value.trim()])) as unknown as DeliveryAddress;
-    if (!deliveryAddress.name || !deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.country) return { ok: false, reason: 'address' };
+    if (!/^[^\s@]+@[^\s@]+$/.test(deliveryAddress.email) || !deliveryAddress.name || !deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.country) return { ok: false, reason: 'address' };
     const items = cart.read();
     if (!items.length) return { ok: false, reason: 'empty' };
     const total = demoCart.subtotal(items);

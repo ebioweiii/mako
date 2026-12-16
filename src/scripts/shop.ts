@@ -66,15 +66,8 @@ pages.addEventListener('click', event => {
 document.querySelector('[data-shop-reset]')!.addEventListener('click', () => { search.value = ''; page = 1; render(); search.focus(); });
 window.addEventListener('popstate', () => { readURL(); render(); });
 
-const status = document.querySelector<HTMLElement>('[data-shop-status]')!;
-let timer = 0;
+// The shared CartDrawer opens after a commerce-adapter add.
 document.querySelectorAll<HTMLButtonElement>('[data-shop-add]').forEach(button => button.addEventListener('click', () => {
   const supply = catalog.getSupply(button.dataset.shopAdd!);
-  if (!supply) return;
-  const qty = cart.add(supply.slug, 1).find(item => item.slug === supply.slug)?.quantity ?? 1;
-  const link = document.createElement('a');
-  link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/cart`; link.textContent = 'View bag →';
-  status.replaceChildren(`Added ${supply.name} to your bag${qty > 1 ? ` (×${qty})` : ''}. `, link);
-  status.classList.add('is-visible');
-  window.clearTimeout(timer); timer = window.setTimeout(() => status.classList.remove('is-visible'), 6000);
+  if (supply) cart.add(supply.slug,1);
 }));

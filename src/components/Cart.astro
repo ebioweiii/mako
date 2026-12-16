@@ -1,12 +1,10 @@
 ---
 import { url } from '../lib/url';
 import { Image } from 'astro:assets';
-import ProductImageTemplates from './ProductImageTemplates.astro';
 import { img } from '../data/images';
 ---
 <!-- Rendered client-side from the bag. The template carries the
      fallback product image; matching local artwork is cloned per product. -->
-<ProductImageTemplates />
 <template id="bag-line-tpl">
   <li class="line">
     <span class="line__thumb"><Image src={img.tubCutout} alt="" width={192} widths={[96, 192]} sizes="88px" /></span>

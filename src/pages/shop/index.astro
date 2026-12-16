@@ -34,7 +34,6 @@ import { shopAll } from '../../data/content';
         <button type="button" data-shop-next aria-label="Next product page"><span>Next</span> →</button>
       </nav>
     </div>
-    <p class="shopall__status" role="status" aria-live="polite" data-shop-status></p>
   </section>
 </SiteLayout>
 <script>
@@ -78,29 +77,6 @@ import { shopAll } from '../../data/content';
     margin-inline: auto;
   }
 
-  .shopall__status {
-    position: fixed;
-    z-index: 30;
-    left: 50%;
-    bottom: 24px;
-    padding: 12px 20px;
-    border-radius: 999px;
-    background: var(--forest);
-    color: var(--paper);
-    font-size: 15px;
-    translate: -50% 16px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 250ms ease, translate 250ms var(--ease-out);
-  }
-  .shopall__status.is-visible {
-    opacity: 1;
-    translate: -50% 0;
-    pointer-events: auto;
-  }
-  .shopall__status :global(a) {
-    color: var(--lime);
-  }
 
 
   .shopall__eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.12em; margin-bottom:20px; }
@@ -134,8 +110,7 @@ import { shopAll } from '../../data/content';
     .shopall__search input { width:100%; }
     .shopall__pagination { gap:12px; }
     .shopall__pagination > button span { display:none; }
-    .shopall__status { max-width:calc(100vw - 30px); width:max-content; border-radius:18px; }
-  }
+    }
   @media (max-width: 1080px) {
     .shopall__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -147,8 +122,5 @@ import { shopAll } from '../../data/content';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shopall__status {
-      transition: none;
     }
-  }
 </style>
