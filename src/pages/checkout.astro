@@ -7,7 +7,7 @@ import { checkoutFlowCopy as copy, deliveryCopy } from '../data/content';
 import { countries } from '../data/countries';
 import { img } from '../data/images';
 ---
-<SiteLayout title="Checkout — Mako">
+<SiteLayout approach={false} title="Checkout — Mako">
   <section class="page container">
     <nav class="checkout-progress" aria-label="Checkout progress"><ol><li aria-current="step" data-checkout-step="information">{copy.information}</li><li data-checkout-step="shipping"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{copy.shipping}</li><li data-checkout-step="confirmation"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{copy.confirmation}</li></ol></nav>
     <h1 id="checkout-title" class="page__title" tabindex="-1">One more step.</h1>
