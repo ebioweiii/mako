@@ -348,3 +348,5 @@ The shop collection, bag and checkout omit The Mako Approach section so the buyi
 Shipping review omits the preview-order notice and uses neutral destination-based shipping copy. This copy change does not activate payments or fulfilment.
 
 The confirmation journey uses dotted connectors between its four stages and has no manual stage-switching control or preview wording. The current local adapter stays at Confirmed; it never invents Preparing, On the way or Delivered events. Live fulfilment data must drive those later states when the Shopify order integration is enabled.
+
+Journal lead images use their natural aspect ratio at full article width, avoiding empty side bands while keeping the product uncropped. Related-reading cards center when they fit, with native scrolling retained on smaller screens.
