@@ -4,7 +4,7 @@ import ShopCard from '../../components/ShopCard.astro';
 import { SHOP_PRODUCTS } from '../../data/products';
 import { shopAll } from '../../data/content';
 ---
-<SiteLayout title="Shop all — Mako" description={`${shopAll.intro} ${shopAll.introMore}`}>
+<SiteLayout approach={false} title="Shop all — Mako" description={`${shopAll.intro} ${shopAll.introMore}`}>
   <section class="shopall container" aria-labelledby="shopall-title">
     <header class="shopall__head">
       <p class="shopall__eyebrow">{shopAll.eyebrow}</p>
