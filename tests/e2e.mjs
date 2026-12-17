@@ -939,8 +939,7 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   ok('editing preserves delivery details',await p.inputValue('[data-delivery] [name="street"]')==='12 Example Road');
   await p.click('[data-shipping]');await p.click('[data-place]');
   ok('first order includes first-cup tips',await p.locator('[data-first-ritual]').isVisible());
-  await p.locator('[data-journey-next]').click();
-  ok('matcha tracking explicitly previews next stage',await p.textContent('[data-journey-status]')==='Preview: Preparing');
+  ok('order journey has no customer stage-switching control',await p.locator('[data-journey-next]').count()===0 && await p.textContent('[data-journey-status]')==='Confirmed');
   await ctx.close();
 }
 

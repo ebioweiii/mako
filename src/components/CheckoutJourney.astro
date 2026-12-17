@@ -2,26 +2,14 @@
 import { checkoutFlowCopy as copy } from '../data/content';
 ---
 <section class="journey" aria-labelledby="journey-title" data-journey>
-  <div class="journey__intro"><div><p class="journey__tag">{copy.journeyTag}</p><h3 id="journey-title">{copy.trackingTitle}</h3><p>{copy.trackingNote}</p><p class="journey__estimate">{copy.estimate}</p></div>
+  <div class="journey__intro"><div><p class="journey__tag">{copy.journeyTag}</p><h3 id="journey-title">{copy.trackingTitle}</h3><p>{copy.trackingNote}</p></div>
     <svg class="journey__glass" viewBox="0 0 100 130" aria-hidden="true"><defs><clipPath id="journey-glass"><path d="M22 25h56l-7 91H29Z" /></clipPath></defs><g clip-path="url(#journey-glass)"><path d="M20 25h60v93H20Z" fill="#e6edbd"/><path class="journey__liquid" d="M18 24h64v96H18Z" fill="var(--lime)"/></g><path d="M22 25h56l-7 91H29L22 25Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m59 25 11-17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M39 71c11-20 23-8 15 5-7 12-17 5-15-5Z" fill="var(--forest)" opacity=".7" /></svg>
   </div>
   <ol class="journey__stages">{copy.stages.map((stage,i)=><li data-journey-stage aria-current={i===0?'step':undefined}><span>{i+1}</span><strong>{stage}</strong></li>)}</ol>
-  <div class="journey__controls"><p data-journey-status role="status" aria-live="polite">{copy.previewLabel} {copy.stages[0]}</p><button class="btn btn--outline btn--sm" type="button" data-journey-next>{copy.previewNext}</button></div>
+  <p class="journey__status" data-journey-status role="status">{copy.stages[0]}</p>
 </section>
 <section class="first-ritual" data-first-ritual hidden><h3>{copy.firstRitualTitle}</h3><ol>{copy.firstRitual.map(tip=><li>{tip}</li>)}</ol></section>
-<script>
-  import { checkoutFlowCopy as copy } from '../data/content';
-  const root=document.querySelector<HTMLElement>('[data-journey]')!;
-  const next=root.querySelector<HTMLButtonElement>('[data-journey-next]')!;
-  let stage=0;
-  next.addEventListener('click',()=>{
-    stage=(stage+1)%copy.stages.length;
-    root.style.setProperty('--journey-fill',String((stage+1)/copy.stages.length));
-    root.querySelectorAll('[data-journey-stage]').forEach((el,i)=>{if(i===stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');el.classList.toggle('is-complete',i<stage);});
-    root.querySelector('[data-journey-status]')!.textContent=`${copy.previewLabel} ${copy.stages[stage]}`;
-    next.textContent=stage===copy.stages.length-1?copy.previewRestart:copy.previewNext;
-  });
-</script>
+
 <style>
   .journey { --journey-fill:.25; width:100%; padding:clamp(20px,4vw,36px); background:var(--cream); border-radius:24px; }
   .journey__intro { display:flex; justify-content:space-between; align-items:center; gap:24px; }
@@ -29,15 +17,15 @@ import { checkoutFlowCopy as copy } from '../data/content';
   .journey__tag { font-size:10px; letter-spacing:.14em; margin-bottom:12px; }
   h3 { font-size:clamp(26px,3vw,36px); line-height:1.1; letter-spacing:-.03em; margin-bottom:12px; }
   .journey__intro p:not(.journey__tag) { color:var(--ink-muted); font-size:14px; line-height:1.5; }
-  .journey__estimate { margin-top:10px; }
   .journey__glass { width:100px; flex:none; }
   .journey__liquid { transform:scaleY(var(--journey-fill)); transform-origin:50px 120px; transition:transform 650ms var(--ease-soft); }
   .journey__stages { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; list-style:none; padding:0; margin-top:28px; }
-  .journey__stages li { display:grid; gap:10px; opacity:.45; font-size:13px; }
+  .journey__stages li { position:relative; display:grid; gap:10px; opacity:.45; font-size:13px; }
+  .journey__stages li:not(:last-child)::after {content:"";position:absolute;left:44px;right:-4px;top:18px;border-top:2px dotted var(--ink-muted);}
   .journey__stages span { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--line); border-radius:50%; }
   .journey__stages [aria-current],.journey__stages .is-complete { opacity:1; }
   .journey__stages [aria-current] span,.journey__stages .is-complete span { background:var(--lime); border-color:var(--forest); }
-  .journey__controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-top:24px; font-size:12px; }
+  .journey__status {margin-top:24px;font-size:14px;color:var(--ink-muted);}
   .first-ritual { padding:24px; width:100%; }
   .first-ritual[hidden] { display:none; }
   .first-ritual ol { padding-left:20px; display:grid; gap:12px; font-size:15px; }
