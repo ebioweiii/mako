@@ -342,3 +342,9 @@ The optional email in the panel passes to checkout through sessionStorage and is
 Product cards omit category pills. A claimed welcome offer shows a simple forest-green ‘25% off’ pill inside the top-left corner, replacing the decorative discount sticker. Without an active offer, the image has no pill. Existing discounted pricing and first-order eligibility are unchanged.
 
 Checkout uses a required country dropdown with ISO 3166-1 countries/territories and an empty initial choice. Its selected name carries into shipping review and confirmation; the list does not promise shipping availability.
+
+The shop collection, bag and checkout omit The Mako Approach section so the buying flow leads straight to the shared footer. Marketing pages continue to show it.
+
+Shipping review omits the preview-order notice and uses neutral destination-based shipping copy. This copy change does not activate payments or fulfilment.
+
+The confirmation journey uses dotted connectors between its four stages and has no manual stage-switching control or preview wording. The current local adapter stays at Confirmed; it never invents Preparing, On the way or Delivered events. Live fulfilment data must drive those later states when the Shopify order integration is enabled.

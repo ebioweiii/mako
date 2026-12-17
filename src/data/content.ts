@@ -300,20 +300,19 @@ export const journal = {
 export const bagToastCopy = { added: "Added to your bag", view: "View bag", close: "Dismiss bag message" };
 
 export const checkoutFlowCopy = {
-  ritualTag:'MAKE IT A RITUAL', journeyTag:'YOUR DAILY RITUAL', previewLabel:'Preview:', choose:'Choose your ritual', once:'One-time purchase', offer:'25% first-order offer applied', decrease:'Decrease', increase:'Increase', remove:'Remove', quantity:'Quantity', subscription:'Subscription', plan:'Your plan', planLabel:'Mako Daily purchase plan', subscribe:'Subscribe', buyOnce:'Buy once',
+  ritualTag:'MAKE IT A RITUAL', journeyTag:'YOUR DAILY RITUAL', choose:'Choose your ritual', once:'One-time purchase', offer:'25% first-order offer applied', decrease:'Decrease', increase:'Increase', remove:'Remove', quantity:'Quantity', subscription:'Subscription', plan:'Your plan', planLabel:'Mako Daily purchase plan', subscribe:'Subscribe', buyOnce:'Buy once',
   bagTitle:'Your bag', close:'Close bag', empty:'Your next ritual starts here.', shop:'Explore Mako', subtotal:'Items total',
   contact:'Contact', email:'Email address', emailOptional:'Email address (optional)', contactHint:'You can also enter this at checkout.',
   checkout:'Continue to checkout', viewBag:'View full bag', drawerNote:'Review delivery in the next step.',
   information:'Information', shipping:'Shipping & review', confirmation:'Confirmation',
   continue:'Continue to shipping', edit:'Edit details', confirm:'Confirm order',
   shippingTitle:'Your delivery', method:'Standard delivery',
-  shippingNote:'Shipping is included where shown in the item price. No additional charge is added in this preview.',
+  shippingNote:'Shipping fees depend on your delivery destination.',
   estimate:'Delivery estimate will be confirmed when fulfilment is connected.',
-  preview:'Preview order — no payment or shipment is created.',
-  firstTitle:'Congratulations—enjoy your first matcha!', firstBody:'Welcome to your daily ritual. Your preview order is confirmed.',
-  returningTitle:'Thank you for your order.', returningBody:'Your preview order is confirmed. Time to make a little space for matcha.',
-  trackingTitle:'Your matcha journey', trackingNote:'Preview the delivery stages below. This is not live parcel tracking.',
-  stages:['Confirmed','Preparing','On the way','Delivered'], previewNext:'Preview next stage', previewRestart:'Restart preview',
+  firstTitle:'Congratulations—enjoy your first matcha!', firstBody:'Welcome to your daily ritual. Thank you for choosing Mako.',
+  returningTitle:'Thank you for your order.', returningBody:'Time to make a little space for matcha.',
+  trackingTitle:'Your matcha journey', trackingNote:'A little closer to your next matcha moment.',
+  stages:['Confirmed','Preparing','On the way','Delivered'],
   firstRitualTitle:'Make your first cup your own.', firstRitual:['Start with the serving directions on your pack.','Mix according to the label instructions.','Take a moment. Enjoy your matcha ritual.'],
 };
 

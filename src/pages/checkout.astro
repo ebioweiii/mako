@@ -7,7 +7,7 @@ import { checkoutFlowCopy as copy, deliveryCopy } from '../data/content';
 import { countries } from '../data/countries';
 import { img } from '../data/images';
 ---
-<SiteLayout title="Checkout — Mako">
+<SiteLayout approach={false} title="Checkout — Mako">
   <section class="page container">
     <nav class="checkout-progress" aria-label="Checkout progress"><ol><li aria-current="step" data-checkout-step="information">{copy.information}</li><li data-checkout-step="shipping"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{copy.shipping}</li><li data-checkout-step="confirmation"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{copy.confirmation}</li></ol></nav>
     <h1 id="checkout-title" class="page__title" tabindex="-1">One more step.</h1>
@@ -45,7 +45,7 @@ import { img } from '../data/images';
               ['country','country-name',true], ['phone','tel',false],
             ] as const).map(([key,autocomplete,required]) => <label>{deliveryCopy[key]}{key === 'country' ? <select name="country" autocomplete="shipping country-name" required><option value="">{deliveryCopy.countryPlaceholder}</option>{countries.map(country=><option value={country.name}>{country.name}</option>)}</select> : <input name={key} autocomplete={`shipping ${autocomplete}`} type={key === 'phone' ? 'tel' : key === 'email' ? 'email' : 'text'} required={required} maxlength={160} />}</label>)}
           </fieldset>
-          <section class="shipping-review" data-shipping-review hidden aria-labelledby="shipping-title"><p class="shipping-review__tag">{copy.shipping}</p><h2 id="shipping-title">{copy.shippingTitle}</h2><address data-review-address></address><button type="button" class="shipping-review__edit" data-edit-delivery>{copy.edit}</button><div class="shipping-review__method"><strong>{copy.method}</strong><p>{copy.shippingNote}</p><p>{copy.estimate}</p></div><p class="shipping-review__preview">{copy.preview}</p></section>
+          <section class="shipping-review" data-shipping-review hidden aria-labelledby="shipping-title"><p class="shipping-review__tag">{copy.shipping}</p><h2 id="shipping-title">{copy.shippingTitle}</h2><address data-review-address></address><button type="button" class="shipping-review__edit" data-edit-delivery>{copy.edit}</button><div class="shipping-review__method"><strong>{copy.method}</strong><p>{copy.shippingNote}</p></div></section>
           <button class="btn btn--forest btn--block" type="button" data-shipping>{copy.continue} →</button>
           <button class="btn btn--forest btn--block" type="submit" data-place hidden>{copy.confirm}</button>
           <a class="btn btn--outline btn--block" href={url('/cart')}>Back to bag</a>
@@ -252,7 +252,6 @@ import { img } from '../data/images';
   .shipping-review__edit {border:0;background:none;font:inherit;font-size:14px;text-decoration:underline;color:var(--forest);padding:0;margin-top:16px;cursor:pointer;}
   .shipping-review__method {margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
   .shipping-review__method p {font-size:14px;line-height:1.5;margin-top:12px;color:var(--ink-muted);}
-  .shipping-review__preview {font-size:12px;margin-top:24px;}
   .delivery { border:0; padding:0; margin:0 0 14px; min-width:0; display:grid; gap:16px; }
   .delivery legend { font-family:var(--font-display); font-size:22px; font-weight:500; margin-bottom:18px; }
   .delivery label { display:grid; gap:7px; font-size:14px; }
