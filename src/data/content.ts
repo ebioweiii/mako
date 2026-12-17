@@ -267,7 +267,7 @@ export const deliveryCopy = {
   title: 'Delivery address', summary: 'Deliver to',
   name: 'Full name', street: 'Street address', apartment: 'Apartment, suite, etc. (optional)',
   city: 'City', region: 'State / region (optional)', postalCode: 'Postal code (optional)',
-  email: 'Email address', country: 'Country', phone: 'Phone (optional)', required: 'Please complete this field.',
+  email: 'Email address', country: 'Country', countryPlaceholder: 'Select a country', phone: 'Phone (optional)', required: 'Please complete this field.',
 };
 
 // Journal copy: ingredient context, without claims about trials of the finished formula.
@@ -316,3 +316,5 @@ export const checkoutFlowCopy = {
   stages:['Confirmed','Preparing','On the way','Delivered'], previewNext:'Preview next stage', previewRestart:'Restart preview',
   firstRitualTitle:'Make your first cup your own.', firstRitual:['Start with the serving directions on your pack.','Mix according to the label instructions.','Take a moment. Enjoy your matcha ritual.'],
 };
+
+export const shopOfferCopy = { badge: '25% off' };

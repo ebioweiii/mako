@@ -13,7 +13,7 @@ const context = async (options = {}) => {
 };
 
 const fillDelivery = async p => {
-  for (const [name,value] of Object.entries({email:'alex@example.test',name:'Alex Example',street:'12 Example Road',apartment:'Flat 2',city:'Lagos',region:'Lagos',postalCode:'100001',country:'Nigeria',phone:'+234 800 000 0000'})) await p.fill(`[data-delivery] [name="${name}"]`,value);
+  for (const [name,value] of Object.entries({email:'alex@example.test',name:'Alex Example',street:'12 Example Road',apartment:'Flat 2',city:'Lagos',region:'Lagos',postalCode:'100001',country:'Nigeria',phone:'+234 800 000 0000'})) { if(name==='country')await p.selectOption(`[data-delivery] [name="${name}"]`,{label:value});else await p.fill(`[data-delivery] [name="${name}"]`,value); }
 };
 
 // ---------- Demo commerce flow ----------
@@ -53,6 +53,10 @@ const fillDelivery = async p => {
   if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
   ok('checkout rejects an empty delivery address without clearing bag', await p.getAttribute('[data-checkout]','data-state') === 'ready' && await p.evaluate(()=>localStorage.getItem('mako-demo-cart-v1') !== null));
   await fillDelivery(p);
+  await p.selectOption('[data-delivery] [name="country"]','');
+  await p.click('[data-shipping]');
+  ok('country dropdown requires a selection',!await p.locator('[data-shipping-review]').isVisible() && await p.locator('[data-delivery] select[name="country"] option').count()===250);
+  await p.selectOption('[data-delivery] [name="country"]',{label:'Nigeria'});
   await p.fill('[data-delivery] [name="street"]','   ');
   await p.click('[data-shipping]');
   if(await p.locator('[data-place]').isVisible())await p.click('[data-place]');
@@ -892,7 +896,7 @@ for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', 
   const ctx=await context({viewport:{width:1440,height:900},reducedMotion:'reduce'});const p=await ctx.newPage();
   await p.goto(base+'/science',{waitUntil:'networkidle'});await p.click('[data-offer-trigger]');await p.click('[data-offer-claim]');
   await p.waitForURL('**/shop?offer=welcome25');
-  ok('claim opens discounted shop with overlapping badges',await p.locator('.scard:visible [data-offer-sticker]:visible').count()===3 && await p.locator('.scard [data-offer-price]').first().textContent()==='$74.25');
+  ok('claim opens discounted shop with offer pills',await p.locator('.scard:visible [data-offer-sticker]:visible').count()===3 && await p.locator('.scard [data-offer-price]').first().textContent()==='$74.25');
   await p.locator('.scard').nth(1).locator('[data-shop-add]').click();
   ok('add opens side bag with checkout action',await p.locator('[data-cart-drawer]').isVisible() && await p.locator('[data-drawer-continue]').isVisible());
   ok('reduced motion skips drawer entrance animation',await p.locator('[data-cart-drawer]').evaluate(e=>getComputedStyle(e).animationName==='none'));
