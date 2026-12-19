@@ -164,7 +164,7 @@ Without JS, or with reduced motion, the rail shows full and still.
 - `scripts/motion.ts` sets `data-playing` on every `[data-motion]` section. It is "true" only when motion is allowed, on screen and the tab is visible. The homepage film has a pause/play button; other moving sections keep their hover/focus pause behavior.
 - **Study cards** (`scripts/skew-carousel.ts`) sit in a centred, endless loop. The centred card is the active one and is the only card showing **Get started**. All cards face forward and remain flat as they slide. The row steps on its own every 4.5s; hover, keyboard focus and recent interaction hold it. Arrows, swipe, trackpad and arrow keys still work. With reduced motion there is no autoplay, and arrow steps are instant. Without JS it is a plain scroller and the featured card keeps its button.
 - **Ingredients leaves** flap. **Footer grass** is moved by a WebGL wind (`scripts/grass.ts`); the photo is the fallback.
-- **Athlete section** opens from a small frame to full screen while scrolling, using the original stable photograph. There is no video or idle pan/zoom.
+- **Athlete section** opens from a small frame to full screen while scrolling, with a silent looping film over the photograph on landscape screens (see "Athlete film").
 - **Product card** changes product and colour every 3.6s. Only the first card has a price and stars (both placeholders).
 - **Mako Approach** cells fill with liquid on hover; on touch, the cell in the middle of the screen fills.
 
@@ -246,9 +246,9 @@ Browser checks default to Google Chrome. To use another installed Chromium execu
 
 Ritual cards now match the Framer product reveal: hover or keyboard focus replaces the athlete photo with a lime panel, local product image, product copy and Shop now link. Touch screens have a View product button. The image and other card rows keep their existing hover behavior; reduced motion disables the reveal transition.
 
-### Stable athlete photograph
+### Athlete film
 
-The Athlete obsessed section uses the original local high-resolution photograph again. The pan/zoom MP4 and video control have been removed. The frame still opens to full screen on scroll; the photo does not shake, pan or animate while idle. Reduced motion and no-JS visitors see the plain photo card.
+The Athlete obsessed section plays a silent 5-second loop (`public/video/athlete-shaker.mp4`) of the shaker swinging, over the original local photograph. The frame still opens to full screen on scroll. The film loads as the section approaches and pauses once it is out of view. The photograph stays in place on portrait screens (the footage is landscape), with reduced motion, with Save-Data on, without JS, or if autoplay is refused. There is no pause control, in line with the owner's decision for sections other than the hero.
 
 ### Shared footer and rotating contour
 
