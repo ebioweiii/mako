@@ -193,7 +193,12 @@ const fillDelivery = async p => {
   const photoState = await p.$eval('.athlete__media', e => getComputedStyle(e).transform);
   await p.waitForTimeout(700);
   ok('athlete photo stays stable while idle', await p.$eval('.athlete__media', e => getComputedStyle(e).transform) === photoState && await p.$eval('.athlete__img', e => getComputedStyle(e).animationName === 'none'));
-  ok('athlete section has no video or playback control', await p.locator('[data-athlete] video, [data-athlete-toggle]').count() === 0);
+  await p.waitForFunction(() => document.querySelector('[data-athlete-film]').classList.contains('is-playing'));
+  ok('athlete film plays silently on a loop over the photo, without a control', await p.$eval('[data-athlete-film]', (v) => !v.paused && v.muted && v.loop && v.videoWidth === 1280) && await p.locator('[data-athlete-toggle]').count() === 0);
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await p.waitForFunction(() => document.querySelector('[data-athlete-film]').paused);
+  ok('athlete film pauses off-screen', true);
+  await athleteAt(0.9);
   await p.screenshot({ path: out + '/athlete-stable-photo.jpg', type: 'jpeg', quality: 75 });
   await p.locator('.pcamp__card').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
   const tone = () => p.$eval('.pcamp__card', (e) => e.dataset.tone);
@@ -459,7 +464,7 @@ const fillDelivery = async p => {
   ok('RM: hero playback control stays hidden',!(await p.locator('[data-hero-toggle]').isVisible()));
   ok('RM: hero film does not play, still shown', await p.$eval('[data-hero]', (h) => h.querySelector('video').paused && !h.querySelector('[data-hero-film]').classList.contains('is-playing')));
   await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
-  ok('RM: athlete is a still photo', await p.$eval('[data-athlete]', e => !e.querySelector('video') && getComputedStyle(e.querySelector('.athlete__img')).animationName === 'none'));
+  ok('RM: athlete is a still photo', await p.$eval('[data-athlete]', e => e.querySelector('video').paused && getComputedStyle(e.querySelector('video')).display === 'none' && getComputedStyle(e.querySelector('.athlete__img')).animationName === 'none'));
   const pr1 = await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform); await p.waitForTimeout(600);
   ok('RM: press marquee does not autoplay', pr1 === (await p.$eval('.press [data-marquee-track]', (t) => getComputedStyle(t).transform)));
   await p.locator('#community').scrollIntoViewIfNeeded();
@@ -724,9 +729,9 @@ for(const mode of ['no-js','reduced-motion']){
   await ctx.close();
 }
 
-// ---------- Stable athlete photo works without video support ----------
-for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
-  const ctx = await context({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
+// ---------- Athlete photo stands in wherever the film doesn't run ----------
+for (const mode of ['data-saver', 'autoplay-denied', 'no-js', 'phone']) {
+  const ctx = await context({ viewport: mode === 'phone' ? { width: 390, height: 844 } : { width: 1280, height: 800 }, javaScriptEnabled: mode !== 'no-js' });
   if (mode === 'data-saver') await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   if (mode === 'autoplay-denied') await ctx.addInitScript(() => { HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('Autoplay denied', 'NotAllowedError')); }; });
   const p = await ctx.newPage();
@@ -736,7 +741,7 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js']) {
   await p.locator('[data-athlete]').scrollIntoViewIfNeeded();
   await p.locator('.athlete__img').evaluate(i => i.decode());
   await p.waitForTimeout(400);
-  ok(`stable athlete photo: ${mode}`, await p.$eval('[data-athlete]', e => !e.querySelector('video') && !e.querySelector('[data-athlete-toggle]') && e.querySelector('.athlete__img').naturalWidth > 0));
+  ok(`stable athlete photo: ${mode}`, await p.$eval('[data-athlete]', e => e.querySelector('video').paused && getComputedStyle(e.querySelector('video')).opacity === '0' && !e.querySelector('[data-athlete-toggle]') && e.querySelector('.athlete__img').naturalWidth > 0));
   await ctx.close();
 }
 
