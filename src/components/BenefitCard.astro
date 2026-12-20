@@ -17,7 +17,7 @@ interface Props {
 const { label, icon, motion, image, alt, productImage, product } = Astro.props;
 const panelId = `benefit-${label.toLowerCase().replace(/\s+/g, '-')}-product`;
 ---
-<article class="benefit" tabindex="0" role="group" aria-label={label} data-benefit>
+<div class="benefit" tabindex="0" role="group" aria-label={label} data-benefit>
   <div class="zoom-card__media">
     <Image src={image} alt={alt} width={image.width} quality={90} widths={photoWidths(image)} sizes={coverSizes(image, [{ media: '(max-width: 720px)', width: '100vw', ratio: 455 / 600 }, { width: 'min(33vw, 515px)', ratio: 455 / 600 }])} loading="lazy" />
   </div>
@@ -35,7 +35,7 @@ const panelId = `benefit-${label.toLowerCase().replace(/\s+/g, '-')}-product`;
       <a class="benefit__cta btn" href={url('/shop/mako-daily-5g')}>{ritual.shopCta}<Icon name="arrow-right" class="benefit__arrow" /></a>
     </div>
   </div>
-</article>
+</div>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-benefit-preview]').forEach((button) => {
