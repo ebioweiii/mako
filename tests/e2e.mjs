@@ -199,6 +199,9 @@ const fillDelivery = async p => {
   await p.waitForFunction(() => document.querySelector('[data-athlete-film]').paused);
   ok('athlete film pauses off-screen', true);
   await athleteAt(0.9);
+  ok('athlete photo describes the moving scene', (await p.$eval('.athlete__img', (i) => i.alt)).startsWith('Mid-stride'));
+  ok('Learn more links say where they go', (await p.$$eval('.detail a, .pcamp__cta', (as) => as.map((a) => a.textContent.trim()))).every((t) => /^Learn more about \S/.test(t)));
+  ok('benefit cards are focusable groups, not articles', await p.$$eval('[data-benefit]', (cs) => cs.length > 0 && cs.every((c) => c.tagName === 'DIV' && c.getAttribute('role') === 'group')));
   await p.screenshot({ path: out + '/athlete-stable-photo.jpg', type: 'jpeg', quality: 75 });
   await p.locator('.pcamp__card').scrollIntoViewIfNeeded(); await p.mouse.move(5, 5);
   const tone = () => p.$eval('.pcamp__card', (e) => e.dataset.tone);

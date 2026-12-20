@@ -45,7 +45,7 @@ import { ingredients } from '../data/content';
         <article class="detail">
           <h3>{d.title}</h3>
           <p>{d.body}</p>
-          <a class="btn btn--outline btn--sm" href={url(d.href)}>Learn more</a>
+          <a class="btn btn--outline btn--sm" href={url(d.href)}>Learn more<span class="visually-hidden"> about {d.title}</span></a>
         </article>
       ))}
     </div>

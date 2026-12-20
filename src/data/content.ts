@@ -116,7 +116,8 @@ export const athlete = {
   kicker: 'We aim to delight',
   // PLACEHOLDER — needs approval: AG1 reference.
   body: 'Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine. Our newest innovation, Mako Creatine, gives you everything in clinically backed AG1 Next Gen, plus creatine.',
-  imageAlt: 'Athlete on grass holding a Mako steel shaker',
+  // Describes both the photo and the looping film over it (the film itself is hidden from screen readers).
+  imageAlt: 'Mid-stride on sunlit grass, an athlete drives forward with a Mako steel shaker swinging from one hand',
 };
 
 export const community = [
@@ -132,6 +133,8 @@ export const productCampaign = {
   name: 'Daily Cycle Support',
   price: 'Starting from $58.65',
   cta: 'Learn more',
+  // Read out after the button text, so the link says where it goes.
+  ctaContext: 'about Mako Daily 5G',
   // Extra cards. No prices or ratings of their own: none have been supplied.
   more: [
     { name: 'The 90-Day Ritual', note: 'Stock up on Mako Daily 5G.' },
