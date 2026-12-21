@@ -15,6 +15,8 @@ interface Props {
   offer?: boolean;
   /** Show the Mako Approach grid above the footer (all pages in the reference). */
   approach?: boolean;
+  /** Keep this page out of search results (the demo bag and checkout). */
+  noindex?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   headerVariant = 'solid',
   offer = headerVariant === 'overlay',
   approach = true,
+  noindex = false,
 } = Astro.props;
 ---
 <!doctype html>
@@ -33,7 +36,7 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#B8D94E" />
-    <meta name="robots" content="noindex, nofollow" />
+    {noindex && <meta name="robots" content="noindex" />}
     <!-- Opt into entrance animations before first paint (skipped for reduced motion; without JS nothing is hidden). -->
     <script is:inline>
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('do-anim');

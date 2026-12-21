@@ -2,7 +2,7 @@
 
 This is a static Astro and TypeScript rebuild of the Mako Framer site: the homepage, Why Mako at `/why-mako`, Science at `/science`, the shop-all grid at `/shop`, the product page at `/shop/mako-daily-5g`, the bag at `/cart` and the checkout at `/checkout`. Commerce is **demo only** behind the scenes: nothing calls a backend, no payment is taken and no account is created. The site no longer labels the bag and checkout as a demo (owner's decision, 2026-12-04).
 
-The Framer site remains the live reference. A client preview of this build is on GitHub Pages at https://makodaily.com (custom domain; DNS at Hostinger points `@` to GitHub's four Pages addresses and `www` to `ebioweiii.github.io`). The old https://ebioweiii.github.io/mako/ address forwards there. Every page is marked `noindex`, and no domain was changed.
+The Framer site remains the live reference. This build is live on GitHub Pages at https://makodaily.com (custom domain; DNS at Hostinger points `@` to GitHub's four Pages addresses and `www` to `ebioweiii.github.io`). The old https://ebioweiii.github.io/mako/ address forwards there. Search engines may index the site (owner's decision, 2026-12-21); only the demo bag and checkout are marked `noindex`.
 
 ### Why Mako routine photographs
 
