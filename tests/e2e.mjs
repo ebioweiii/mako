@@ -748,6 +748,13 @@ for (const mode of ['data-saver', 'autoplay-denied', 'no-js', 'phone']) {
   await ctx.close();
 }
 
+// ---------- Search engines may index every page except the demo bag and checkout ----------
+for (const [route, hidden] of [['/', false], ['/shop', false], ['/shop/mako-daily-5g', false], ['/why-mako', false], ['/science', false], ['/blog', false], ['/cart', true], ['/checkout', true]]) {
+  const html = await (await fetch(base + route)).text();
+  const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? null;
+  ok(`indexing: ${route} ${hidden ? 'stays out of search' : 'can be indexed'}`, hidden ? robots === 'noindex' : robots === null, String(robots));
+}
+
 // ---------- The shared footer behaves like the homepage on every route ----------
 let footerReference;
 for (const route of ['/', '/shop', '/shop/mako-daily-5g', '/cart', '/checkout', '/why-mako', '/science']) {

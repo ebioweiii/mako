@@ -4,7 +4,7 @@ This file is for coding agents (Codex, Claude Code and similar). Humans should s
 
 This is a static Astro and TypeScript rebuild of the Mako website, with a **demo-only** shop.
 
-- **Live client preview:** https://makodaily.com (GitHub Pages with a custom domain; DNS is managed at Hostinger). The old https://ebioweiii.github.io/mako/ address forwards there.
+- **Live site:** https://makodaily.com (GitHub Pages with a custom domain; DNS is managed at Hostinger). The old https://ebioweiii.github.io/mako/ address forwards there.
 - **Deploys:** every merge to `main` deploys through `.github/workflows/deploy.yml`. Merging is publishing, so `main` must always be shippable.
 
 ## How to make a change
@@ -77,7 +77,7 @@ If your environment has no Chrome, still run `npm run build` and leave the brows
 
 **Protected settings**
 
-- Keep `<meta name="robots" content="noindex, nofollow">` while this is a client preview.
+- The site is open to search engines (owner's decision, 2026-12-21). Only `/cart` and `/checkout` are `noindex`, through the `noindex` prop on `SiteLayout`. Don't add `noindex` to other pages or remove it from those two.
 - Do not change the domain, hosting, the Pages settings or the deploy workflow unless the task is explicitly about that.
 
 ## Tests
